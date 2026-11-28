@@ -1,0 +1,49 @@
+# Progress and decisions
+
+Last updated: 2026-11-28.
+
+## Current status
+
+**Documentation scaffold created; extension implementation not started.** No course milestones are approved. No database has been started, dataset imported, or extension benchmarked.
+
+Prepared: team README; three generated images and editable Mermaid diagrams; requirements, architecture, plan, teacher journey and learning guide; 24 exercises and answer guide; component folders; optional future scope; local Git repository with no remote supplied.
+
+## Implementation tracker
+
+| Stage | Status | Next evidence |
+|---|---|---|
+| 0 Environment and build loop | Pending environment | Verified image/version, reproducible build/install |
+| 1 Genomic regions | Not started | Correctness and explain-back |
+| 2 DNA | Not started | Correctness and selective-access benchmark |
+| 3 Genotype runs | Not started | Run operations versus independent oracle |
+| 4 Reference and genotype creation | Not started | Outputs and parallel state behaviour |
+| 5 Distance | Not started | Known-position arithmetic and merging |
+| 6 GIN | Not started | No missed matches and Q1 benefit |
+| 7 Queries and presentation | Not started | Clean reproduction and submission evidence |
+
+## Decisions
+
+| ID | Decision / question | Status |
+|---|---|---|
+| D01 | Repository pg-popgen; SQL extension popgen | Working names; public availability unchecked |
+| D02 | C implementation + SQL registration | Planned; supported course approach |
+| D03 | Four counts (0,1,2,?) despite handout typo | Interpretation; confirm final signature |
+| D04 | Course image/version and deadline | Need course information |
+| D05 | DNA packing, state layouts and GIN keys | Decide during relevant stages |
+| D06 | Null/empty/out-of-range inputs; inconsistent manually supplied reference N | Specify and clarify expectations |
+| D07 | PostDNA and reusable skill | Optional future scope; no team obligation |
+| D08 | GitHub visibility, URL, license and redistribution | Not set by local scaffold |
+
+## Next session
+
+Verify the course environment and establish Stage 0's smallest build/install/test loop. Then implement regions with learner explanation and a change exercise. Do not generate the entire extension in one pass.
+
+## Evidence convention
+
+Store commands, versions, settings, result extracts, plans, timings and interpretations in [results](results/README.md) after actual runs. Write “not run” when appropriate. Historical evidence is not current validation.
+
+The documentation checks are recorded in [verification](docs/verification.md). They do not establish extension correctness or performance.
+
+## 🔌 Connections needed
+
+Course environment and later the GitHub URL. Dataset instructions are in [data](data/README.md).

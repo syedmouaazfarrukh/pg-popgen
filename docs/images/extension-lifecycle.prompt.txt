@@ -1,0 +1,8 @@
+Generated with the built-in image generation tool, 2026-11-28.
+
+Use case: infographic-diagram. Create a precise, polished landscape teaching infographic, white background, navy type, teal and blue restrained accents, flat shapes, fine arrows, generous whitespace. Title "How the extension becomes usable". Subtitle "pg-popgen / planned extension name: popgen". Three separated horizontal lanes.
+Lane 1 heading "1  WRITE". Four peer document boxes, no arrows between them: "C + headers" with subtitle "Representations and algorithms"; "popgen--1.0.sql" subtitle "Register SQL objects"; "popgen.control" subtitle "Version and library"; "Makefile" subtitle "Build instructions".
+Lane 2 heading "2  BUILD AND ENABLE". A clear left-to-right process: "make" subtitle "Compile the C library" -> "make install" subtitle "Install library + SQL + control" -> "CREATE EXTENSION popgen;" subtitle "Enable objects in this database". Small unobtrusive caption "Compile in the verified course environment". Do not say CREATE EXTENSION compiles C.
+Lane 3 heading "3  EXECUTE SQL". "SQL query" subtitle "SELECT length(seq)" -> a large PostgreSQL server enclosure containing two connected steps "Resolve registered function" -> "Run C implementation" -> outside box "Result" subtitle "Integer length". Clear arrows only along this route.
+Footer: "C implements the behaviour. SQL exposes it. PostgreSQL executes it." Small status label "Conceptual flow — implementation pending".
+Match a professional classroom architecture diagram, not a marketing poster. Large crisp text, filenames exactly spelled. No unnecessary database network or external service. Shared library executes inside the server enclosure.

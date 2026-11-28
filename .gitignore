@@ -1,0 +1,40 @@
+# Local OS/editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+
+# C / PostgreSQL build products
+*.o
+*.so
+*.dylib
+*.dll
+*.bc
+*.a
+*.dSYM/
+regression.diffs
+regression.out
+tmp_check/
+log/
+
+# Local QA previews and tooling
+.qa/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# Course inputs: obtain separately
+data/local/*
+!data/local/.gitkeep
+*.zip
+
+# Raw evidence is local until reviewed and deliberately added
+results/local/*
+!results/local/.gitkeep

@@ -6,7 +6,7 @@ Last updated: 2026-11-28.
 
 **Documentation scaffold created; extension implementation not started.** No course milestones are approved. No database has been started, dataset imported, or extension benchmarked.
 
-Prepared: team README; three generated images and editable Mermaid diagrams; requirements, architecture, plan, teacher journey and learning guide; 24 exercises and answer guide; component folders; optional future scope; local Git repository with no remote supplied.
+Prepared: team README; three generated images and editable Mermaid diagrams; requirements, architecture, plan, teacher journey and learning guide; 24 exercises and answer guide; component folders; optional future scope. GitHub remote: https://github.com/syedmouaazfarrukh/pg-popgen; main has been pushed and tracks origin/main.
 
 ## Implementation tracker
 
@@ -32,7 +32,7 @@ Prepared: team README; three generated images and editable Mermaid diagrams; req
 | D05 | DNA packing, state layouts and GIN keys | Decide during relevant stages |
 | D06 | Null/empty/out-of-range inputs; inconsistent manually supplied reference N | Specify and clarify expectations |
 | D07 | PostDNA and reusable skill | Optional future scope; no team obligation |
-| D08 | GitHub visibility, URL, license and redistribution | Not set by local scaffold |
+| D08 | GitHub URL, license and redistribution | Remote connected; license and redistribution decisions remain open |
 
 ## Next session
 
@@ -46,4 +46,4 @@ The documentation checks are recorded in [verification](docs/verification.md). T
 
 ## 🔌 Connections needed
 
-Course environment and later the GitHub URL. Dataset instructions are in [data](data/README.md).
+Course environment. GitHub is connected. Dataset instructions are in [data](data/README.md).

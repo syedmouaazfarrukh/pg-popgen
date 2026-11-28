@@ -31,4 +31,4 @@ There is no project license selected yet. A public repository is not automatical
 
 ## 🔌 Connections needed
 
-Add a GitHub remote after its URL is supplied. The current local repository can be reviewed without any account connection.
+The repository is available at https://github.com/syedmouaazfarrukh/pg-popgen. Local review requires no additional service; pushing requires repository write access.

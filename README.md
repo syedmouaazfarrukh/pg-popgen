@@ -232,5 +232,5 @@ Then confirm the course environment and start Stage 0. No database containers ha
 |---|---|---|---|
 | Course environment | Exact PostgreSQL image/version is unknown | Course image and build instructions | Build, installation, and SQL integration tests |
 | Dataset | Course files remain outside the repository | Obtain archive through the course and follow `data/README.md` | Q1–Q5 and expected table counts |
-| GitHub remote | This scaffold is local | Repository URL when created | Clone the same documentation on another machine |
+| GitHub remote | Connected to [syedmouaazfarrukh/pg-popgen](https://github.com/syedmouaazfarrukh/pg-popgen) | No further connection needed | Clone the documentation from main |
 | Implementation | Source modules are planned, not stubbed algorithms | Complete stages in order | Correctness, parallelism, GIN, and compression checks |

@@ -10,6 +10,8 @@ Reviewed for this scaffold on 2026-11-28. Links establish precedents and API con
 
 Obtain these through the course. They are not copied into this repository. In Mo's workspace they remain in the sibling `Project/` folder. Course instructions override our summaries.
 
+For exact handout pages, slide titles, PDF/printed numbering and dataset paths, use the [team guide reading map](team/README.md#14-find-the-original-course-material), also included on pages 14-16 of the printable guide. These references were checked against the local materials on 2026-11-29.
+
 ## PostgreSQL references
 
 - [Extension packaging](https://www.postgresql.org/docs/current/extend-extensions.html): control file, versioned SQL, objects.

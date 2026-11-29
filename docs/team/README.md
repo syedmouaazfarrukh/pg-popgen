@@ -1,6 +1,6 @@
 # Four-person implementation and learning guide
 
-**Version 1.0 | 29 November 2026 | Proposed work split**
+**Version 1.1 | 29 November 2026 | Proposed work split**
 
 [Download the PDF](../../output/pdf/pg-popgen-team-guide.pdf) | [Project overview](../../README.md)
 
@@ -32,7 +32,7 @@ For YANIS, Mouaaz, Luqman and Harry. This is a proposed work split based on comp
 
 ### How to use this guide
 
-Read pages 1-3 together. Give each person their two-page assignment: YANIS 4-5, Mouaaz 6-7, Luqman 8-9, Harry 10-11. Use pages 12-13 for integration, handoff and the mock evaluation.
+Read pages 1-3 together. Give each person their two-page assignment: YANIS 4-5, Mouaaz 6-7, Luqman 8-9, Harry 10-11. Use pages 12-13 for integration, handoff and the mock evaluation. Use pages 14-16 to locate the course readings. H means the project handout; S means slides_project.pdf.
 
 Status: planning only. The repository contains documentation; extension code has not been implemented or benchmarked. The course PostgreSQL image/version and deadline remain to be confirmed. This guide does not approve a milestone or expand the team assignment into the optional PostDNA project.
 
@@ -128,6 +128,8 @@ Make PostgreSQL accept valid regions and DNA values, store them compactly, and a
 
 > Do not implement genotype compression, aggregate arithmetic or GIN. Help their owners use your interfaces. Two different species sharing chromosome number 2 are not interchangeable.
 
+**Read first: H p.2; S PDF pp.9-10. Q5: H p.4. File key and full topic map: guide pp.14-16.**
+
 ## 5. Prove access is correct and efficient
 
 *Finish with tests, Q5 evidence and an explanation the others can repeat.*
@@ -193,6 +195,8 @@ Represent genotype values as runs and implement the operations directly on those
 > **Your boundary**
 
 > Decide exact matching once. Harry may optimise candidate retrieval but must not change @> meaning. Agree on counts' four-column signature before writing Q4; do not silently follow the handout's inconsistent three-count wording.
+
+**Read first: H pp.2-3; S PDF pp.5,11-12. Q4: H p.4. File key and full topic map: guide pp.14-16.**
 
 ## 7. Protect the meaning of zero and unknown
 
@@ -260,6 +264,8 @@ Turn many rows into a reference sequence and many chromosome comparisons into on
 > **Your boundary**
 
 > A reference aggregate sees DNA values; the surrounding SQL must preserve species grouping. A distance aggregate combines chromosome contributions, not an unweighted average of chromosome distances. Allocate persistent state in the aggregate memory context.
+
+**Read first: H p.3; S PDF pp.14-16. Q2/Q3: H p.4. File key and full topic map: guide pp.14-16.**
 
 ## 9. Make serial and parallel results agree
 
@@ -329,6 +335,8 @@ Make genotype @> searches use GIN without losing true matches, and give the team
 > **Your boundary**
 
 > GIN returns candidates; Mouaaz's operator defines truth. False positives can be rechecked; false negatives cannot. An index may be slower for broad queries, but the assignment requires a measured improvement for Q1.
+
+**Read first: H pp.3-4; S PDF pp.8,12. Dataset: D/README.txt. File key and full topic map: guide pp.14-16.**
 
 ## 11. Prove the index never hides a match
 
@@ -423,7 +431,87 @@ Based on the supplied INFO-H417 2026-2027 project handout and slides, plus the r
 | Team agreement on ownership and shared interfaces | All four at C0; proposed split is not approval |
 | Query results, timings and presentation evidence | Each query owner; no results exist yet |
 
-Repository: https://github.com/syedmouaazfarrukh/pg-popgen | Guide version 1.0 | 29 November 2026
+Repository: https://github.com/syedmouaazfarrukh/pg-popgen | Guide version 1.1 | 29 November 2026
+
+## 14. Find the original course material
+
+*Use these source keys wherever the guide says H, S or D.*
+
+Open the course folder INFO-H417 - Database systems architecture. Project/ and pg-popgen/ are sibling folders. From the repository root, the materials are in ../Project/. Keep your own course copies: they are not included in the GitHub repository.
+
+| Key | Exact location inside Project/ | What to use it for |
+| --- | --- | --- |
+| H | Database Project_ Genomic Data Types, Indexing, and Analysis.pdf | 4-page assignment: required behaviour, five queries, submission and evaluation. |
+| S | slides_project.pdf | 18 PDF pages: visual introduction and worked examples. |
+| D | genomics-dataset.zip -> genomics-dataset/ | Extract locally to read README.txt, SQL scripts and supplied data files. D/path means a file inside this directory. |
+| E | explanations/extension-flow.png | Earlier AI-generated overview of build/install/use. Supporting illustration, not an instructor specification. |
+
+> **PDF page and printed slide number are different**
+
+> All references use the PDF viewer page, counting the cover as page 1. For S, the printed footer is also supplied, for example PDF p.11 = printed 9/15. Section-divider pages are why the numbers differ. H has 4 PDF pages; use the viewer page number.
+
+### Start here together
+
+| Concept | Where to open | What to understand |
+| --- | --- | --- |
+| Biology and coordinates | H p.1; S PDF p.4 (3/15) | Two copies per individual; species, chromosome, region and N. |
+| Reference and genotype | H p.1; S PDF p.5 (4/15) | Reference letter versus an individual's 0/1/2/? values. |
+| Why a database extension? | S PDF p.6 (5/15) | Storage, small-region access, search and aggregation. |
+| Complete data pipeline | H p.3, opening paragraph; S PDF p.8 (6/15) | raw_seq -> individual_seq -> reference_seq -> individual_genotype. |
+| Submission and evaluation | H p.4, Submission / Evaluation | Source/build files, tests, query evidence and presentation. |
+
+Course requirements take precedence over this proposed team plan. The ownership split, helper API, file layout and checkpoints are our design choices; the course does not prescribe these names or owners.
+
+## 15. Read for your component
+
+*H = handout; S = slides. Parentheses give the printed slide footer.*
+
+| Owner / concept | Exact course reference | Read with this question in mind |
+| --- | --- | --- |
+| YANIS: regions | H p.2, section 1; S PDF p.9 (7/15), Type 1: genomic_region | Why are bounds inclusive? When do regions overlap or contain each other? |
+| YANIS: compact DNA and slicing | H p.2, section 2; S PDF p.10 (8/15), Type 2: dna | How do we validate letters/length and access a slice without unpacking all DNA? |
+| YANIS: Q5 compression | H p.4, Q5; S PDF p.11 (9/15) explains runs | What exactly do pg_column_size and the text baseline compare? Q5 details are in H. |
+| Mouaaz: runs, access, counts | H p.2, section 3; S PDF p.11 (9/15), Type 3: genotype | How do get, substr and counts operate on runs? S shows the four count categories. |
+| Mouaaz: anchored matching | H p.2, final bullet; S PDF p.12 (10/15), genotype: the pattern match @> | Why is ? a wildcard in the pattern but unknown in stored data? |
+| Mouaaz: construction and Q4 | H p.3, genotype(c1,c2,ref) bullet; H p.4, Q4; S PDF p.5 (4/15) | How do two DNA copies and a reference become runs? How are missing counts combined? |
+| Luqman: aggregate lifecycle | H p.3, aggregate introduction; S PDF p.14 (11/15), Aggregates in PostgreSQL | Transition, combine, final, serialization, NULL initial state and memory context. |
+| Luqman: reference and Q3 | H p.3, reference bullet; H p.4, Q3; S PDF p.15 (12/15) | How are ties/N handled? How do serial and parallel results agree? |
+| Luqman: distance and Q2 | H p.3, genetic_distance bullet; H p.4, Q2; S PDF p.16 (13/15) | Why add numerator/count across chromosomes, then divide only once? |
+| Harry: GIN and Q1 | H p.3, Index Structure and Q1; S PDF p.12 (10/15), Then: an index | How do we preserve every true match, including only-0/? patterns, and prove Q1 is faster? |
+| Harry: build and integration | H p.4, Submission; H p.3, opening paragraph; S PDF p.8 (6/15); D/README.txt | Which files must install, and which tables can exist before the extension? |
+
+For every Q1-Q5 result, also read H p.3, Test Data and Queries: SQL, result extract, plain-language explanation and EXPLAIN (ANALYZE, BUFFERS) commentary are required. S PDF p.12 illustrates Q1; the full five-query specification is in H pp.3-4.
+
+Shared issue: H p.2 says three counts but lists four categories and a four-value example; S PDF p.11 also shows four. Confirm the final SQL signature with teaching staff.
+
+## 16. Locate the data and deeper concepts
+
+*Exact archive filenames, useful sections and the limits of the project slides.*
+
+Extract Project/genomics-dataset.zip locally. It contains a genomics-dataset/ directory. Run its loading commands from that directory: load.sql uses relative data paths. The guide does not load data or change the supplied scripts.
+
+| File inside D | Relevant contents | Who uses it |
+| --- | --- | --- |
+| README.txt | Steps 1-3: loading order; species IDs, animal counts and chromosome lengths; optional Going further section. | Everyone; Harry coordinates loading. |
+| schema.sql | CREATE TABLE species, individual, raw_seq. Raw letters and chromosome regions are text. | Harry; YANIS for joins and validation. |
+| load.sql | Three \copy commands and ANALYZE; loads species.csv, individual.csv and raw_seq.tsv. | Harry; all owners reproducing data. |
+| tables.sql | CREATE TABLE individual_seq, reference_seq, individual_genotype. Requires the extension types first. | All owners; keep these exact names. |
+| species.csv | id, name, chromosomes: per-species chromosome regions. | YANIS; Luqman for species grouping. |
+| individual.csv | id, species, grp: animal identity, species and group. | Luqman Q2; Harry Q1; Mouaaz Q4. |
+| raw_seq.tsv | ind_id, copy, chrom, letters; both chromosome copies, including unreadable N. | YANIS for DNA; Mouaaz for copy pairing. |
+
+### Where the supplied project materials stop
+
+The Project folder has one 18-page presentation and one 4-page handout. They specify behaviour and illustrate algorithms; they are not a complete tutorial on C pointers, PGXS, TOAST or GIN support functions. Do not search for a detailed implementation slide that is not there.
+
+| Missing implementation detail | Next reading in the repository |
+| --- | --- |
+| C interface, ownership, custom types and TOAST | docs/sources.md: C functions; User-defined types. Start with docs/learning-guide.md. |
+| Control/SQL packaging and Makefile / PGXS | docs/sources.md: Extension packaging; PGXS. See docs/architecture.md for our file map. |
+| GIN keys, support functions and search modes | docs/sources.md: GIN indexes and extensibility. |
+| Aggregate API and parallel-state details | S PDF p.14 gives pitfalls; docs/sources.md: User-defined aggregates. |
+
+Use PostgreSQL documentation matching the verified course version. Optional future ideas are in S PDF p.17 (14/15), You can go further, and D/README.txt, Going further. They are outside the required team scope.
 
 ## Editing and rebuilding
 

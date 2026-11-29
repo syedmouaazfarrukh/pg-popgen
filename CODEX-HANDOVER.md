@@ -20,6 +20,8 @@ On November 29, Mo requested a PDF with individual assignments for YANIS, Mouaaz
 
 PDF validation: rendered and visually inspected all 13 pages, checked page count/bookmarks/text bounds, and independently checked the synthetic genotype/distance examples. See docs/verification.md. Rebuild from JSON using python3 docs/team/build_guide.py with ReportLab; both PDF and Markdown are generated. Temporary rendering artifacts are ignored under tmp/pdfs/. No extension tests or benchmarks were run.
 
+Follow-up: Mo asked for references from Project inside the PDF. Guide v1.1 is now 16 pages, preserving assignment pages 4-11 and adding Read first pointers plus material maps on pages 14-16. Verified all 4 handout pages, all 18 slide PDF pages (printed numbering differs) and dataset ZIP filenames/schema. Maps distinguish course specification, generated illustration and supplementary implementation reading. No source course files were copied into Git.
+
 Global agreement applies. Preserve uncommitted work; update this handover rather than existing Claude files. Do not publish/push without applicable authorisation.
 
 ## Connections needed

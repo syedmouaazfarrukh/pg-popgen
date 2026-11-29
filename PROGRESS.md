@@ -8,7 +8,7 @@ Last updated: 2026-11-29.
 
 Prepared: team README; three generated images and editable Mermaid diagrams; requirements, architecture, plan, teacher journey and learning guide; 24 exercises and answer guide; component folders; optional future scope. GitHub remote: https://github.com/syedmouaazfarrukh/pg-popgen; main has been pushed and tracks origin/main.
 
-Added a [13-page team assignment guide](docs/team/README.md) and printable PDF: two pages per owner, shared contracts, file map, acceptance tests, Q1-Q5 ownership, early integration fixture, teach-backs and handoff rules. The proposed division is YANIS (regions/DNA, Q5), Mouaaz (genotype, Q4), Luqman (aggregates, Q2/Q3), Harry (GIN/build wiring, Q1). Ownership is not a limit on understanding the submitted code.
+Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: two pages per owner, shared contracts, file map, acceptance tests, Q1-Q5 ownership, early integration fixture, teach-backs and handoff rules. The proposed division is YANIS (regions/DNA, Q5), Mouaaz (genotype, Q4), Luqman (aggregates, Q2/Q3), Harry (GIN/build wiring, Q1). Ownership is not a limit on understanding the submitted code. Version 1.1 adds owner-specific reading pointers and a three-page course-material map with verified PDF pages, printed slide numbers and dataset archive paths.
 
 ## Implementation tracker
 

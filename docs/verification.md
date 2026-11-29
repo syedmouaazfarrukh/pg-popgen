@@ -28,6 +28,14 @@ Temporary preview tooling/screenshots live under ignored `.qa/` and are not part
 
 This validates a planning document. No extension compilation, SQL execution, dataset import, index benchmark or parallelism test was performed.
 
+## Course-reading map verification — 2026-11-29
+
+- Guide v1.1 expands to 16 pages, with original owner assignments on the same pages.
+- Read all 4 handout pages and all 18 project-slide pages; visually checked slide footers and page numbering. References use PDF page numbers and additionally show printed slide numbers.
+- Inspected ZIP entries, README.txt, schema.sql, load.sql, tables.sql and data column headers without changing or importing course data.
+- Rebuilt and rendered all 16 guide pages, visually checked the full set and all three new pages at full size; no clipping or overlapping content found.
+- Checked page count, bookmarks, character bounds, reference ranges and local Markdown links. No extension code or runtime results are involved.
+
 ## 🔌 Connections needed
 
 The course PostgreSQL image/version enables implementation verification. A remote URL enables a separate clone/publish check when requested.

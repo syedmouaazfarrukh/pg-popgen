@@ -115,7 +115,7 @@ def make_block(b):
 def markdown_source():
     fence=chr(96)*3
     lines=["# Four-person implementation and learning guide","",
-      "**Version 1.0 | 29 November 2026 | Proposed work split**","",
+      f"**Version {DATA['version']} | 29 November 2026 | Proposed work split**","",
       "[Download the PDF](../../output/pdf/pg-popgen-team-guide.pdf) | [Project overview](../../README.md)","",
       "This is a proposed assignment plan, not completed implementation or team approval. Each person owns a component and teaches it; everyone learns the complete system.",""]
     for n,page in enumerate(DATA["pages"],1):
@@ -158,7 +158,7 @@ def build_pdf():
         measurements.append({"page":n,"bottom_content_y":round(y,1),"title":page["title"]})
         cv.setStrokeColor(RULE);cv.line(MARGIN,36,W-MARGIN,36)
         cv.setFillColor(MUTED);cv.setFont(FONT,8.2)
-        cv.drawString(MARGIN,23,"pg-popgen  |  Team guide 1.0  |  Planning, not implementation")
+        cv.drawString(MARGIN,23,f"pg-popgen  |  Team guide {DATA['version']}  |  Planning, not implementation")
         cv.drawRightString(W-MARGIN,23,f"{n} / {total}");cv.showPage()
     cv.save()
     print(json.dumps(measurements,indent=2));print(f"Saved {OUT}")

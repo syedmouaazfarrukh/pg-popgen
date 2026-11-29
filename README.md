@@ -9,6 +9,8 @@
 
 **Start here:** read this page → [follow the implementation plan](docs/implementation-plan.md) → [work through the exercises](docs/exercises.md). For the exact rules, use the course handout and our [requirements map](docs/requirements.md).
 
+**Four-person team guide:** [download the 13-page PDF](output/pdf/pg-popgen-team-guide.pdf) or [read it online](docs/team/README.md). It proposes assignments for YANIS, Mouaaz, Luqman and Harry, with inputs/outputs, file ownership, acceptance tests, teach-back questions and shared integration checkpoints. Agree on interfaces and integrate throughout; everyone prepares to explain the complete codebase.
+
 ## What is wrong with storing `GATTACA` as text?
 
 Nothing, if we only want to save and retrieve it. PostgreSQL already supports text, substring operations, constraints, and indexes. The harder question is:
@@ -201,7 +203,9 @@ pg-popgen/
 │   ├── exercises.md              Questions and modification tasks
 │   ├── answer-guide.md           Separate self-check explanations
 │   ├── sources.md                Course and external references
+│   ├── team/                     Four-person guide and editable PDF source
 │   └── images/                   Generated images and exact prompts
+├── output/pdf/                   Printable team assignment guide
 ├── src/                          C module plan; implementation pending
 ├── include/                      Shared-header plan
 ├── sql/                          Extension registration plan

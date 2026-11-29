@@ -17,6 +17,17 @@ No extension code was compiled or tested. No data was imported, no performance c
 
 Temporary preview tooling/screenshots live under ignored `.qa/` and are not part of the repository submission. They can be regenerated or discarded independently of the documentation.
 
+## Team guide verification — 2026-11-29
+
+- Generated the printable PDF and readable Markdown from one JSON source; all four people have dedicated assignment and acceptance sections.
+- Rendered all 13 PDF pages using Poppler and visually inspected the complete set, plus a full-size assignment page. Tables, diagram, headers, footers and page breaks are legible without overlap or clipping.
+- Checked 13 pages and 13 navigation bookmarks with pypdf; checked all-page character bounds with pdfplumber.
+- Independently checked the run count, category counts, slicing, 2/18 distance example, shared reference/genotype fixture and its 1/10 distance, and expected dataset row totals.
+- Checked repository-relative Markdown links and Git whitespace checks; both passed.
+- The PDF is `output/pdf/pg-popgen-team-guide.pdf`. Editable source and renderer are in `docs/team/`. Temporary page renders are ignored under `tmp/pdfs/`.
+
+This validates a planning document. No extension compilation, SQL execution, dataset import, index benchmark or parallelism test was performed.
+
 ## 🔌 Connections needed
 
 The course PostgreSQL image/version enables implementation verification. A remote URL enables a separate clone/publish check when requested.

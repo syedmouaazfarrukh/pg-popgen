@@ -2,6 +2,8 @@
 
 Status: proposed design. File names below describe future implementation files unless explicitly present. No storage layout or index-key scheme is approved merely because it appears here.
 
+The [four-person team guide](team/README.md) refines this map with component-owned headers (`region.h`, `dna.h`, `genotype.h`, `aggregates.h`) behind the umbrella `popgen.h`, and ordered `sql/parts/` fragments assembled into one installation script. It defines proposed owners and interface agreements; implementation remains pending.
+
 ## One extension, several responsibilities
 
 The repository is `pg-popgen`; the intended SQL package is `popgen`. A Linux build would normally produce `popgen.so`. The course image and PostgreSQL version must be verified before choosing build details.

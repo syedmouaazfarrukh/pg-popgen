@@ -1,6 +1,6 @@
 # pg-popgen continuity
 
-## Status — 2026-11-28
+## Status — 2026-11-29
 
 Created a documentation/scaffold repository at Mo's request. Repository: pg-popgen; planned SQL extension: popgen. No extension implementation, import, benchmark, service or skill has been created.
 
@@ -15,6 +15,10 @@ Validation: three generated PNGs saved with exact prompts; relative links checke
 Mo subsequently supplied https://github.com/syedmouaazfarrukh/pg-popgen.git and authorised the push. Origin is connected; main was pushed and tracks origin/main. The initial attempt used an obsolete macOS credential for syedmo777 and received a 403. The correct syedmouaazfarrukh account was already active in gh. Repository-local Git credential configuration now uses gh auth git-credential; global credentials were not changed.
 
 Next: verify course image/version, establish Stage 0 build/install/test loop, then regions. Track the counts typo and interface questions in PROGRESS.md.
+
+On November 29, Mo requested a PDF with individual assignments for YANIS, Mouaaz, Luqman and Harry. Created docs/team/guide-content.json, its ReportLab renderer build_guide.py, generated docs/team/README.md and output/pdf/pg-popgen-team-guide.pdf (13 pages). Proposed split: YANIS regions/DNA + Q5; Mouaaz genotype operations/construction/matching + Q4; Luqman reference/distance/parallel aggregates + Q2/Q3; Harry GIN/build/registration/test wiring + Q1. Each owner writes their own tests and SQL fragment; shared headers and ordered fragments are proposed refinements, not implemented code. C0-C5 checkpoints integrate incrementally. Everyone must learn all submitted functions. No team agreement or milestone approval is inferred.
+
+PDF validation: rendered and visually inspected all 13 pages, checked page count/bookmarks/text bounds, and independently checked the synthetic genotype/distance examples. See docs/verification.md. Rebuild from JSON using python3 docs/team/build_guide.py with ReportLab; both PDF and Markdown are generated. Temporary rendering artifacts are ignored under tmp/pdfs/. No extension tests or benchmarks were run.
 
 Global agreement applies. Preserve uncommitted work; update this handover rather than existing Claude files. Do not publish/push without applicable authorisation.
 

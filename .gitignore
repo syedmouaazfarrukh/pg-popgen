@@ -25,6 +25,7 @@ log/
 
 # Local QA previews and tooling
 .qa/
+/tmp/pdfs/
 .venv/
 node_modules/
 __pycache__/

@@ -1,12 +1,14 @@
 # Progress and decisions
 
-Last updated: 2026-11-28.
+Last updated: 2026-11-29.
 
 ## Current status
 
 **Documentation scaffold created; extension implementation not started.** No course milestones are approved. No database has been started, dataset imported, or extension benchmarked.
 
 Prepared: team README; three generated images and editable Mermaid diagrams; requirements, architecture, plan, teacher journey and learning guide; 24 exercises and answer guide; component folders; optional future scope. GitHub remote: https://github.com/syedmouaazfarrukh/pg-popgen; main has been pushed and tracks origin/main.
+
+Added a [13-page team assignment guide](docs/team/README.md) and printable PDF: two pages per owner, shared contracts, file map, acceptance tests, Q1-Q5 ownership, early integration fixture, teach-backs and handoff rules. The proposed division is YANIS (regions/DNA, Q5), Mouaaz (genotype, Q4), Luqman (aggregates, Q2/Q3), Harry (GIN/build wiring, Q1). Ownership is not a limit on understanding the submitted code.
 
 ## Implementation tracker
 
@@ -33,6 +35,7 @@ Prepared: team README; three generated images and editable Mermaid diagrams; req
 | D06 | Null/empty/out-of-range inputs; inconsistent manually supplied reference N | Specify and clarify expectations |
 | D07 | PostDNA and reusable skill | Optional future scope; no team obligation |
 | D08 | GitHub URL, license and redistribution | Remote connected; license and redistribution decisions remain open |
+| D09 | Four-person component split and helper/SQL-fragment contracts | Proposed in team guide; agree together at C0 |
 
 ## Next session
 

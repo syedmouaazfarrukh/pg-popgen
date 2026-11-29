@@ -2,6 +2,8 @@
 
 Build the course solution in small, explainable stages. The scope of the current repository is documentation and preparation; these stages are pending.
 
+Use the [team guide](team/README.md) for individual assignments and cross-component checkpoints C0-C5. These checkpoints coordinate the stages below; they do not replace their correctness and learning requirements.
+
 ## The cycle for every stage
 
 1. Describe the desired behaviour with examples before writing code.

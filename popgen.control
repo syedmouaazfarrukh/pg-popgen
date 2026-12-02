@@ -1,4 +1,4 @@
-# complex extension
+# popgen extension
 comment = 'Population genetics types, aggregates and GIN index (INFO-H417)'
 default_version = '1.0'
 module_pathname = '$libdir/popgen'

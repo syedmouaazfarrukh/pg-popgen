@@ -10,6 +10,6 @@ Metadata expectations: 300 wolves, 120 foxes, 120 jackals; 3,240 raw/DNA copy ro
 
 Do not overwrite a teammate's database or commit course inputs, credentials or private data. Use small synthetic fixtures for shareable tests.
 
-## 🔌 Connections needed
+## Connections needed
 
 Course access supplies the archive; a verified database environment enables loading.

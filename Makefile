@@ -7,4 +7,4 @@ PG_CPPFLAGS = -I$(CURDIR)/include
 
 PG_CONFIG ?= pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
-include $(PGXS)git
+include $(PGXS)

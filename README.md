@@ -3,7 +3,7 @@
 
 **We are building a PostgreSQL extension that stores DNA and genotypes compactly and makes a small set of genetic analyses available through SQL.** This is the INFO-H417 Database Systems Architecture course project, 2026–2027.
 
-> **Status: documentation and repository scaffold.** The extension is not implemented yet. SQL and installation examples below describe the intended result, not commands that currently work. No query results, speedups, or compression measurements are claimed.
+> **Status (2026-12-03): partial implementation.** Regions, DNA and Mouaaz's genotype functions are implemented and tested together. Aggregates and GIN are still pending. [Current validation and Q4 evidence](results/genotype-validation.md) uses a provisional PostgreSQL 16.16 environment; course-data references currently come from a labelled test oracle. This is not a complete submission.
 
 ![Why teach PostgreSQL about DNA? Ordinary text, existing approaches, and the scope of our course contribution.](docs/images/problem-and-scope.png)
 
@@ -93,10 +93,10 @@ Most genotype values are 0, so runs such as `0000011000` can be represented as `
 
 Planned repository name: `pg-popgen`. Planned SQL extension name: `popgen` (an SQL-friendly identifier). These are working names, not claims that package names are globally available.
 
-Once implemented, the developer will build/install in the verified course environment:
+Build/install the available components in the development environment (the course image still needs verification):
 
 ```sh
-# Future commands: the Makefile and extension sources do not exist yet.
+# Requires the matching PostgreSQL development tools.
 make
 make install
 ```
@@ -104,7 +104,7 @@ make install
 Then the user will enable the installed extension in their database:
 
 ```sql
--- Future command: requires the completed extension to be installed first.
+-- Enables the currently installed components.
 CREATE EXTENSION popgen;
 ```
 
@@ -206,9 +206,9 @@ pg-popgen/
 │   ├── team/                     Four-person guide and editable PDF source
 │   └── images/                   Generated images and exact prompts
 ├── output/pdf/                   Printable team assignment guide
-├── src/                          C module plan; implementation pending
-├── include/                      Shared-header plan
-├── sql/                          Extension registration plan
+├── src/                          Region, DNA and genotype C implementations
+├── include/                      Shared region, DNA and genotype APIs
+├── sql/                          Ordered extension registration fragments
 ├── scripts/                      Dataset/workflow script plan
 ├── tests/                        Correctness and performance test plan
 ├── data/                         Dataset instructions; local files ignored
@@ -228,7 +228,7 @@ Before implementation, each person should be able to answer:
 4. Why is unknown different from zero?
 5. What must we prove before saying the index is faster?
 
-Then confirm the course environment and start Stage 0. No database containers have been started by this scaffold.
+Then confirm the course environment and start Stage 0. Use the isolated development setup in [validation](results/genotype-validation.md).
 
 ## 🔌 Connections needed
 

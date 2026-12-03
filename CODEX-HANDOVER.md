@@ -1,6 +1,12 @@
 # pg-popgen continuity
 
-## Status — 2026-11-29
+## Status — 2026-12-03
+
+Mo explicitly requested implementation on his own branch, review of YANIS/Harry, and an integrate branch before merging main when everything works. This supersedes the older documentation-only scope below. Created mouaaz/genotype from origin/main b9334de, merged YANIS 6be8fe6 as dependency, and implemented genotype operations/construction, Q4, tests and teaching notes in 80b942b. Shared header is include/genotype.h. Four regression suites and small pipeline pass. All 1,620 course genotypes/counts matched an independent raw-text oracle; real reference aggregate was unavailable, so Q4 evidence is explicitly provisional. See results/genotype-validation.md.
+
+Mo confirmed he has no course image and Luqman has not replied; expects his push tomorrow. origin/harry/build c1f4d16 is Stage 0 smoke build only; no GIN/Q1. Do not claim full integration or merge main while these parts are absent. Review found YANIS Q5 script opens the wrong connection and a benchmark wording overclaim; fixes belong on integrate. Provisional isolated Compose project pg-popgen-integration has no host ports or shared pgdata. Runtime measured PostgreSQL 16.16 (development package initially upgraded base; final Dockerfile pins matching server/headers). No milestone approval inferred.
+
+## Historical status — 2026-11-29
 
 Created a documentation/scaffold repository at Mo's request. Repository: pg-popgen; planned SQL extension: popgen. No extension implementation, import, benchmark, service or skill has been created.
 

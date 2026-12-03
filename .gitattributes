@@ -1,0 +1,2 @@
+# pg_regress intentionally pads aligned table headings/output.
+tests/expected/*.out whitespace=-blank-at-eol,-blank-at-eof

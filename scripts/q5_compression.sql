@@ -15,6 +15,7 @@
 --             for the same letters (PostgreSQL may compress it with pglz)
 -- The genotype part runs only once the genotype type exists (Mouaaz's component).
 
+\set ON_ERROR_STOP on
 \pset footer off
 
 \echo '=== Q5a. individual_seq (dna) per species'
@@ -68,7 +69,9 @@ FROM (VALUES
   ('all N',             dna('1:1-1000', repeat('N', 1000)))
 ) v(label, d);
 
-\if `psql -X -At -d "$PGDATABASE" -c "SELECT to_regtype('genotype') IS NOT NULL" 2>/dev/null || echo f`
+-- Check the SAME database/session used by the rest of this script.
+SELECT to_regtype('genotype') IS NOT NULL AS has_genotype \gset
+\if :has_genotype
 \echo '=== Q5b. individual_genotype per species'
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT i.species, sum(pg_column_size(g.gt)), sum(octet_length(g.gt::text))

@@ -1,6 +1,9 @@
 -- A known-answer fixture using the real region/DNA/genotype code and scripts.
 -- Reference values below are hand-calculated; no aggregate/GIN is simulated.
 \set ON_ERROR_STOP on
+DO $$ BEGIN
+ IF popgen_version() <> 'popgen 1.0' THEN RAISE EXCEPTION 'module smoke function'; END IF;
+END $$;
 CREATE TEMP TABLE species(id smallint PRIMARY KEY, name text, chromosomes text[]);
 CREATE TEMP TABLE individual(id int PRIMARY KEY, species smallint, grp smallint);
 CREATE TEMP TABLE raw_seq(ind_id int, copy smallint, chrom smallint, letters text);
@@ -30,3 +33,6 @@ BEGIN
  IF missing_share <> 0.5 THEN RAISE EXCEPTION 'weighted unknown share mismatch: %',missing_share; END IF;
 END $$;
 \ir ../../scripts/q4_missing_data.sql
+
+-- Q5 must see temporary fixture tables on this same connection.
+\ir ../../scripts/q5_compression.sql

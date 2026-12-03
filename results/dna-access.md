@@ -28,5 +28,9 @@ The value was also built in the query (a MATERIALIZED CTE, never toasted). There
 * `length(s::text)`: 160 buffers per call. All 1.25 MB of chunks are fetched, and
   5 M letters are decoded and counted.
 
-So the two required functions are about 3,500–5,000 times faster per call, and their
-cost does not depend on the length of the sequence.
+For this no-N benchmark, the two required functions were about 3,500–5,000 times
+faster per call. This is not a general constant-cost claim: substr fetches the
+complete N-run table before the requested base bytes, so its work depends on the
+number of N runs and the slice length. length reads fixed metadata. These timings
+are historical evidence from YANIS's environment; current integration measurements
+are recorded separately.

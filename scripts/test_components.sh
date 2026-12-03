@@ -13,5 +13,8 @@ make -j2
 make install
 export PGHOST=/var/run/postgresql PGUSER=postgres PGDATABASE=popgen_test
 make installcheck
-psql -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS popgen'
-psql -X -v ON_ERROR_STOP=1 -f tests/integration/components.sql
+# installcheck just recreated this database and installed the current extension.
+# Do not reuse stale extension catalogs from earlier versions in popgen_test.
+psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/components.sql
+sh tests/integration/reject_pairs.sh
+printf '%s\n' 'Component checks passed. This does not certify aggregates, GIN or Q1-Q3.'

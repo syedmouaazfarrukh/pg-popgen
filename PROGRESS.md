@@ -15,8 +15,8 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 | Stage | Status | Next evidence |
 |---|---|---|
 | 0 Environment and build loop | Pending environment | Verified image/version, reproducible build/install |
-| 1 Genomic regions | Not started | Correctness and explain-back |
-| 2 DNA | Not started | Correctness and selective-access benchmark |
+| 1 Genomic regions | Implemented on branch `yanis/dna` (YANIS); awaiting review by Luqman | `tests/sql/regions.sql`; course check.sql region checks PASS |
+| 2 DNA | Implemented on branch `yanis/dna` (YANIS); awaiting review by Luqman | `tests/sql/dna.sql`, `results/dna-access.md`, `individual_seq` filled (3,240 rows), Q5a in `results/q5-compression.md` |
 | 3 Genotype runs | Not started | Run operations versus independent oracle |
 | 4 Reference and genotype creation | Not started | Outputs and parallel state behaviour |
 | 5 Distance | Not started | Known-position arithmetic and merging |
@@ -31,7 +31,7 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 | D02 | C implementation + SQL registration | Planned; supported course approach |
 | D03 | Four counts (0,1,2,?) despite handout typo | Interpretation; confirm final signature |
 | D04 | Course image/version and deadline | Need course information |
-| D05 | DNA packing, state layouts and GIN keys | Decide during relevant stages |
+| D05 | DNA packing, state layouts and GIN keys | DNA proposed: 2 bits/letter + N-run list, STORAGE external (docs/components/regions-dna.md); state layouts and GIN keys pending |
 | D06 | Null/empty/out-of-range inputs; inconsistent manually supplied reference N | Specify and clarify expectations |
 | D07 | PostDNA and reusable skill | Optional future scope; no team obligation |
 | D08 | GitHub URL, license and redistribution | Remote connected; license and redistribution decisions remain open |

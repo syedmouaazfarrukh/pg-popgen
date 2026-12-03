@@ -3,7 +3,7 @@
 
 **We are building a PostgreSQL extension that stores DNA and genotypes compactly and makes a small set of genetic analyses available through SQL.** This is the INFO-H417 Database Systems Architecture course project, 2026–2027.
 
-> **Status (2026-12-03): partial implementation.** Regions, DNA and Mouaaz's genotype functions are implemented and tested together. Aggregates and GIN are still pending. [Current validation and Q4 evidence](results/genotype-validation.md) uses a provisional PostgreSQL 16.16 environment; course-data references currently come from a labelled test oracle. This is not a complete submission.
+> **Status (2026-12-04): available components integrated and tested.** The `integrate` branch combines Harry's build scaffold, YANIS's regions/DNA and Mouaaz's genotype work. Five regression suites and fresh-clone integration pass. Aggregates and GIN remain missing, so main has not been merged. [Review and measured evidence](results/integration-2026-12-04.md) · [Next integration steps](docs/integration.md). Course-data checks use labelled oracle references in a provisional PostgreSQL 16.16 environment.
 
 ![Why teach PostgreSQL about DNA? Ordinary text, existing approaches, and the scope of our course contribution.](docs/images/problem-and-scope.png)
 

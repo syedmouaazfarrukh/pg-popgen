@@ -1,10 +1,10 @@
 # Progress and decisions
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-04.
 
 ## Current status
 
-**Mouaaz genotype component implemented; integration is partial.** YANIS's region/DNA code is included as a dependency. Four regression suites and component integration pass; all 1,620 course genotypes match an independent raw-text oracle. Q4 results and limits are in [validation](results/genotype-validation.md). The runtime is provisional PostgreSQL 16.16, not the unavailable course image. No course milestone is approved.
+**Available components integrated on integrate; full-project merge blocked.** YANIS's region/DNA code is included as a dependency. Five regression suites and fresh-clone component integration pass; all 1,620 course genotypes match an independent raw-text oracle. Q4/Q5, DNA benchmark and limits are in [integration evidence](results/integration-2026-12-04.md). The runtime is provisional PostgreSQL 16.16, not the unavailable course image. No course milestone is approved.
 
 Luqman's aggregates have not been pushed. Harry's published branch contains Stage 0 build wiring, not GIN/Q1. These remain blockers to a complete merge into main.
 
@@ -23,7 +23,7 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 | 4 Reference and genotype creation | Constructor passes; reference aggregate missing | Integrate Luqman, validate parallel state |
 | 5 Distance | Not started | Known-position arithmetic and merging |
 | 6 GIN | Not started | No missed matches and Q1 benefit |
-| 7 Queries and presentation | Not started | Clean reproduction and submission evidence |
+| 7 Queries and presentation | Q4/Q5 provisional evidence; teach-back notes ready | Full pipeline Q1-Q5 and team presentation |
 
 ## Decisions
 
@@ -41,7 +41,7 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 
 ## Next session
 
-Integrate Harry's build branch and evaluate/fix integration issues. Receive Luqman's aggregates and Harry's GIN/Q1. Rerun full pipeline and all five query checks before main; keep learning/approval checkpoints.
+Harry's smoke function is preserved, Q5 connection handling is fixed, and review/guard tests are recorded in [the review](docs/reviews/2026-12-04-team-integration.md). Receive Luqman's aggregates and Harry's GIN/Q1. Rerun full pipeline and all five query checks before main; keep learning/approval checkpoints.
 
 ## Evidence convention
 

@@ -1,6 +1,6 @@
 # Requirements and evidence map
 
-Source of truth: **Population Genomics Database Extension, INFOH417 2026–2027**, supplied through the course. This page is a reading aid, not a replacement. The local PDF was reviewed on 2026-11-28. No implementation acceptance checks have run.
+Source of truth: **Population Genomics Database Extension, INFOH417 2026–2027**, supplied through the course. This page is a reading aid, not a replacement. The local PDF was reviewed on 2026-11-28. Available-component checks are recorded in [integration evidence](../results/integration-2026-12-04.md); full-project acceptance remains blocked by missing aggregates/GIN and course-image verification.
 
 ## Custom types
 

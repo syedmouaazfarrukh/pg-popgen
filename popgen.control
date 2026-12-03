@@ -1,0 +1,5 @@
+# popgen extension: population genomics types for INFO-H417 (2026-2027)
+comment = 'genomic_region, dna and genotype types, aggregates and GIN index for population genomics'
+default_version = '1.0'
+module_pathname = '$libdir/popgen'
+relocatable = true

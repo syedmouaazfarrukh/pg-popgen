@@ -1,0 +1,159 @@
+-- Regression tests for dna (owner: YANIS).
+-- input / output: case-insensitive input, upper-case output, N accepted
+SELECT '2:1001-1007 GATTACA'::dna;
+         dna         
+---------------------
+ 2:1001-1007 GATTACA
+(1 row)
+
+SELECT '2:1001-1007 gattaca'::dna;
+         dna         
+---------------------
+ 2:1001-1007 GATTACA
+(1 row)
+
+SELECT '1:1-12 NNACGTNNNTNN'::dna;
+         dna         
+---------------------
+ 1:1-12 NNACGTNNNTNN
+(1 row)
+
+SELECT '2:7 a'::dna;                                       -- singleton region
+  dna  
+-------
+ 2:7 A
+(1 row)
+
+-- constructor, region, length
+SELECT dna('2:1-7', 'GATTACA');
+      dna      
+---------------
+ 2:1-7 GATTACA
+(1 row)
+
+SELECT region('2:1001-1007 GATTACA'::dna), length('2:1001-1007 GATTACA'::dna);
+   region    | length 
+-------------+--------
+ 2:1001-1007 |      7
+(1 row)
+
+-- substr keeps absolute coordinates
+SELECT substr('2:1001-1007 GATTACA'::dna, '2:1002-1004');
+     substr      
+-----------------
+ 2:1002-1004 ATT
+(1 row)
+
+SELECT substr('2:1001-1007 GATTACA'::dna, '2:1001-1007');  -- whole value
+       substr        
+---------------------
+ 2:1001-1007 GATTACA
+(1 row)
+
+SELECT substr('2:1001-1007 GATTACA'::dna, '2:1007');       -- last letter
+  substr  
+----------
+ 2:1007 A
+(1 row)
+
+SELECT substr('1:1-12 NNACGTNNNTNN'::dna, '1:2-8');         -- cuts through N runs
+    substr     
+---------------
+ 1:2-8 NACGTNN
+(1 row)
+
+SELECT substr('1:1-12 NNACGTNNNTNN'::dna, '1:3-6');         -- no N left
+   substr   
+------------
+ 1:3-6 ACGT
+(1 row)
+
+-- get: the letter at a position, NULL outside the region
+SELECT get('1:1-12 NNACGTNNNTNN'::dna, 1), get('1:1-12 NNACGTNNNTNN'::dna, 4),
+       get('1:1-12 NNACGTNNNTNN'::dna, 13) IS NULL AS outside;
+ get | get | outside 
+-----+-----+---------
+ N   | C   | t
+(1 row)
+
+-- equality: same region and same letters
+SELECT '1:1-4 ACGT'::dna = '1:1-4 acgt'::dna  AS same,
+       '1:1-4 ACGT'::dna = '1:1-4 ACGA'::dna  AS other_letter,
+       '1:1-4 ACGT'::dna = '2:1-4 ACGT'::dna  AS other_region,
+       substr('1:1-12 NNACGTNNNTNN'::dna, '1:3-6') = '1:3-6 ACGT'::dna AS slice_canonical;
+ same | other_letter | other_region | slice_canonical 
+------+--------------+--------------+-----------------
+ t    | f            | f            | t
+(1 row)
+
+-- invalid input: each must raise an error
+SELECT dna('2:1-7', 'GAT');                                 -- wrong length
+ERROR:  dna region 2:1-7 has 7 positions but 3 letters were given
+SELECT dna('2:1-3', 'GAX');                                 -- bad letter
+ERROR:  invalid letter "X" at position 3 of the letters
+HINT:  DNA letters are A, C, G, T and N (any case).
+SELECT '2:1-3 GA'::dna;                                     -- wrong length
+ERROR:  dna region 2:1-3 has 3 positions but 2 letters were given
+LINE 1: SELECT '2:1-3 GA'::dna;
+               ^
+SELECT '2:1-3GAT'::dna;                                     -- no space
+ERROR:  invalid input syntax for type dna: "2:1-3GAT"
+LINE 1: SELECT '2:1-3GAT'::dna;
+               ^
+HINT:  Expected a region, a space and the letters, e.g. '2:1001-1007 GATTACA'.
+SELECT '2:1-3 GA T'::dna;                                   -- text after the letters
+ERROR:  invalid input syntax for type dna: unexpected text after the letters
+LINE 1: SELECT '2:1-3 GA T'::dna;
+               ^
+SELECT substr('2:1001-1007 GATTACA'::dna, '2:1000-1002');   -- not inside
+ERROR:  region 2:1000-1002 is not inside region 2:1001-1007
+SELECT substr('2:1001-1007 GATTACA'::dna, '3:1002-1004');   -- other chromosome
+ERROR:  region 3:1002-1004 is not inside region 2:1001-1007
+-- substr agrees with a plain-text oracle on random sequences with N runs,
+-- for every alignment of the 2-bit packing (offsets mod 4).
+SELECT setseed(0.417);
+ setseed 
+---------
+ 
+(1 row)
+
+CREATE TEMP TABLE rnd AS
+SELECT i, string_agg(substr('ACGTNNACGT', 1 + floor(random() * 10)::int, 1), '' ORDER BY k) AS s
+FROM generate_series(1, 20) i, generate_series(1, 300) k
+GROUP BY i;
+SELECT count(*) AS checked,
+       count(*) FILTER (WHERE substr(dna('5:101-400', s), genomic_region(5, 100 + a, 100 + b))::text
+                        <> format('5:%s %s',
+                                  CASE WHEN a = b THEN (100 + a)::text ELSE (100 + a) || '-' || (100 + b) END,
+                                  substr(s, a, b - a + 1))) AS wrong
+FROM rnd, generate_series(1, 300, 7) a, LATERAL (VALUES (a), (a + 1), (a + 2), (a + 3), (a + 37), (300)) e(b)
+WHERE b <= 300;
+ checked | wrong 
+---------+-------
+    5060 |     0
+(1 row)
+
+SELECT count(*) FILTER (WHERE dna('5:101-400', s)::text <> '5:101-400 ' || s) AS roundtrip_wrong
+FROM rnd;
+ roundtrip_wrong 
+-----------------
+               0
+(1 row)
+
+-- Long values: length and substr read only the bytes they need.
+-- (timings are in tests/bench_dna.sql; here we only check the results)
+CREATE TEMP TABLE long_dna (s dna);
+INSERT INTO long_dna SELECT dna('1:1-5000000', repeat('ACGT', 1250000));
+SELECT length(s), region(s), substr(s, '1:2500001-2500010'), substr(s, '1:4999999-5000000')
+FROM long_dna;
+ length  |   region    |            substr            |        substr        
+---------+-------------+------------------------------+----------------------
+ 5000000 | 1:1-5000000 | 1:2500001-2500010 ACGTACGTAC | 1:4999999-5000000 GT
+(1 row)
+
+SELECT pg_column_size(s) AS stored_bytes FROM long_dna;     -- 16-byte header + 1,250,000 bytes of 2-bit letters (TOAST, uncompressed)
+ stored_bytes 
+--------------
+      1250016
+(1 row)
+

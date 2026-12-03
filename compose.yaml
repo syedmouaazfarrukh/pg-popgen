@@ -1,0 +1,17 @@
+# Provisional PG16 development environment, NOT the unverified course image.
+# No host ports; all access is via docker compose exec. No shared pgdata volume.
+services:
+  db:
+    build:
+      context: tests/docker
+    image: pg-popgen-dev:16.15
+    environment:
+      POSTGRES_PASSWORD: popgen-local-test
+      POSTGRES_DB: popgen_test
+    volumes:
+      - .:/work:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d popgen_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30

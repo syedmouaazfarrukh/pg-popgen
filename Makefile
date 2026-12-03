@@ -16,18 +16,22 @@ MODULE_big  = popgen
 OBJS = \
 	src/popgen.o \
 	src/genomic_region.o \
-	src/dna.o
+	src/dna.o \
+	src/genotype.o \
+	src/genotype_build.o
 
 # Explicit order, never a wildcard: 00 regions, 10 dna, 20 genotype, 30 genotype
 # construction, 40 aggregates, 50 GIN.
 SQL_PARTS = \
 	sql/parts/00_regions.sql \
-	sql/parts/10_dna.sql
+	sql/parts/10_dna.sql \
+	sql/parts/20_genotype.sql \
+	sql/parts/30_genotype_build.sql
 
 DATA_built  = sql/popgen--1.0.sql
 PG_CPPFLAGS = -I$(srcdir)/include
 
-REGRESS      = regions dna
+REGRESS      = regions dna genotype genotype_build
 REGRESS_OPTS = --inputdir=tests --outputdir=tests --load-extension=popgen
 
 PG_CONFIG ?= pg_config
@@ -45,4 +49,4 @@ sql/popgen--1.0.sql: $(SQL_PARTS)
 	         '\echo Use "CREATE EXTENSION popgen" to load this file. \quit'; \
 	  for f in $(SQL_PARTS); do printf '\n-- ===== %s =====\n' "$$f"; cat "$$f"; done ) > $@
 
-$(OBJS): include/region.h include/dna.h
+$(OBJS): include/region.h include/dna.h include/genotype.h

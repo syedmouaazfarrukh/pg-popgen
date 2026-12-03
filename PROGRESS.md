@@ -1,10 +1,12 @@
 # Progress and decisions
 
-Last updated: 2026-11-29.
+Last updated: 2026-12-03.
 
 ## Current status
 
-**Documentation scaffold created; extension implementation not started.** No course milestones are approved. No database has been started, dataset imported, or extension benchmarked.
+**Mouaaz genotype component implemented; integration is partial.** YANIS's region/DNA code is included as a dependency. Four regression suites and component integration pass; all 1,620 course genotypes match an independent raw-text oracle. Q4 results and limits are in [validation](results/genotype-validation.md). The runtime is provisional PostgreSQL 16.16, not the unavailable course image. No course milestone is approved.
+
+Luqman's aggregates have not been pushed. Harry's published branch contains Stage 0 build wiring, not GIN/Q1. These remain blockers to a complete merge into main.
 
 Prepared: team README; three generated images and editable Mermaid diagrams; requirements, architecture, plan, teacher journey and learning guide; 24 exercises and answer guide; component folders; optional future scope. GitHub remote: https://github.com/syedmouaazfarrukh/pg-popgen; main has been pushed and tracks origin/main.
 
@@ -14,11 +16,11 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 
 | Stage | Status | Next evidence |
 |---|---|---|
-| 0 Environment and build loop | Pending environment | Verified image/version, reproducible build/install |
+| 0 Environment and build loop | Development loop passes; course image unverified | Reproduce in supplied image |
 | 1 Genomic regions | Implemented on branch `yanis/dna` (YANIS); awaiting review by Luqman | `tests/sql/regions.sql`; course check.sql region checks PASS |
 | 2 DNA | Implemented on branch `yanis/dna` (YANIS); awaiting review by Luqman | `tests/sql/dna.sql`, `results/dna-access.md`, `individual_seq` filled (3,240 rows), Q5a in `results/q5-compression.md` |
-| 3 Genotype runs | Not started | Run operations versus independent oracle |
-| 4 Reference and genotype creation | Not started | Outputs and parallel state behaviour |
+| 3 Genotype runs | Implemented; exhaustive oracle passes | Team explain-back |
+| 4 Reference and genotype creation | Constructor passes; reference aggregate missing | Integrate Luqman, validate parallel state |
 | 5 Distance | Not started | Known-position arithmetic and merging |
 | 6 GIN | Not started | No missed matches and Q1 benefit |
 | 7 Queries and presentation | Not started | Clean reproduction and submission evidence |
@@ -39,7 +41,7 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 
 ## Next session
 
-Verify the course environment and establish Stage 0's smallest build/install/test loop. Then implement regions with learner explanation and a change exercise. Do not generate the entire extension in one pass.
+Integrate Harry's build branch and evaluate/fix integration issues. Receive Luqman's aggregates and Harry's GIN/Q1. Rerun full pipeline and all five query checks before main; keep learning/approval checkpoints.
 
 ## Evidence convention
 

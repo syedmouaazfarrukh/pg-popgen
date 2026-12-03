@@ -4,7 +4,7 @@ services:
   db:
     build:
       context: tests/docker
-    image: pg-popgen-dev:16.15
+    image: pg-popgen-dev:16.16
     environment:
       POSTGRES_PASSWORD: popgen-local-test
       POSTGRES_DB: popgen_test

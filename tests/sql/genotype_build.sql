@@ -6,15 +6,24 @@ SELECT genotype('1:1 A'::dna, '2:1 A'::dna, '1:1 A'::dna);
 SELECT genotype('1:1 A'::dna, '1:1-2 AA'::dna, '1:1 A'::dna);
 SELECT genotype('1:1 A'::dna, '1:1 A'::dna, '1:1 N'::dna);
 SELECT genotype('1:1 N'::dna, '1:1 A'::dna, '1:1 N'::dna);
--- Exhaust every one-position copy/reference combination that can arise from
--- a real species reference, with a text-only expected-value oracle.
+SELECT genotype('1:1 A'::dna, '1:1 N'::dna, '1:1 N'::dna);
+-- Exhaust all 125 one-position combinations: 109 results and 16 rejected
+-- references with two readable copies. Unknown copies always propagate ?.
+-- Expected results use a text-only oracle, independent of the run builder.
 DO $$
 DECLARE a text; b text; r text; expected text; actual text;
 BEGIN
   FOREACH a IN ARRAY ARRAY['A','C','G','T','N'] LOOP
     FOREACH b IN ARRAY ARRAY['A','C','G','T','N'] LOOP
       FOREACH r IN ARRAY ARRAY['A','C','G','T','N'] LOOP
-        IF r='N' AND (a<>'N' OR b<>'N') THEN CONTINUE; END IF;
+        IF r='N' AND a<>'N' AND b<>'N' THEN
+          BEGIN
+            PERFORM genotype(dna('4:10',a),dna('4:10',b),dna('4:10',r));
+            RAISE EXCEPTION 'expected inconsistent-reference rejection: %, %, %',a,b,r;
+          EXCEPTION WHEN invalid_parameter_value THEN NULL;
+          END;
+          CONTINUE;
+        END IF;
         expected := CASE WHEN a='N' OR b='N' THEN '?'
                          ELSE ((a<>r)::int+(b<>r)::int)::text END;
         actual := genotype(dna('4:10',a),dna('4:10',b),dna('4:10',r))::text;

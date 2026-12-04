@@ -35,13 +35,17 @@ genotype_build(PG_FUNCTION_ARGS)
         int rc = dna_iter_next(&ri);
         int value;
         if ((i & 4095) == 0) CHECK_FOR_INTERRUPTS();
-        /* A species reference is N only if ALL copies are unreadable. Reject a
-         * manually supplied inconsistent reference rather than invent a count. */
-        if (rc == DNA_N && (ac != DNA_N || bc != DNA_N))
+        /* The project specifies ? whenever either copy is unreadable.
+         * Apply that rule before validating a manually supplied reference. */
+        if (ac == DNA_N || bc == DNA_N)
+            value = GENOTYPE_UNKNOWN;
+        /* A real species reference cannot be N when both copies are readable.
+         * This explicit invalid-reference policy is outside the normal pipeline. */
+        else if (rc == DNA_N)
             ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
-                           errmsg("reference is N at position %d but a copy is readable", ar.start + i)));
-        value = (ac == DNA_N || bc == DNA_N) ? GENOTYPE_UNKNOWN
-                                           : (ac != rc) + (bc != rc);
+                           errmsg("reference is N at position %d but both copies are readable", ar.start + i)));
+        else
+            value = (ac != rc) + (bc != rc);
         genotype_builder_append(&builder, value, 1);
     }
     result = genotype_builder_finish(&builder);

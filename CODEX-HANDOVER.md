@@ -1,5 +1,21 @@
 # pg-popgen continuity
 
+## Learning handoff — 2026-12-04
+
+Mo requested help understanding, testing and practising his implementation for
+code questions. Added docs/team/mouaaz-practice.md and its executable SQL lab,
+linked from README and genotype component notes. Includes a traced example,
+file reading order, C/API glossary, examiner questions, four study sessions,
+controlled change exercises and answer key. All five component suites plus
+fixtures passed again; the lab ran successfully on provisional PG16.16.
+Its actual stored temporary-table sizes were 25/8016 bytes for uniform/alternating
+1000-position values (direct-value historical figures were 28/8020); guide
+records context instead of assuming byte overhead. Two read-only reviewer
+passes found no blocking issue; added explicit instruction to close psql
+sessions before the runner recreates its regression database. Docker project
+pg-popgen-integration stopped afterward. No implementation changes or new
+full-project claims; aggregate/GIN/course-image blockers remain.
+
 ## Status — 2026-12-04
 
 Available components merged on integrate. Code baseline 4c3b167 combines Harry c1f4d16 and Mouaaz 875ac84 (which already merges YANIS 6be8fe6). Resolved add/add build/control/module conflicts, preserved popgen_version in sql/parts/00_module.sql, untracked the generated install SQL. Fixed Q5 nested-psql connection bug and overstated DNA benchmark wording. Added toasted N regression, same-session Q5 fixture, five invalid input-pair scenarios and a full-component readiness gate. Five suites + fixtures pass from a fresh clone in pinned PostgreSQL 16.16; Q4/Q5 and DNA benchmark rerun, all 1,620 genotypes/counts compared with raw-text oracle. Read results/integration-2026-12-04.md and docs/integration.md.

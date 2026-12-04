@@ -11,6 +11,8 @@
 
 **Four-person team guide:** [download the 16-page PDF](output/pdf/pg-popgen-team-guide.pdf) or [read it online](docs/team/README.md). It proposes assignments for YANIS, Mouaaz, Luqman and Harry, with inputs/outputs, file ownership, acceptance tests, teach-back questions and shared integration checkpoints. Agree on interfaces and integrate throughout; everyone prepares to explain the complete codebase.
 
+**Mouaaz's implementation practice:** [learn the genotype code, run the SQL lab, and prepare for questions](docs/team/mouaaz-practice.md).
+
 ## What is wrong with storing `GATTACA` as text?
 
 Nothing, if we only want to save and retrieve it. PostgreSQL already supports text, substring operations, constraints, and indexes. The harder question is:

@@ -1,5 +1,8 @@
 # Mouaaz: genotype implementation
 
+For guided study, runnable SQL, examiner questions and change exercises, start
+with [Mouaaz's practice guide](../team/mouaaz-practice.md).
+
 This component supplies the genotype type, its operations, direct DNA-to-run
 construction, the typed-table population script and Q4. It depends on YANIS's
 region/DNA API. It does not supply Luqman's aggregates or Harry's GIN.

@@ -1,4 +1,36 @@
-# Documentation verification — 2026-11-28
+# Documentation verification
+
+## HTML project and code guide — 2026-12-04
+
+Added README.html, generated from docs/readme-template.html and the actual source
+by scripts/build_html_readme.py. The generator uses Python's standard library
+and explicit UTF-8. Rebuilding unchanged inputs produces an identical file.
+
+- Checked all 110 links/image references and 635 unique IDs; no missing local
+  targets or duplicate anchors. Two read-only reviewers checked content and HTML.
+- All 608 embedded source lines across 10 files match originals. Sixteen symbol
+  targets are located from source markers rather than hardcoded line numbers.
+- Headless Chrome/Playwright checks passed at 1440px, 390px and 320px widths;
+  no page-wide horizontal overflow or JavaScript errors. Wide code/tables scroll
+  within their containers.
+- Tested folder expansion, source search/no-result state, line-link navigation
+  after filtering, repeated same-hash navigation and automatic source opening.
+- Copy command buttons worked; explicit clipboard-denial fallback selected the
+  command and announced keyboard-copy instructions.
+- Opened the lifecycle image and verified it loaded. No external asset requests;
+  file:// loading works. With JavaScript disabled, core content and original-file
+  links remain available and source details can be expanded manually.
+- Checked print CSS hides navigation/code listings and displays the explanatory
+  source note. No PDF was generated or claimed as visually validated here.
+- Visually inspected desktop overview/structure/flow/code and mobile overview,
+  genotype example and code reader. Screenshots/test helpers are ignored under
+  .qa/html-readme/; testing dependencies are isolated in .qa/html-readme-venv/.
+
+This verifies the documentation UI, not PostgreSQL correctness. Refer to the
+dated results reports for extension validation. No server, publishing service or
+database container was needed for this HTML work.
+
+## Original scaffold — 2026-11-28
 
 This verifies the repository scaffold, not an implemented PostgreSQL extension.
 

@@ -1,6 +1,12 @@
 # pg-popgen
 ### Population genetics inside PostgreSQL — built to be understood
 
+**Visual project and code guide:** open [README.html](README.html) locally in your
+browser (`open README.html` on macOS). It includes the repository structure,
+expandable source files, function-line links, your learning path and test commands.
+GitHub displays HTML as source; the local file renders the guide without a server.
+After code edits, refresh it with `python3 scripts/build_html_readme.py`.
+
 **We are building a PostgreSQL extension that stores DNA and genotypes compactly and makes a small set of genetic analyses available through SQL.** This is the INFO-H417 Database Systems Architecture course project, 2026–2027.
 
 > **Status (2026-12-04): available components integrated and tested.** The `integrate` branch combines Harry's build scaffold, YANIS's regions/DNA and Mouaaz's genotype work. Five regression suites and fresh-clone integration pass. Aggregates and GIN remain missing, so main has not been merged. [Review and measured evidence](results/integration-2026-12-04.md) · [Next integration steps](docs/integration.md). Course-data checks use labelled oracle references in a provisional PostgreSQL 16.16 environment.

@@ -13,6 +13,8 @@
 
 **Mouaaz's implementation practice:** [learn the genotype code, run the SQL lab, and prepare for questions](docs/team/mouaaz-practice.md).
 
+**Course alignment:** [match our code to the teacher's slides and labs](docs/team/course-alignment.md), including exact pages, justified differences and the remaining project requirements.
+
 ## What is wrong with storing `GATTACA` as text?
 
 Nothing, if we only want to save and retrieve it. PostgreSQL already supports text, substring operations, constraints, and indexes. The harder question is:

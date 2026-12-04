@@ -62,8 +62,9 @@ never creates an intermediate genotype string or array.
 - Empty/reversed regions, bad symbols, overflow and incorrect text lengths fail.
 - Counts are four bigint OUT columns `n0,n1,n2,n_unknown`. This follows the four
   categories/example; the handout's three-column typo still needs clarification.
-- Constructor regions must agree exactly. If a manually supplied reference has N
-  with any readable copy at that position, reject it. A reference produced from
+- Constructor regions must agree exactly. An unknown copy always yields ?, even
+  if a manually supplied reference is N. If both copies are readable but the
+  reference has N at that position, reject it. A reference produced from
   all actual species copies cannot have that inconsistency. This explicit policy
   remains a teaching-team clarification, not a quoted assignment requirement.
 

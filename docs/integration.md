@@ -63,6 +63,13 @@ docker compose -p pg-popgen-integration stop
 8. The team explains the modules and practices a change. Merge integrate into
    main only after those checks pass. No milestone tag without Mo's approval.
 
+For final submission, also assemble the requested SQL tests/Q1-Q5/results/plans
+file, include the generated popgen--1.0.sql alongside its source fragments, and
+verify the source ZIP builds in the course image. See the
+[course audit](team/course-alignment.md) for exact lab references and remaining
+API clarifications. The labs identify info-h417-course-image:latest and a PG16
+restart helper; they do not supply the image artifact in the available folder.
+
 ## Q4/Q5 evidence before Luqman arrives
 
 The provisional course run used `tests/oracles/course_reference.py` to derive

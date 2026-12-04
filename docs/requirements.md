@@ -51,9 +51,12 @@ The stated evaluation is based on the presentation, with code/tests available fo
 ## Clarifications to record
 
 1. **counts typo:** the handout says three outputs/columns but enumerates four categories and gives `{7,2,0,1}`. Implementing four counts is the consistent interpretation; confirm the final signature with the teaching team.
-2. **Environment:** exact image/version, distribution instructions and deadline are not established in this repository.
+2. **Environment:** `course material/complex.pdf` p.1 names `info-h417-course-image:latest`; the supplied `build-extension.sh` restarts PostgreSQL 16. The image artifact/build instructions from UV and deadline remain unavailable. Development PG16.16 is not course-image verification.
 3. **Input edge behaviour:** define malformed/empty values, numeric overflow, null arguments and out-of-region get; consult the teaching team where expectations are ambiguous.
-4. **Externally supplied reference N:** the normal pipeline implies both copies are N where the species reference is N. Behaviour for inconsistent manually supplied references should be documented and clarified rather than invented.
+4. **Externally supplied reference N:** the normal pipeline implies both copies are N where the species reference is N. Unknown copies always produce ? per the project, even with a manually supplied N reference. The remaining case (two readable copies and N reference) is rejected as a documented team policy requiring clarification.
+
+The [course alignment map](team/course-alignment.md) distinguishes explicit
+project requirements, lab examples and our implementation decisions.
 
 ## 🔌 Connections needed
 

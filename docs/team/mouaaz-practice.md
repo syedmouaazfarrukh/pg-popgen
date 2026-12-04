@@ -9,12 +9,17 @@ This guide follows the current `integrate` implementation. It also applies to
 your `mouaaz/genotype` implementation; the complete component test runner lives
 on `integrate`. None of the exercises require Luqman's aggregate or Harry's GIN.
 
+Start with the [teacher-to-code reference map](course-alignment.md) to connect
+each implementation decision to the exact slides/labs. Its Q4 plan-reading
+exercise follows Lab 2 and its short defence distinguishes requirements from
+our design choices. The unknown-copy precedence correction is on `integrate`;
+use that branch for the current behaviour described here.
+
 ## 1. What your part does
 
 For each animal and chromosome, you take two DNA copies and a reference. At
 each position, count how many copies differ from the reference: 0, 1 or 2.
-If either copy is unreadable (`N`), the genotype is unknown (`?`), subject to the
-inconsistent-reference validation explained below. These are counts of
+If either copy is unreadable (`N`), the genotype is unknown (`?`). These are counts of
 differences, not the actual DNA letters and not a diagnosis.
 
 | Reference | Copy 1 | Copy 2 | Result |
@@ -206,7 +211,7 @@ Try answering aloud before reading the answer column.
 | Why use `right-left` for slices? | Internal intervals have an exclusive end; conversion from inclusive coordinates adds one. |
 | How does matching avoid expanding runs? | Compare equal-value overlapping spans, advance by the smaller remaining span, advance exhausted cursors. |
 | What is the constructor formula? | For readable inputs `(ac != rc) + (bc != rc)`; in C each comparison contributes 0 or 1. A missing copy produces unknown. |
-| What if reference is N but a copy is readable? | Our current implementation rejects it. A reference built from all actual species copies cannot have that inconsistency. This is an explicit policy still needing course clarification. |
+| What if reference is N? | An unknown copy still produces ?. If both copies are readable, we reject the inconsistent reference. That case cannot arise from the actual species-reference pipeline; the rejection is our explicit policy, still needing course clarification. |
 | Why return four counts? | Four categories, and the course example uses four. The handout's wording says three; clarification is pending. |
 | How do other teammates use your code? | DNA iterators come from YANIS; Luqman/Harry consume our run API. Coordinate/wildcard changes affect distance/index correctness. |
 | Is `@>` already an index? | No. It is an exact truth predicate. Harry's GIN must find candidates without missing real matches and use appropriate rechecking. |

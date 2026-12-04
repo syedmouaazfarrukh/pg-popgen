@@ -1,5 +1,8 @@
 # Mouaaz's presentation notes
 
+Use the [course alignment map](../docs/team/course-alignment.md) for precise
+slide/lab references and a short defence grounded in the teacher's material.
+
 ## 1. What my component does
 
 SQL `genotype` stores a genomic region and runs of 0,1,2,unknown. It supplies
@@ -23,7 +26,9 @@ required zero. Show `genotype_matches`, including containment and both cursors.
 
 Three DNA iterators yield one code each. Unknown copy gives unknown genotype;
 otherwise add the two comparisons against reference. Append directly to runs.
-Explain why mismatched regions/inconsistent unknown reference are rejected.
+Unknown-copy propagation takes precedence. Explain why mismatched regions are
+rejected and why reference N with two readable copies is an explicitly rejected
+out-of-pipeline case, not a quoted course rule.
 
 ## 5. Show measured evidence
 

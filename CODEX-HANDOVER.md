@@ -1,5 +1,30 @@
 # pg-popgen continuity
 
+## Course alignment audit — 2026-12-04
+
+Mo requested alignment with the teacher's slides/labs in sibling course material.
+Read TP3/TP4, complex example/template archives/build helper, optimisation labs,
+extension lectures and project handout. Added docs/team/course-alignment.md with
+exact PDF/printed-page map, justified differences, defence script, Q4 plan
+exercise and remaining gates. Source documents unchanged and outside Git.
+
+Found and fixed a constructor edge: project p.3 requires ? for any unknown copy;
+old ref-N validation ran first. On integrate, unknown copies now take precedence,
+while ref=N with TWO readable copies still errors as an explicit team policy.
+Tests cover all125 singleton combinations (109 results/16 expected rejections).
+New tests failed old code, then all5 suites + pipeline/rejection fixtures passed
+with the fix in provisional PG16.16. Results: results/course-alignment-2026-12-04.md.
+No full dataset rerun or main merge. Code correction is on integrate; standalone
+mouaaz/genotype has not been rewritten. Current practice/presentation docs updated.
+
+Lab complex.pdf p.1 names info-h417-course-image:latest; supplied build helper
+targets pg_ctlcluster16 and /extension. Actual image/build recipe still absent,
+so course reproduction remains a gate (name/major no longer wholly unknown).
+Final submission must include generated versioned SQL and assembled tests/Q1-Q5
+SQL/results/plans; current modular repo is preparation. Two read-only reviewer
+passes confirmed code/page mapping, with binary-I/O wording narrowed to DNA/genotype
+(region already has recv/send). Container stopped after validation.
+
 ## Learning handoff — 2026-12-04
 
 Mo requested help understanding, testing and practising his implementation for

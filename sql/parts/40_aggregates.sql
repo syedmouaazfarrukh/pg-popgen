@@ -1,10 +1,5 @@
 -- Luqman: reference(dna) and genetic_distance(genotype, genotype) aggregates.
 
-CREATE FUNCTION reference_hello()
-    RETURNS text
-AS 'MODULE_PATHNAME'
-  LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
-
 CREATE FUNCTION reference_trans(internal, dna)
     RETURNS internal
 AS 'MODULE_PATHNAME'
@@ -30,7 +25,6 @@ CREATE FUNCTION reference_deserialize(bytea, internal)
 AS 'MODULE_PATHNAME'
   LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
--- Enfin, l'agrégat lui-même !
 CREATE AGGREGATE reference(dna) (
     STYPE        = internal,
     SFUNC        = reference_trans,
@@ -67,7 +61,6 @@ CREATE FUNCTION genetic_distance_deserialize(bytea, internal)
 AS 'MODULE_PATHNAME'
   LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
--- L'agrégat
 CREATE AGGREGATE genetic_distance(genotype, genotype) (
     STYPE        = internal,
     SFUNC        = genetic_distance_trans,

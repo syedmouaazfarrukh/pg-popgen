@@ -1,6 +1,5 @@
--- Regression tests for reference(dna) and genetic_distance(genotype,genotype)
--- aggregates (owner: Luqman).
--- Run with: make installcheck
+-- Regression tests for reference(dna) and genetic_distance(genotype, genotype)
+-- aggregates. Run with: make installcheck
 
 -- reference(dna): tie-break order is A > C > G > T
 SELECT reference(x) FROM (VALUES

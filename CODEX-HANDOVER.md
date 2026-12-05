@@ -1,5 +1,35 @@
 # pg-popgen continuity
 
+## Aggregate integration — 2026-12-05
+
+Mo requested review/integration of Luqman's completed work and an unblock for
+Harry GIN, then a short shareable explanation of Luqman's issues. Fetched
+origin/luqman/aggregates 05aee10; merged with integrate f89a6eb as e2c9705 in
+isolated worktree .qa/luqman-integration (integration/luqman-review). Preserved
+Mo's uncommitted teaching comments in include/genotype.h and src/genotype_build.c
+in the primary checkout; do not stage or overwrite them.
+
+Reference C unchanged; distance adds two defensive iterator-exhaustion checks
+to resolve compiler warnings without changing valid-input arithmetic. Fixed
+expected regression whitespace and aggregates.h build dependency. Added independent 4096-pair distance/125-triple reference
+oracles, weighted/NULL/errors and real partial/final parallel tests to component
+runner; prints regression diff before temporary cleanup. All six suites pass.
+Real course pipeline in fresh popgen_course_20261205: 3240 DNA,9 references,1620
+genotypes; all refs/genotypes/counts and all 299 wolf-1 distances match independent
+raw-text arithmetic. Q2 top7,26,55(group1); Q3 launched 3 workers, serial102.857ms /
+parallel34.150ms CTAS, same9refs; Q4/Q5 rerun. GIN-only presence gate still fails.
+
+Added runnable Q2/Q3, corrected inaccurate Q2/Q3 prose, Harry handoff and simple
+Luqman review. Read docs/team/harry-gin-handoff.md,
+docs/reviews/2026-12-05-luqman-integration.md and results/integration-2026-12-05.md.
+Tracked nonblocking overflow/interrupt/internal-state validation tasks for Luqman.
+Parallel reviewers found no valid-course-data algorithm defect. Main stays
+unchanged until Harry GIN/Q1, full gates/course image, packaging and team review.
+Implementation/test commit 70f1afd. Final source build is warning-free; six suites
+and all 299 course distances pass after the two iterator guards. HTML status/source
+regenerated; 117 local links/assets and 638 unique IDs checked. No direct message
+to Harry/Luqman was sent; share the repository handoff links.
+
 ## HTML README — 2026-12-04
 
 Mo requested a proper HTML README pointing to code and repository structure.

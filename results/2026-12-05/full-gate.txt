@@ -1,0 +1,2 @@
+psql:/work/tests/integration/require_full_extension.sql:17: ERROR:  Full integration blocked: genotype GIN @> operator class missing
+CONTEXT:  PL/pgSQL function inline_code_block line 13 at RAISE

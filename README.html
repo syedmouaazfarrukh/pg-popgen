@@ -45,7 +45,7 @@
     <p class="lede">A small population-genomics extension. Store DNA and genotype values, operate on their compact representations, and ask questions through SQL. This page shows what we build, where the code lives, and how to explain it.</p>
     <div class="actions"><a class="button primary" href="#mouaaz">Start with your part <span aria-hidden="true">→</span></a><a class="button" href="#structure">Explore the structure</a><a class="button" href="#testing">Run the checks</a></div>
   </header>
-  <div class="status"><strong>Available components tested</strong><span>As of 4 December 2026: regions, DNA and genotype work are integrated. Aggregates and GIN remain pending. PostgreSQL 16.16 is a provisional development environment. <a href="results/course-alignment-2026-12-04.md">Read the evidence</a>.</span></div>
+  <div class="status"><strong>Available components tested</strong><span>As of 5 December 2026: regions, DNA, genotype and both aggregates are integrated and tested. Harry can start GIN; GIN/Q1 remain pending. PostgreSQL 16.16 is a provisional development environment. <a href="results/integration-2026-12-05.md">Read the evidence</a>.</span></div>
   <div class="grid" style="margin:25px 0 38px">
     <article class="card"><span class="mini-label">The problem</span><h3>Text stores letters. Meaning needs rules.</h3><p>A text column can hold DNA. Our type also validates coordinates and symbols, defines genetic operations and provides a compact representation.</p></article>
     <article class="card"><span class="mini-label">The course scope</span><h3>Three types. Two aggregates. One index.</h3><p>Regions, DNA and genotypes; reference and distance aggregates; a GIN operator class. Five queries demonstrate the complete pipeline.</p></article>
@@ -62,7 +62,7 @@
       <div class="flow-arrow" aria-hidden="true">→</div>
       <div class="flow-node"><span class="mini-label">Query · Team</span><h3>Analyse in SQL</h3><p>Count unknowns, match patterns, compare animals and measure storage.</p><a class="card-link" href="#source-scripts-q4-missing-data-sql-L4">Read Q4 →</a></div>
     </div>
-    <p class="flow-caption">For the current component tests, references are supplied by hand or by an independent test oracle. The real reference aggregate and GIN are still required.</p>
+    <p class="flow-caption">The course pipeline now uses the real reference aggregate. Independent oracles verify its references, all genotypes and wolf-1 distances. GIN remains required.</p>
     <div class="lifecycle" aria-label="Extension build lifecycle"><span>C source + headers</span><b>→ make →</b><span>popgen.so + versioned SQL</span><b>→ make install →</b><span>PostgreSQL files</span><b>→ CREATE EXTENSION →</b><span>SQL objects</span></div>
     <details class="visuals"><summary>See the illustrated extension lifecycle</summary><div class="detail-body"><img src="docs/images/extension-lifecycle.png" alt="C source and SQL registration files are built and installed, then PostgreSQL resolves user queries to the extension functions." loading="lazy" width="1752" height="897"><p>The illustration explains the lifecycle; the status above distinguishes implemented and pending components.</p></div></details>
   </section>
@@ -78,6 +78,7 @@
         <li><a href="src/dna.c">src/dna.c</a><span class="desc">DNA packing, access and slicing · YANIS</span></li>
         <li><a href="#source-src-genotype-c-L185">src/genotype.c</a><span class="desc">Run builder, storage and operations · Mouaaz</span></li>
         <li><a href="#source-src-genotype-build-c-L14">src/genotype_build.c</a><span class="desc">Two DNA copies + reference → genotype · Mouaaz</span></li>
+        <li><a href="src/reference.c">src/reference.c</a> · <a href="src/genetic_distance.c">src/genetic_distance.c</a><span class="desc">Reference and distance aggregates · Luqman</span></li>
         <li><a href="include/genotype.h">include/genotype.h</a><span class="desc">Shared run iterator and builder API</span></li>
         <li><a href="include/dna.h">include/dna.h</a> · <a href="include/region.h">include/region.h</a><span class="desc">DNA and coordinate helper contracts</span></li>
       </ul></details>
@@ -86,9 +87,12 @@
         <li><a href="sql/parts/10_dna.sql">10_dna.sql</a><span class="desc">DNA interface</span></li>
         <li><a href="#source-sql-parts-20-genotype-sql-L15">20_genotype.sql</a><span class="desc">Genotype type, operations and @></span></li>
         <li><a href="sql/parts/30_genotype_build.sql">30_genotype_build.sql</a><span class="desc">Genotype constructor</span></li>
+        <li><a href="sql/parts/40_aggregates.sql">40_aggregates.sql</a><span class="desc">Parallel aggregate registration</span></li>
       </ul></details>
       <details><summary>scripts/ <span class="desc">Build tables and run investigations</span></summary><ul>
         <li><a href="scripts/10_build_sequences.sql">10_build_sequences.sql</a><span class="desc">Raw text → typed DNA</span></li>
+        <li><a href="scripts/20_build_references.sql">20_build_references.sql</a><span class="desc">Real species/chromosome references</span></li>
+        <li><a href="scripts/q2_closest_wolves.sql">q2_closest_wolves.sql</a> · <a href="scripts/q3_parallel_reference.sql">q3_parallel_reference.sql</a><span class="desc">Distance ranking and serial/parallel plans</span></li>
         <li><a href="#source-scripts-30-build-genotypes-sql-L5">30_build_genotypes.sql</a><span class="desc">Validate and join copies/reference → typed genotype</span></li>
         <li><a href="#source-scripts-q4-missing-data-sql-L4">q4_missing_data.sql</a> · <a href="scripts/q5_compression.sql">q5_compression.sql</a><span class="desc">Missingness and stored/text measurements</span></li>
         <li><a href="scripts/test_components.sh">test_components.sh</a><span class="desc">Rebuild/install and run available checks</span></li>
@@ -114,11 +118,11 @@
         <li><a href="README.md">README.md</a> · <a href="PROGRESS.md">PROGRESS.md</a><span class="desc">Introduction and current decisions</span></li>
       </ul></details>
     </div>
-    <div class="note">Edit <code>sql/parts/</code>, then run <code>make</code>. It assembles <code>sql/popgen--1.0.sql</code>; that generated install file is not tracked. Aggregate and GIN implementation files are not present in the current integration.</div>
+    <div class="note">Edit <code>sql/parts/</code>, then run <code>make</code>. It assembles <code>sql/popgen--1.0.sql</code>; that generated install file is not tracked. Aggregate implementations are integrated. GIN implementation is the next task; see <a href="docs/team/harry-gin-handoff.md">Harry’s handoff</a>.</div>
     <div class="table-wrap owner-row"><table><caption class="sr-only">Team ownership and current component status</caption><thead><tr><th>Owner</th><th>Responsibility</th><th>Current integration</th></tr></thead><tbody>
       <tr><td>YANIS</td><td>Regions, DNA, Q5</td><td><span class="pill">Available</span></td></tr>
       <tr><td>Mouaaz</td><td>Genotype type, operations, construction, Q4</td><td><span class="pill">Available</span></td></tr>
-      <tr><td>Luqman</td><td>Reference/distance aggregates, Q2/Q3</td><td><span class="pill pending">Pending</span></td></tr>
+      <tr><td>Luqman</td><td>Reference/distance aggregates, Q2/Q3</td><td><span class="pill">Integrated and tested</span></td></tr>
       <tr><td>Harry</td><td>Build wiring, GIN and Q1</td><td>Build available; <span class="pill pending">GIN pending</span></td></tr>
     </tbody></table></div>
   </section>
@@ -172,7 +176,7 @@ git switch integrate
 docker compose -p pg-popgen-integration up -d --build --wait
 docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_components.sh</code></pre></div>
     <div class="grid two" style="margin-top:17px">
-      <article class="card"><span class="mini-label">Expected outcome</span><h3>Five suites + component fixtures</h3><p>regions, dna, dna_toast, genotype and genotype_build pass. The small pipeline and five input-pair rejection scenarios also pass. Expected-error queries inside regressions are intentional.</p><p>The recorded constructor check covers 125 singleton combinations: 109 results and 16 rejected invalid references. This is component evidence, not full-project approval.</p><a class="card-link" href="results/course-alignment-2026-12-04.md">Read the dated validation →</a></article>
+      <article class="card"><span class="mini-label">Expected outcome</span><h3>Six suites + aggregate checks</h3><p>regions, dna, dna_toast, genotype, genotype_build and aggregates pass. Independent checks cover 4096 distance pairs, 125 reference triples and actual parallel execution. The small pipeline and five input-pair rejection scenarios also pass. Expected-error queries inside regressions are intentional.</p><p>The recorded constructor check covers 125 singleton combinations: 109 results and 16 rejected invalid references. This is component evidence, not full-project approval.</p><a class="card-link" href="results/course-alignment-2026-12-04.md">Read the dated validation →</a></article>
       <article class="card"><span class="mini-label">If something fails</span><h3>Find the first wrong behaviour</h3><p>Capture the query, expected result and actual result. Trace the relevant function. Review any expected-output changes; do not overwrite expectations just to turn a failure green.</p><p>After C edits, rebuild/install and open a fresh psql session. Before rerunning the component runner, exit all sessions connected to contrib_regression.</p><a class="card-link" href="scripts/test_components.sh">Read what the runner does →</a></article>
     </div>
     <h3 style="margin:25px 0 12px">Then run the learning lab</h3>
@@ -183,7 +187,7 @@ docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_compone
 # Stop only this project's services when finished.
 docker compose -p pg-popgen-integration stop</code></pre></div>
     <p class="small" style="margin-top:13px">For interactive practice, use <code>docker compose -p pg-popgen-integration exec db psql -X -U postgres -d contrib_regression</code>. Enter <code>\q</code> to exit. Predict each query before executing it.</p>
-    <div class="note warm">The separate <a href="tests/integration/require_full_extension.sql">full-component presence gate</a> currently fails because required aggregates/GIN are absent. A future pass only confirms their presence; correctness, parallelism and measured index benefit still need testing.</div>
+    <div class="note warm">The separate <a href="tests/integration/require_full_extension.sql">full-component presence gate</a> currently fails because the required GIN operator class is absent. A future pass only confirms their presence; correctness, parallelism and measured index benefit still need testing.</div>
   </section>
 
   <section class="section" id="course">
@@ -765,39 +769,42 @@ docker compose -p pg-popgen-integration stop</code></pre></div>
 <span class="code-line" id="source-Makefile-L18" tabindex="-1"><span class="line-number" aria-hidden="true">18</span>	src/genomic_region.o \</span>
 <span class="code-line" id="source-Makefile-L19" tabindex="-1"><span class="line-number" aria-hidden="true">19</span>	src/dna.o \</span>
 <span class="code-line" id="source-Makefile-L20" tabindex="-1"><span class="line-number" aria-hidden="true">20</span>	src/genotype.o \</span>
-<span class="code-line" id="source-Makefile-L21" tabindex="-1"><span class="line-number" aria-hidden="true">21</span>	src/genotype_build.o</span>
-<span class="code-line" id="source-Makefile-L22" tabindex="-1"><span class="line-number" aria-hidden="true">22</span></span>
-<span class="code-line" id="source-Makefile-L23" tabindex="-1"><span class="line-number" aria-hidden="true">23</span># Explicit order, never a wildcard: 00 regions, 10 dna, 20 genotype, 30 genotype</span>
-<span class="code-line" id="source-Makefile-L24" tabindex="-1"><span class="line-number" aria-hidden="true">24</span># construction, 40 aggregates, 50 GIN.</span>
-<span class="code-line" id="source-Makefile-L25" tabindex="-1"><span class="line-number" aria-hidden="true">25</span>SQL_PARTS = \</span>
-<span class="code-line" id="source-Makefile-L26" tabindex="-1"><span class="line-number" aria-hidden="true">26</span>	sql/parts/00_module.sql \</span>
-<span class="code-line" id="source-Makefile-L27" tabindex="-1"><span class="line-number" aria-hidden="true">27</span>	sql/parts/00_regions.sql \</span>
-<span class="code-line" id="source-Makefile-L28" tabindex="-1"><span class="line-number" aria-hidden="true">28</span>	sql/parts/10_dna.sql \</span>
-<span class="code-line" id="source-Makefile-L29" tabindex="-1"><span class="line-number" aria-hidden="true">29</span>	sql/parts/20_genotype.sql \</span>
-<span class="code-line" id="source-Makefile-L30" tabindex="-1"><span class="line-number" aria-hidden="true">30</span>	sql/parts/30_genotype_build.sql</span>
-<span class="code-line" id="source-Makefile-L31" tabindex="-1"><span class="line-number" aria-hidden="true">31</span></span>
-<span class="code-line" id="source-Makefile-L32" tabindex="-1"><span class="line-number" aria-hidden="true">32</span>DATA_built  = sql/popgen--1.0.sql</span>
-<span class="code-line" id="source-Makefile-L33" tabindex="-1"><span class="line-number" aria-hidden="true">33</span>PG_CPPFLAGS = -I$(srcdir)/include</span>
+<span class="code-line" id="source-Makefile-L21" tabindex="-1"><span class="line-number" aria-hidden="true">21</span>	src/genotype_build.o \</span>
+<span class="code-line" id="source-Makefile-L22" tabindex="-1"><span class="line-number" aria-hidden="true">22</span>	src/reference.o \</span>
+<span class="code-line" id="source-Makefile-L23" tabindex="-1"><span class="line-number" aria-hidden="true">23</span>	src/genetic_distance.o</span>
+<span class="code-line" id="source-Makefile-L24" tabindex="-1"><span class="line-number" aria-hidden="true">24</span></span>
+<span class="code-line" id="source-Makefile-L25" tabindex="-1"><span class="line-number" aria-hidden="true">25</span># Explicit order, never a wildcard: 00 regions, 10 dna, 20 genotype, 30 genotype</span>
+<span class="code-line" id="source-Makefile-L26" tabindex="-1"><span class="line-number" aria-hidden="true">26</span># construction, 40 aggregates, 50 GIN.</span>
+<span class="code-line" id="source-Makefile-L27" tabindex="-1"><span class="line-number" aria-hidden="true">27</span>SQL_PARTS = \</span>
+<span class="code-line" id="source-Makefile-L28" tabindex="-1"><span class="line-number" aria-hidden="true">28</span>	sql/parts/00_module.sql \</span>
+<span class="code-line" id="source-Makefile-L29" tabindex="-1"><span class="line-number" aria-hidden="true">29</span>	sql/parts/00_regions.sql \</span>
+<span class="code-line" id="source-Makefile-L30" tabindex="-1"><span class="line-number" aria-hidden="true">30</span>	sql/parts/10_dna.sql \</span>
+<span class="code-line" id="source-Makefile-L31" tabindex="-1"><span class="line-number" aria-hidden="true">31</span>	sql/parts/20_genotype.sql \</span>
+<span class="code-line" id="source-Makefile-L32" tabindex="-1"><span class="line-number" aria-hidden="true">32</span>	sql/parts/30_genotype_build.sql \</span>
+<span class="code-line" id="source-Makefile-L33" tabindex="-1"><span class="line-number" aria-hidden="true">33</span>	sql/parts/40_aggregates.sql</span>
 <span class="code-line" id="source-Makefile-L34" tabindex="-1"><span class="line-number" aria-hidden="true">34</span></span>
-<span class="code-line" id="source-Makefile-L35" tabindex="-1"><span class="line-number" aria-hidden="true">35</span>REGRESS      = regions dna dna_toast genotype genotype_build</span>
-<span class="code-line" id="source-Makefile-L36" tabindex="-1"><span class="line-number" aria-hidden="true">36</span>REGRESS_OPTS = --inputdir=tests --outputdir=tests --load-extension=popgen</span>
+<span class="code-line" id="source-Makefile-L35" tabindex="-1"><span class="line-number" aria-hidden="true">35</span>DATA_built  = sql/popgen--1.0.sql</span>
+<span class="code-line" id="source-Makefile-L36" tabindex="-1"><span class="line-number" aria-hidden="true">36</span>PG_CPPFLAGS = -I$(srcdir)/include</span>
 <span class="code-line" id="source-Makefile-L37" tabindex="-1"><span class="line-number" aria-hidden="true">37</span></span>
-<span class="code-line" id="source-Makefile-L38" tabindex="-1"><span class="line-number" aria-hidden="true">38</span>PG_CONFIG ?= pg_config</span>
-<span class="code-line" id="source-Makefile-L39" tabindex="-1"><span class="line-number" aria-hidden="true">39</span>PGXS := $(shell $(PG_CONFIG) --pgxs)</span>
-<span class="code-line" id="source-Makefile-L40" tabindex="-1"><span class="line-number" aria-hidden="true">40</span>include $(PGXS)</span>
-<span class="code-line" id="source-Makefile-L41" tabindex="-1"><span class="line-number" aria-hidden="true">41</span></span>
-<span class="code-line" id="source-Makefile-L42" tabindex="-1"><span class="line-number" aria-hidden="true">42</span># PGXS&#x27;s default clean list contains a top-level results/ directory (pg_regress</span>
-<span class="code-line" id="source-Makefile-L43" tabindex="-1"><span class="line-number" aria-hidden="true">43</span># output). Our repository keeps its evidence in results/, so `make clean` would</span>
-<span class="code-line" id="source-Makefile-L44" tabindex="-1"><span class="line-number" aria-hidden="true">44</span># delete it. Our regression output lives in tests/ instead (see REGRESS_OPTS).</span>
-<span class="code-line" id="source-Makefile-L45" tabindex="-1"><span class="line-number" aria-hidden="true">45</span>pg_regress_clean_files = tests/results/ tests/regression.diffs tests/regression.out \</span>
-<span class="code-line" id="source-Makefile-L46" tabindex="-1"><span class="line-number" aria-hidden="true">46</span>	tmp_check/ tmp_check_iso/ log/ output_iso/</span>
-<span class="code-line" id="source-Makefile-L47" tabindex="-1"><span class="line-number" aria-hidden="true">47</span></span>
-<span class="code-line" id="source-Makefile-L48" tabindex="-1"><span class="line-number" aria-hidden="true">48</span>sql/popgen--1.0.sql: $(SQL_PARTS)</span>
-<span class="code-line" id="source-Makefile-L49" tabindex="-1"><span class="line-number" aria-hidden="true">49</span>	( printf &#x27;%s\n&#x27; &#x27;-- Generated by make from sql/parts/*.sql: edit the parts, not this file.&#x27; \</span>
-<span class="code-line" id="source-Makefile-L50" tabindex="-1"><span class="line-number" aria-hidden="true">50</span>	         &#x27;\echo Use &quot;CREATE EXTENSION popgen&quot; to load this file. \quit&#x27;; \</span>
-<span class="code-line" id="source-Makefile-L51" tabindex="-1"><span class="line-number" aria-hidden="true">51</span>	  for f in $(SQL_PARTS); do printf &#x27;\n-- ===== %s =====\n&#x27; &quot;$$f&quot;; cat &quot;$$f&quot;; done ) &gt; $@</span>
-<span class="code-line" id="source-Makefile-L52" tabindex="-1"><span class="line-number" aria-hidden="true">52</span></span>
-<span class="code-line" id="source-Makefile-L53" tabindex="-1"><span class="line-number" aria-hidden="true">53</span>$(OBJS): include/region.h include/dna.h include/genotype.h</span></code></pre></details>
+<span class="code-line" id="source-Makefile-L38" tabindex="-1"><span class="line-number" aria-hidden="true">38</span>REGRESS      = regions dna dna_toast genotype genotype_build aggregates</span>
+<span class="code-line" id="source-Makefile-L39" tabindex="-1"><span class="line-number" aria-hidden="true">39</span>REGRESS_OPTS = --inputdir=tests --outputdir=tests --load-extension=popgen</span>
+<span class="code-line" id="source-Makefile-L40" tabindex="-1"><span class="line-number" aria-hidden="true">40</span></span>
+<span class="code-line" id="source-Makefile-L41" tabindex="-1"><span class="line-number" aria-hidden="true">41</span>PG_CONFIG ?= pg_config</span>
+<span class="code-line" id="source-Makefile-L42" tabindex="-1"><span class="line-number" aria-hidden="true">42</span>PGXS := $(shell $(PG_CONFIG) --pgxs)</span>
+<span class="code-line" id="source-Makefile-L43" tabindex="-1"><span class="line-number" aria-hidden="true">43</span>include $(PGXS)</span>
+<span class="code-line" id="source-Makefile-L44" tabindex="-1"><span class="line-number" aria-hidden="true">44</span></span>
+<span class="code-line" id="source-Makefile-L45" tabindex="-1"><span class="line-number" aria-hidden="true">45</span># PGXS&#x27;s default clean list contains a top-level results/ directory (pg_regress</span>
+<span class="code-line" id="source-Makefile-L46" tabindex="-1"><span class="line-number" aria-hidden="true">46</span># output). Our repository keeps its evidence in results/, so `make clean` would</span>
+<span class="code-line" id="source-Makefile-L47" tabindex="-1"><span class="line-number" aria-hidden="true">47</span># delete it. Our regression output lives in tests/ instead (see REGRESS_OPTS).</span>
+<span class="code-line" id="source-Makefile-L48" tabindex="-1"><span class="line-number" aria-hidden="true">48</span>pg_regress_clean_files = tests/results/ tests/regression.diffs tests/regression.out \</span>
+<span class="code-line" id="source-Makefile-L49" tabindex="-1"><span class="line-number" aria-hidden="true">49</span>	tmp_check/ tmp_check_iso/ log/ output_iso/</span>
+<span class="code-line" id="source-Makefile-L50" tabindex="-1"><span class="line-number" aria-hidden="true">50</span></span>
+<span class="code-line" id="source-Makefile-L51" tabindex="-1"><span class="line-number" aria-hidden="true">51</span>sql/popgen--1.0.sql: $(SQL_PARTS)</span>
+<span class="code-line" id="source-Makefile-L52" tabindex="-1"><span class="line-number" aria-hidden="true">52</span>	( printf &#x27;%s\n&#x27; &#x27;-- Generated by make from sql/parts/*.sql: edit the parts, not this file.&#x27; \</span>
+<span class="code-line" id="source-Makefile-L53" tabindex="-1"><span class="line-number" aria-hidden="true">53</span>	         &#x27;\echo Use &quot;CREATE EXTENSION popgen&quot; to load this file. \quit&#x27;; \</span>
+<span class="code-line" id="source-Makefile-L54" tabindex="-1"><span class="line-number" aria-hidden="true">54</span>	  for f in $(SQL_PARTS); do printf &#x27;\n-- ===== %s =====\n&#x27; &quot;$$f&quot;; cat &quot;$$f&quot;; done ) &gt; $@</span>
+<span class="code-line" id="source-Makefile-L55" tabindex="-1"><span class="line-number" aria-hidden="true">55</span></span>
+<span class="code-line" id="source-Makefile-L56" tabindex="-1"><span class="line-number" aria-hidden="true">56</span>$(OBJS): include/region.h include/dna.h include/genotype.h include/aggregates.h</span></code></pre></details>
 <details class="source" id="source-src-popgen-c"><summary><span><strong>src/popgen.c</strong><small>Load the module</small></span><span class="expand-label" aria-hidden="true">Open code +</span></summary><div class="source-meta"><p>One module magic block and the version smoke function.</p><a href="src/popgen.c">Open original file ↗</a></div><pre aria-label="Source code: src/popgen.c"><code><span class="code-line" id="source-src-popgen-c-L1" tabindex="-1"><span class="line-number" aria-hidden="true">1</span>#include &quot;postgres.h&quot;</span>
 <span class="code-line" id="source-src-popgen-c-L2" tabindex="-1"><span class="line-number" aria-hidden="true">2</span>#include &quot;fmgr.h&quot;</span>
 <span class="code-line" id="source-src-popgen-c-L3" tabindex="-1"><span class="line-number" aria-hidden="true">3</span>#include &quot;utils/builtins.h&quot;</span>
@@ -829,7 +836,7 @@ docker compose -p pg-popgen-integration stop</code></pre></div>
     </div>
     <h3 style="margin:27px 0 13px">🔌 Connections needed</h3>
     <div class="table-wrap"><table><caption class="sr-only">Missing components and the checks they enable</caption><thead><tr><th>Needed</th><th>Why</th><th>What becomes testable</th></tr></thead><tbody>
-      <tr><td>Luqman’s aggregates</td><td>Real reference and distance states</td><td>Full reference pipeline, Q2/Q3 and parallel-state validation.</td></tr>
+      <tr><td>Team review</td><td>Explain and defend integrated code</td><td>Aggregate results pass; teach-back and tracked hardening remain.</td></tr>
       <tr><td>Harry’s GIN implementation</td><td>Required indexed pattern search</td><td>Same index/scan answers and measured Q1 benefit.</td></tr>
       <tr><td>Course image artifact</td><td>Labs name info-h417-course-image:latest; the supplied helper targets PG16.</td><td>Build/install and complete reproduction in the teacher’s environment.</td></tr>
       <tr><td>Clarification of ambiguous rules</td><td>Four counts versus the handout’s three-column wording; unspecified edge policies.</td><td>Confirmed API expectations. Unknown copies already take precedence.</td></tr>

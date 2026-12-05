@@ -1,6 +1,6 @@
 # Q3 — Parallel aggregation of reference(dna)
 
-Owner: Luqman. Database: `popgen_test`, PostgreSQL 16.
+Owner: Luqman. Original branch evidence: `luqman/aggregates` at 05aee10; run date not recorded. Database: `popgen_test`, PostgreSQL 16. The displayed original plans are excerpts. [Fresh complete plans and validation](integration-2026-12-05.md) include buffers and exact settings.
 
 ## Question
 
@@ -11,11 +11,9 @@ Owner: Luqman. Database: `popgen_test`, PostgreSQL 16.
 
 ## Why the SELECT, not the full INSERT
 
-An `INSERT INTO reference_seq ... SELECT ...` is not parallelised by PostgreSQL 16 when the target
-table has a foreign-key constraint (here `reference_seq_species_fkey`). The RI trigger forces a
-single-process write path. The aggregation itself still dominates the total time, so Q3 measures
-the parallel vs serial `SELECT` that *produces* the references. The INSERT around it is identical
-in both runs and takes only a couple of milliseconds (see Q3 appendix / serial INSERT below).
+PostgreSQL 16 generally does not generate parallel plans for ordinary data-modifying queries such as `INSERT ... SELECT`. This is not specifically caused by reference_seq's foreign key. SELECT and the SELECT underlying CREATE TABLE AS can use parallel execution. See [the PostgreSQL 16 rule](https://www.postgresql.org/docs/16/when-can-parallel-query-be-used.html).
+
+The executable [q3_parallel_reference.sql](../scripts/q3_parallel_reference.sql) uses EXPLAIN ANALYZE on two CREATE TEMP TABLE AS statements. Each actual plan creates the rows compared afterward. It leaves reference_seq unchanged; reported CTAS times include materializing nine result rows.
 
 ## Serial plan — `max_parallel_workers_per_gather = 0`
 
@@ -79,41 +77,11 @@ Execution Time: 68.701 ms
 
 **Parallel execution: 69 ms. Speedup: ~1.85×.**
 
-## Equality check
+## Equality check and interpretation
 
-```sql
-CREATE TEMP TABLE ref_serial   AS <serial SELECT>;
-CREATE TEMP TABLE ref_parallel AS <parallel SELECT>;
+Run [scripts/q3_parallel_reference.sql](../scripts/q3_parallel_reference.sql) for complete SQL: explicit serial/parallel settings, a consistent seq alias, bidirectional EXCEPT ALL comparison, and expected row count. The original equality report was zero differences; the fresh 5 December run also found nine equal reference rows.
 
-SELECT count(*) AS diff_count FROM (
-    (SELECT species, seq::text FROM ref_serial
-     EXCEPT
-     SELECT species, seq::text FROM ref_parallel)
-    UNION ALL
-    (SELECT species, seq::text FROM ref_parallel
-     EXCEPT
-     SELECT species, seq::text FROM ref_serial)
-) t;
-
--- diff_count = 0
-```
-
-Serial and parallel runs produce the same 9 reference sequences, byte-for-byte identical in their
-canonical text form. This confirms that the `combine`, `serialize` and `deserialize` functions
-agree with the direct `sfunc` → `final` path.
-
-## Commentary
-
-- **Workers**: the leader counts as one process, so `max_parallel_workers_per_gather = 4` gives
-  `Workers Planned: 3` and 4 cooperating processes.
-- **Three aggregate functions are used in parallel mode that are not used in serial**:
-  `reference_combine` merges each worker's partial counts; `reference_serialize` turns the C state
-  into `bytea` to ship it to the leader; `reference_deserialize` reconstructs it on the other side.
-  The byte-exact match proves all three are correct.
-- **Speedup 1.85× instead of 4×**: only 9 groups exist (3 species × ≈3 chromosomes each), so
-  parallel aggregation splits the input rows but the final merge still runs single-threaded.
-  Setup overhead, hash-join overhead and finalize memory (17.6 MB vs 3.5 MB per worker) also
-  eat into the gain. A larger population or longer chromosomes would widen the gap further.
-- **Scanning cost is tiny**: `individual_seq` fits in 21 shared buffers (~170 kB). The hot path
-  is `reference_trans` counting letters over ~30 kB per row times 3 240 rows ≈ 100 M positions —
-  which is exactly the CPU work parallelism accelerates.
+- `max_parallel_workers_per_gather = 4` allows up to four background workers; the leader is additional. The recorded planner chose three, and three launched. Four is a ceiling, not a required count.
+- Partial/final aggregation exercises combine, serialize and deserialize. Result equality supports correctness for the tested inputs and execution, rather than proving every possible state correct.
+- The original recorded times were 126.256ms serial and 68.701ms parallel (~1.84×). Setup, state transfer and final merging contribute overhead. More data does not guarantee a larger speedup.
+- The fresh rerun and complete buffers/plans are linked above. Timings from different runs/environments should not be mixed into one speedup calculation.

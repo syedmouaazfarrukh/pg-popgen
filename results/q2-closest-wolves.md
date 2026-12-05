@@ -1,6 +1,6 @@
 # Q2 — Closest relatives of wolf 1
 
-Owner: Luqman. Database: `popgen_test`, PostgreSQL 16.
+Owner: Luqman. Original branch evidence: `luqman/aggregates` at 05aee10; run date not recorded. Database: `popgen_test`, PostgreSQL 16. Fresh integrated rerun: [5 December evidence](integration-2026-12-05.md). Executable query: [q2_closest_wolves.sql](../scripts/q2_closest_wolves.sql).
 
 ## Question
 
@@ -36,7 +36,7 @@ SELECT other.id        AS other_id,
 
 Wolf 1 is in group **1** (`SELECT grp FROM individual WHERE id = 1;` → 1).
 
-**Answer to the handout question**: yes, the closest wolf (id 7) is in the same group as wolf 1. All three closest wolves are in group 1, strong signal that the two groups capture real genetic structure.
+**Answer to the handout question**: yes, the closest wolf (id 7) is in the same group as wolf 1. All three closest wolves are in group 1 in this supplied dataset; this observation alone does not establish a biological conclusion.
 
 ## EXPLAIN (ANALYZE, BUFFERS)
 
@@ -71,10 +71,8 @@ Execution Time: 12.380 ms
 
 ## Plan commentary
 
-- **Wolf 1's 3 chromosomes retrieved via index**: `Index Scan using individual_genotype_ind_chrom` (built by Mouaaz's `30_build_genotypes.sql`), condition `ind_id = 1`. 3 rows, < 1 μs.
-- **Full scan of `individual_genotype` for the other side**: 1 620 rows, 0.1 ms — the table is small enough that a sequential scan beats any index for this query.
-- **Hash join on the region** matches each of wolf 1's 3 chromosomes to the same chromosome of every other individual: 1 020 rows (3 × ~340 after filtering out non-wolves and self, yielding 897 after the join filter).
-- **GroupAggregate** calls `genetic_distance(me.gt, other.gt)` once per *(other wolf, chromosome)* pair and folds the three chromosome results into one distance per wolf → 299 groups.
-- **Top-N heapsort** picks the 3 smallest without sorting all 299.
-- **Execution time: 12.4 ms** for 1 020 chromosome comparisons (~12 μs per pair). The run-level work in `genetic_distance_trans` scales to the number of runs per genotype, not to the ~30 k positions, which is why the whole query stays well under a hundred ms.
-- Single-process plan: for 299 target wolves, the parallel overhead wouldn't pay off. On a bigger population the planner would switch to a parallel plan (available since the aggregate is `PARALLEL = SAFE`).
+- The index scan finds wolf 1's three chromosomes in about 5–6 microseconds in this recorded plan.
+- The intermediate region join produces 1020 rows. After species/self filtering, **897 chromosome pairs** reach the aggregate: 299 other wolves × 3 chromosomes.
+- The transition function accumulates differences and jointly known positions across those chromosome pairs; the final function divides once per wolf. It does not average chromosome distances.
+- Top-N heapsort selects three wolves, with ID as a deterministic tie-breaker and NULL distances last.
+- The original execution took 12.380ms. Runtime depends on environment, cache and data. A larger dataset may make parallel execution attractive, but does not guarantee a parallel plan.

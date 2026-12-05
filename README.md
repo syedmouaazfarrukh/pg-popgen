@@ -9,7 +9,7 @@ After code edits, refresh it with `python3 scripts/build_html_readme.py`.
 
 **We are building a PostgreSQL extension that stores DNA and genotypes compactly and makes a small set of genetic analyses available through SQL.** This is the INFO-H417 Database Systems Architecture course project, 2026–2027.
 
-> **Status (2026-12-04): available components integrated and tested.** The `integrate` branch combines Harry's build scaffold, YANIS's regions/DNA and Mouaaz's genotype work. Five regression suites and fresh-clone integration pass. Aggregates and GIN remain missing, so main has not been merged. [Review and measured evidence](results/integration-2026-12-04.md) · [Next integration steps](docs/integration.md). Course-data checks use labelled oracle references in a provisional PostgreSQL 16.16 environment.
+> **Status (2026-12-05): aggregates integrated; Harry can start GIN.** `integrate` includes all three data types, genotype construction, Luqman's parallel reference/distance aggregates and Harry's build setup. Six regression suites, actual parallel tests and the real course pipeline pass; independent checks cover all 1620 genotypes and 299 wolf-1 distances. GIN/Q1 and course-image verification remain; main is unchanged. [Current evidence](results/integration-2026-12-05.md) · [Harry's handoff](docs/team/harry-gin-handoff.md) · [Luqman's review](docs/reviews/2026-12-05-luqman-integration.md).
 
 ![Why teach PostgreSQL about DNA? Ordinary text, existing approaches, and the scope of our course contribution.](docs/images/problem-and-scope.png)
 
@@ -247,4 +247,4 @@ Then confirm the course environment and start Stage 0. Use the isolated developm
 | Course environment | Exact PostgreSQL image/version is unknown | Course image and build instructions | Build, installation, and SQL integration tests |
 | Dataset | Course files remain outside the repository | Obtain archive through the course and follow `data/README.md` | Q1–Q5 and expected table counts |
 | GitHub remote | Connected to [syedmouaazfarrukh/pg-popgen](https://github.com/syedmouaazfarrukh/pg-popgen) | No further connection needed | Clone the documentation from main |
-| Implementation | Source modules are planned, not stubbed algorithms | Complete stages in order | Correctness, parallelism, GIN, and compression checks |
+| GIN/Q1 | Index implementation remains pending | Harry starts from integrate | Scan/index equality and measured Q1 benefit |

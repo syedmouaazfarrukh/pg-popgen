@@ -1,12 +1,38 @@
-# Workflows — planned
+# Run the integrated pipeline
 
-Implement after the required modules exist:
-1. Load supplied schema.sql and load.sql into a dedicated database.
-2. Enable the installed extension and create supplied typed tables.
-3. Fill individual_seq, reference_seq and individual_genotype in dependency order.
-4. Build GIN and update statistics.
-5. Run tests and Q1–Q5 with settings and evidence recorded.
+Use a dedicated database with the extension installed. Obtain the course archive
+separately and extract it under data/local/genomics-dataset (ignored by Git).
+In the Docker setup the repository is mounted at /work. Replace DB_NAME below
+with your own disposable course database; no shared database should be replaced.
 
-Use `psql -X -v ON_ERROR_STOP=1` for reproducibility and error handling. Document connection parameters without credentials. Never silently drop a shared database.
+From the extracted dataset directory, load schema.sql and load.sql, enable
+`CREATE EXTENSION popgen`, then run tables.sql. Example inside our container:
 
-These are planned responsibilities, not runnable scripts. See [teacher journey](../docs/user-journey.md).
+```sh
+docker compose -p pg-popgen-integration exec -T db createdb -U postgres DB_NAME
+docker compose -p pg-popgen-integration exec -T -w /work/data/local/genomics-dataset db \
+  psql -X -U postgres -d DB_NAME -v ON_ERROR_STOP=1 \
+  -f schema.sql -f load.sql -c 'CREATE EXTENSION popgen' -f tables.sql
+```
+
+Run build scripts in dependency order (they replace only their derived tables):
+
+```sh
+docker compose -p pg-popgen-integration exec -T db \
+  psql -X -U postgres -d DB_NAME -v ON_ERROR_STOP=1 \
+  -f /work/scripts/10_build_sequences.sql \
+  -f /work/scripts/20_build_references.sql \
+  -f /work/scripts/30_build_genotypes.sql
+```
+
+Expect 3240 DNA rows, 9 real aggregate references and 1620 genotypes.
+Run `q2_closest_wolves.sql`, `q3_parallel_reference.sql`, `q4_missing_data.sql`
+and `q5_compression.sql` with the same connection arguments. Each prints results
+and plans. Q3 materializes temporary serial/parallel results and checks equality;
+inspect actual launched workers in its plan. GIN construction and Q1 are Harry's
+remaining work; see [his handoff](../docs/team/harry-gin-handoff.md).
+
+Before loading course data, run `test_components.sh` in the isolated container
+to build/install and validate the extension. It recreates the disposable
+contrib_regression database, not your course database. Don't keep sessions open
+to that regression database. Course-image verification remains pending.

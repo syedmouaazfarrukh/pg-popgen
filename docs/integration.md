@@ -1,9 +1,12 @@
 # Integration branch and next handoff
 
-`integrate` combines Harry's build history, YANIS's region/DNA history and
-`mouaaz/genotype`. Component integration is working. Full project readiness is
-blocked by Luqman's aggregates and Harry's GIN/Q1, plus course-image verification.
-Keep main unchanged until the full checks below pass.
+`integrate` combines Harry's build history, YANIS's region/DNA history,
+Mouaaz's genotype work and Luqman's reference/distance aggregates (5 December).
+Six suites, aggregate oracles/parallel execution and the real course pipeline
+pass in provisional PostgreSQL 16.16. [Current evidence](../results/integration-2026-12-05.md).
+**Harry can start GIN now:** [handoff](team/harry-gin-handoff.md).
+[Simple Luqman review](reviews/2026-12-05-luqman-integration.md).
+Keep main unchanged until GIN/Q1, full checks and course reproduction are ready.
 
 ## Run the available checks
 
@@ -17,11 +20,12 @@ docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_compone
 ```
 
 This copies sources to a fresh container-local build folder, builds/installs,
-recreates the disposable PGXS regression database and runs five suites, the
+recreates the disposable PGXS regression database and runs six suites, the
 small pipeline, Harry's smoke function, Q4/Q5 and five rejection scenarios.
-It preserves both original branch histories and repository evidence files.
+It also runs independent aggregate oracles and checks actual partial/final parallel
+execution with launched workers. All owner histories and evidence are preserved.
 
-The separate full-component gate currently **must fail**, with an explanation:
+The separate full-component gate currently **must fail for missing GIN**:
 
 ```sh
 docker compose -p pg-popgen-integration exec -T db \
@@ -40,14 +44,14 @@ Stop only this project's services when finished:
 docker compose -p pg-popgen-integration stop
 ```
 
-## When the missing work arrives
+## When Harry’s GIN work arrives
 
 1. Fetch the actual teammate branch names and inspect their diffs against the
    reviewed snapshots. Merge them into `integrate`, not main. Preserve each
    owner's work; resolve shared-file changes deliberately.
 2. Add aggregate and GIN objects, ordered SQL fragments and regression names to
    Makefile. One module magic block, one generated SQL installation script.
-3. Luqman should consume `dna.h` and `genotype.h`; Harry should consume the
+3. Luqman already consumes `dna.h` and `genotype.h`; Harry should consume the
    genotype run API and preserve the operator's exact match semantics. Agree
    helper changes with consumers before editing signatures/layouts.
 4. Rerun the component suite and new owner suites, including partial-state
@@ -70,13 +74,13 @@ verify the source ZIP builds in the course image. See the
 API clarifications. The labs identify info-h417-course-image:latest and a PG16
 restart helper; they do not supply the image artifact in the available folder.
 
-## Q4/Q5 evidence before Luqman arrives
+## Historical oracle-seeded evidence
 
 The provisional course run used `tests/oracles/course_reference.py` to derive
 references from raw text. `check_course_genotypes.py` then checked every stored
 result independently. This is useful validation of the available code, but it
 is not an implementation of reference(dna), a parallel test or a complete course
-pipeline. Keep that label in any presentation until the real rerun replaces it.
+pipeline. That historical evidence retains its label. The [5 December rerun](../results/integration-2026-12-05.md) now uses the real aggregate and independently checks its output.
 
 Mouaaz's walkthrough and practice questions: [genotype component](components/genotype.md).
 Branch evaluation and fixes: [review](reviews/2026-12-04-team-integration.md).
@@ -85,6 +89,5 @@ Branch evaluation and fixes: [review](reviews/2026-12-04-team-integration.md).
 
 | Missing | Needed from | Checks enabled |
 |---|---|---|
-| Real reference/distance aggregates | Luqman's branch | Full pipeline, Q2, Q3, parallel/serialization tests |
 | GIN implementation and Q1 | Harry's next commit(s) | Index equality, wildcard/zero cases, measured Q1 benefit |
 | Supplied course image/instructions | Teaching team or teammate with access | Course-environment build/reproduction |

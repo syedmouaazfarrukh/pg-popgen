@@ -19,6 +19,8 @@ After code edits, refresh it with `python3 scripts/build_html_readme.py`.
 
 **Mouaaz's implementation practice:** [learn the genotype code, run the SQL lab, and prepare for questions](docs/team/mouaaz-practice.md).
 
+**Study `genotype.c`:** [compact HTML function guide with expandable line-by-line explanations](docs/team/genotype-code-guide.html). Open locally in a browser; includes examples and a print/save-as-PDF button.
+
 **Course alignment:** [match our code to the teacher's slides and labs](docs/team/course-alignment.md), including exact pages, justified differences and the remaining project requirements.
 
 ## What is wrong with storing `GATTACA` as text?

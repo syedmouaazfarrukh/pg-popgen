@@ -1,5 +1,8 @@
 # Mouaaz's genotype learning and practice guide
 
+For a short function-by-function companion, open [the genotype.c HTML guide](genotype-code-guide.html) locally. Each function has an example and expandable source-line explanations.
+
+
 Your goal is to explain a function's input, output, algorithm, edge cases and
 tests, then identify what must change for a new requirement. You do not need to
 memorise the files. You do need to recognise the important C and PostgreSQL

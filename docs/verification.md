@@ -71,3 +71,16 @@ This validates a planning document. No extension compilation, SQL execution, dat
 ## 🔌 Connections needed
 
 The course PostgreSQL image/version enables implementation verification. A remote URL enables a separate clone/publish check when requested.
+
+
+## Genotype code guide — 2026-12-05
+
+- Generated docs/team/genotype-code-guide.html from actual src/genotype.c using
+  scripts/build_genotype_guide.py; all 13 functions and 279 displayed lines match.
+- Deterministic output, relative links/anchors, current source hash, examples and
+  two read-only technical reviews passed. Accessible source-table headers added.
+- Headless Chrome/Playwright at 1440,390,320px: no page horizontal overflow,
+  external requests or JS errors; expand/collapse, no-JS native details and
+  print-state open/restore checks pass. Desktop/mobile screenshots inspected.
+- Temporary test script/screenshots: .qa/genotype-guide/. No database services
+  started, no C code changed and no new PostgreSQL validation claimed.

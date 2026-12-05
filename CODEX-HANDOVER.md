@@ -1,5 +1,27 @@
 # pg-popgen continuity
 
+## Genotype code companion — 2026-12-05
+
+Mo asked for a compact HTML/PDF guide to the large src/genotype.c file and chat
+line-by-line teaching. Added docs/team/genotype-code-guide.html: 13 functions,
+purpose/input/output/example for each, expandable exact code with line notes,
+headers/glossary/call flow and five self-check questions. Offline responsive HTML
+with print/save-as-PDF button. Generator: scripts/build_genotype_guide.py; reads
+actual source, checks annotation markers and embeds source hash. README and
+practice guide link to it. Do not edit the generated HTML directly.
+
+Playwright checks passed: all279 displayed code lines match source, deterministic
+build/local links, desktop1440/mobile390+320, expand/collapse, print-state restore,
+no-JS details, no external requests/JSerrors. Desktop/mobile screenshots visually
+checked. Two read-only reviewers found no blocking technical explanation issues;
+added accessible table headings and edition-date wording. No C/header edits or
+PostgreSQL reruns; preserve Mo's uncommitted teaching comments. No main merge.
+
+Harry workflow steering: user says Harry should work/push on his own branch and
+leave merging to Mo. Do not merge Harry's future changes automatically merely
+because they arrive; follow Mo's next instruction.
+
+
 ## Aggregate integration — 2026-12-05
 
 Mo requested review/integration of Luqman's completed work and an unblock for

@@ -53,4 +53,4 @@ sql/popgen--1.0.sql: $(SQL_PARTS)
 	         '\echo Use "CREATE EXTENSION popgen" to load this file. \quit'; \
 	  for f in $(SQL_PARTS); do printf '\n-- ===== %s =====\n' "$$f"; cat "$$f"; done ) > $@
 
-$(OBJS): include/region.h include/dna.h include/genotype.h
+$(OBJS): include/region.h include/dna.h include/genotype.h include/aggregates.h

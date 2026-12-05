@@ -12,9 +12,21 @@ make clean
 make -j2
 make install
 export PGHOST=/var/run/postgresql PGUSER=postgres PGDATABASE=popgen_test
-make installcheck
+if ! make installcheck; then
+    # Print the useful failure before the EXIT trap removes the scratch build.
+    cat tests/regression.diffs
+    exit 1
+fi
 # installcheck just recreated this database and installed the current extension.
 # Do not reuse stale extension catalogs from earlier versions in popgen_test.
 psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/components.sql
 sh tests/integration/reject_pairs.sh
-printf '%s\n' 'Component checks passed. This does not certify aggregates, GIN or Q1-Q3.'
+psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/aggregates.sql > "$build_dir/parallel.log" 2>&1 || {
+    cat "$build_dir/parallel.log"
+    exit 1
+}
+cat "$build_dir/parallel.log"
+grep -Eq 'Workers Launched: [1-9][0-9]*' "$build_dir/parallel.log"
+grep -q 'Partial' "$build_dir/parallel.log"
+grep -q 'Finalize' "$build_dir/parallel.log"
+printf '%s\n' 'Six regression suites, component fixtures and aggregate oracle/parallel checks passed. GIN/Q1 and course-image validation remain.'

@@ -79,12 +79,14 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 		/* Fetch next run on the exhausted side */
 		if (rem1 == 0)
 		{
-			genotype_iter_next(&it1, &off1, &val1, &len1);
+			if (!genotype_iter_next(&it1, &off1, &val1, &len1))
+				elog(ERROR, "genetic_distance: first genotype runs end before its region");
 			rem1 = len1;
 		}
 		if (rem2 == 0)
 		{
-			genotype_iter_next(&it2, &off2, &val2, &len2);
+			if (!genotype_iter_next(&it2, &off2, &val2, &len2))
+				elog(ERROR, "genetic_distance: second genotype runs end before its region");
 			rem2 = len2;
 		}
 

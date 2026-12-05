@@ -35,7 +35,7 @@ SQL_PARTS = \
 DATA_built  = sql/popgen--1.0.sql
 PG_CPPFLAGS = -I$(srcdir)/include
 
-REGRESS      = regions dna dna_toast genotype genotype_build
+REGRESS      = regions dna dna_toast genotype genotype_build aggregates
 REGRESS_OPTS = --inputdir=tests --outputdir=tests --load-extension=popgen
 
 PG_CONFIG ?= pg_config

@@ -1,4 +1,4 @@
--- Luqman: reference(dna) and genetic_distance(genotype, genotype) aggregates.
+-- reference(dna) and genetic_distance(genotype, genotype) aggregates.
 
 CREATE FUNCTION reference_trans(internal, dna)
     RETURNS internal

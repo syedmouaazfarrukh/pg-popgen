@@ -40,3 +40,40 @@ CREATE AGGREGATE reference(dna) (
     FINALFUNC    = reference_final,
     PARALLEL     = SAFE
 );
+
+
+CREATE FUNCTION genetic_distance_trans(internal, genotype, genotype)
+    RETURNS internal
+AS 'MODULE_PATHNAME'
+  LANGUAGE C IMMUTABLE PARALLEL SAFE;
+
+CREATE FUNCTION genetic_distance_final(internal)
+    RETURNS float8
+AS 'MODULE_PATHNAME'
+  LANGUAGE C IMMUTABLE PARALLEL SAFE;
+
+CREATE FUNCTION genetic_distance_combine(internal, internal)
+    RETURNS internal
+AS 'MODULE_PATHNAME'
+  LANGUAGE C IMMUTABLE PARALLEL SAFE;
+
+CREATE FUNCTION genetic_distance_serialize(internal)
+    RETURNS bytea
+AS 'MODULE_PATHNAME'
+  LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE FUNCTION genetic_distance_deserialize(bytea, internal)
+    RETURNS internal
+AS 'MODULE_PATHNAME'
+  LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+-- L'agrégat
+CREATE AGGREGATE genetic_distance(genotype, genotype) (
+    STYPE        = internal,
+    SFUNC        = genetic_distance_trans,
+    COMBINEFUNC  = genetic_distance_combine,
+    SERIALFUNC   = genetic_distance_serialize,
+    DESERIALFUNC = genetic_distance_deserialize,
+    FINALFUNC    = genetic_distance_final,
+    PARALLEL     = SAFE
+);

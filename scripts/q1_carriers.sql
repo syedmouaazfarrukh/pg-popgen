@@ -36,3 +36,13 @@ SELECT * FROM q1_idx EXCEPT ALL SELECT * FROM q1_seq;
 SELECT (SELECT count(*) FROM q1_seq) AS seq_rows, (SELECT count(*) FROM q1_idx) AS idx_rows;
 SELECT pg_size_pretty(pg_relation_size('individual_genotype_gin_idx')) AS gin_index,
        pg_size_pretty(pg_table_size('individual_genotype')) AS table_with_toast;
+
+-- Fail automated runs if an index ever changes the answer.
+DO $$
+BEGIN
+ IF EXISTS (
+   (SELECT * FROM q1_seq EXCEPT ALL SELECT * FROM q1_idx)
+   UNION ALL
+   (SELECT * FROM q1_idx EXCEPT ALL SELECT * FROM q1_seq)
+ ) THEN RAISE EXCEPTION 'Q1 sequential/index result mismatch'; END IF;
+END $$;

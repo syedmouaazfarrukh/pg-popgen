@@ -1,5 +1,6 @@
 #include "postgres.h"
 #include "genotype.h"
+#include "miscadmin.h"
 #include "access/gin.h"
 #include "access/stratnum.h"
 #include "utils/memutils.h"
@@ -30,6 +31,7 @@ genotype_gin_count_keys(const Genotype *g)
     genotype_iter_init(&it, g);
     while (genotype_iter_next(&it, &offset, &value, &length))
     {
+        CHECK_FOR_INTERRUPTS();
         if (value == 1 || value == 2)
             n += length;
     }
@@ -65,12 +67,16 @@ genotype_gin_extract_keys(const Genotype *g, int32 *nkeys)
     genotype_iter_init(&it, g);
     while (genotype_iter_next(&it, &offset, &value, &length))
     {
+        CHECK_FOR_INTERRUPTS();
         if (value == 1 || value == 2)
         {
             for (int32 i = 0; i < length; i++)
+            {
+                if ((i & 4095) == 0) CHECK_FOR_INTERRUPTS();
                 keys[k++] = Int64GetDatum(genotype_gin_key(g->region.chrom,
                                                            g->region.start + offset + i,
                                                            value));
+            }
         }
     }
 
@@ -87,7 +93,10 @@ genotype_gin_extract_value(PG_FUNCTION_ARGS)
     Genotype   *g = PG_GETARG_GENOTYPE_P(0);
     int32      *nkeys = (int32 *) PG_GETARG_POINTER(1);
 
-    PG_RETURN_POINTER(genotype_gin_extract_keys(g, nkeys));
+    Datum      *keys = genotype_gin_extract_keys(g, nkeys);
+
+    PG_FREE_IF_COPY(g, 0);
+    PG_RETURN_POINTER(keys);
 }
 
 /*
@@ -110,8 +119,9 @@ genotype_gin_extract_query(PG_FUNCTION_ARGS)
         elog(ERROR, "unrecognized genotype GIN strategy number: %d", (int) strategy);
 
     keys = genotype_gin_extract_keys(query, nkeys);
-    if (*nkeys == 0)
-        *searchMode = GIN_SEARCH_MODE_ALL;
+    *searchMode = (*nkeys == 0) ? GIN_SEARCH_MODE_ALL : GIN_SEARCH_MODE_DEFAULT;
+
+    PG_FREE_IF_COPY(query, 0);
 
     PG_RETURN_POINTER(keys);
 }
@@ -134,6 +144,7 @@ genotype_gin_consistent(PG_FUNCTION_ARGS)
     *recheck = true;
     for (int32 i = 0; i < nkeys; i++)
     {
+        if ((i & 4095) == 0) CHECK_FOR_INTERRUPTS();
         if (!check[i])
             PG_RETURN_BOOL(false);
     }

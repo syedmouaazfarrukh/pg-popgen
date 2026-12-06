@@ -24,6 +24,7 @@ DEFAULT FOR TYPE genotype USING gin AS
     FUNCTION 4 genotype_gin_consistent(internal, int2, genotype, int4, internal, internal, internal, internal),
     STORAGE bigint;
 
--- Selectivity estimators for @>: without them the planner guesses that half of
--- the rows match and never chooses the GIN index (Q1 stays a full scan).
+-- Generic selectivity estimates for @>: without an estimator the default is 0.5.
+-- These estimates helped the planner choose GIN for the measured Q1 workload.
+-- They are not genotype-aware statistics and do not guarantee index use.
 ALTER OPERATOR @> (genotype, genotype) SET (RESTRICT = contsel, JOIN = contjoinsel);

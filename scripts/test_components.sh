@@ -17,6 +17,9 @@ if ! make installcheck; then
     cat tests/regression.diffs
     exit 1
 fi
+# Require every submitted component and independently validate indexed matching.
+psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/require_full_extension.sql
+psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/gin.sql
 # installcheck just recreated this database and installed the current extension.
 # Do not reuse stale extension catalogs from earlier versions in popgen_test.
 psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/components.sql
@@ -29,4 +32,4 @@ cat "$build_dir/parallel.log"
 grep -Eq 'Workers Launched: [1-9][0-9]*' "$build_dir/parallel.log"
 grep -q 'Partial' "$build_dir/parallel.log"
 grep -q 'Finalize' "$build_dir/parallel.log"
-printf '%s\n' 'Six regression suites, component fixtures and aggregate oracle/parallel checks passed. GIN/Q1 and course-image validation remain.'
+printf '%s\n' 'Seven regression suites, full-component gate, GIN/text oracle, component fixtures and aggregate oracle/parallel checks passed. Run course Q1-Q5 separately; course-image validation remains.'

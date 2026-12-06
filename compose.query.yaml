@@ -1,0 +1,15 @@
+# Optional browser SQL editor for the existing integration database container.
+# Start that container first; this file never recreates it.
+services:
+  query:
+    image: sosedoff/pgweb@sha256:a5256d416e2e8b92d69a4459058e3eca33a9f075d8325491644411d0bc3bd70b
+    environment:
+      PGWEB_DATABASE_URL: postgres://postgres:popgen-local-test@db:5432/popgen_practice?sslmode=disable
+    ports:
+      - "127.0.0.1:18081:8081"
+    networks:
+      - integration
+networks:
+  integration:
+    external: true
+    name: pg-popgen-integration_default

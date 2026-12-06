@@ -1,0 +1,53 @@
+BEGIN
+SET
+CREATE TABLE
+CREATE INDEX
+INSERT 0 256
+INSERT 0 9
+INSERT 0 4
+UPDATE 269
+ANALYZE
+CREATE TABLE
+INSERT 0 1260
+INSERT 0 30
+INSERT 0 4
+UPDATE 1294
+DO
+psql:/work/tests/integration/gin.sql:71: NOTICE:  PASS: 3882 pattern checks, each comparing text oracle, sequential scan and verified GIN plan; before/after writes and pending-list cleanup
+ROLLBACK
+BEGIN
+  current_database  |                                                              version                                                               
+--------------------+------------------------------------------------------------------------------------------------------------------------------------
+ contrib_regression | PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+DO
+CREATE TABLE
+INSERT 0 2
+CREATE INDEX
+SET
+                  QUERY PLAN                   
+-----------------------------------------------
+ Bitmap Heap Scan on team_gin
+   Recheck Cond: (gt @> '1:2 1'::genotype)
+   ->  Bitmap Index Scan on team_gin_idx
+         Index Cond: (gt @> '1:2 1'::genotype)
+(4 rows)
+
+ id 
+----
+  1
+(1 row)
+
+ id 
+----
+  2
+(1 row)
+
+DO
+                    result                    
+----------------------------------------------
+ PASS: all four team components work together
+(1 row)
+
+ROLLBACK

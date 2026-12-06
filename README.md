@@ -1,15 +1,27 @@
 # pg-popgen
 ### Population genetics inside PostgreSQL — built to be understood
 
+**Visual project and code guide:** open [README.html](README.html) locally in your
+browser (`open README.html` on macOS). It includes the repository structure,
+expandable source files, function-line links, your learning path and test commands.
+GitHub displays HTML as source; the local file renders the guide without a server.
+After code edits, refresh it with `python3 scripts/build_html_readme.py`.
+
 **We are building a PostgreSQL extension that stores DNA and genotypes compactly and makes a small set of genetic analyses available through SQL.** This is the INFO-H417 Database Systems Architecture course project, 2026–2027.
 
-> **Status: documentation and repository scaffold.** The extension is not implemented yet. SQL and installation examples below describe the intended result, not commands that currently work. No query results, speedups, or compression measurements are claimed.
+> **Status (2026-12-06): all components integrated and tested for main.** Includes Harry's GIN, all three types and both parallel aggregates. Seven regression suites, 3,882 GIN/text/scan checks, independent course oracles and Q1–Q5 pass in provisional PostgreSQL 16.16. Learning comments are preserved. Course-image reproduction, final packaging and presentation remain. [Current evidence](results/integration-2026-12-06.md) · [Short team test guide](docs/team/final-test-guide.md).
 
 ![Why teach PostgreSQL about DNA? Ordinary text, existing approaches, and the scope of our course contribution.](docs/images/problem-and-scope.png)
 
 **Start here:** read this page → [follow the implementation plan](docs/implementation-plan.md) → [work through the exercises](docs/exercises.md). For the exact rules, use the course handout and our [requirements map](docs/requirements.md).
 
 **Four-person team guide:** [download the 16-page PDF](output/pdf/pg-popgen-team-guide.pdf) or [read it online](docs/team/README.md). It proposes assignments for YANIS, Mouaaz, Luqman and Harry, with inputs/outputs, file ownership, acceptance tests, teach-back questions and shared integration checkpoints. Agree on interfaces and integrate throughout; everyone prepares to explain the complete codebase.
+
+**Mouaaz's implementation practice:** [learn the genotype code, run the SQL lab, and prepare for questions](docs/team/mouaaz-practice.md).
+
+**Study `genotype.c`:** [compact HTML function guide with expandable line-by-line explanations](docs/team/genotype-code-guide.html). Open locally in a browser; includes examples and a print/save-as-PDF button.
+
+**Course alignment:** [match our code to the teacher's slides and labs](docs/team/course-alignment.md), including exact pages, justified differences and the remaining project requirements.
 
 ## What is wrong with storing `GATTACA` as text?
 
@@ -93,10 +105,10 @@ Most genotype values are 0, so runs such as `0000011000` can be represented as `
 
 Planned repository name: `pg-popgen`. Planned SQL extension name: `popgen` (an SQL-friendly identifier). These are working names, not claims that package names are globally available.
 
-Once implemented, the developer will build/install in the verified course environment:
+Build/install the available components in the development environment (the course image still needs verification):
 
 ```sh
-# Future commands: the Makefile and extension sources do not exist yet.
+# Requires the matching PostgreSQL development tools.
 make
 make install
 ```
@@ -104,7 +116,7 @@ make install
 Then the user will enable the installed extension in their database:
 
 ```sql
--- Future command: requires the completed extension to be installed first.
+-- Enables the currently installed components.
 CREATE EXTENSION popgen;
 ```
 
@@ -206,9 +218,9 @@ pg-popgen/
 │   ├── team/                     Four-person guide and editable PDF source
 │   └── images/                   Generated images and exact prompts
 ├── output/pdf/                   Printable team assignment guide
-├── src/                          C module plan; implementation pending
-├── include/                      Shared-header plan
-├── sql/                          Extension registration plan
+├── src/                          Region, DNA and genotype C implementations
+├── include/                      Shared region, DNA and genotype APIs
+├── sql/                          Ordered extension registration fragments
 ├── scripts/                      Dataset/workflow script plan
 ├── tests/                        Correctness and performance test plan
 ├── data/                         Dataset instructions; local files ignored
@@ -228,7 +240,7 @@ Before implementation, each person should be able to answer:
 4. Why is unknown different from zero?
 5. What must we prove before saying the index is faster?
 
-Then confirm the course environment and start Stage 0. No database containers have been started by this scaffold.
+Then confirm the course environment and start Stage 0. Use the isolated development setup in [validation](results/genotype-validation.md).
 
 ## 🔌 Connections needed
 
@@ -237,4 +249,4 @@ Then confirm the course environment and start Stage 0. No database containers ha
 | Course environment | Exact PostgreSQL image/version is unknown | Course image and build instructions | Build, installation, and SQL integration tests |
 | Dataset | Course files remain outside the repository | Obtain archive through the course and follow `data/README.md` | Q1–Q5 and expected table counts |
 | GitHub remote | Connected to [syedmouaazfarrukh/pg-popgen](https://github.com/syedmouaazfarrukh/pg-popgen) | No further connection needed | Clone the documentation from main |
-| Implementation | Source modules are planned, not stubbed algorithms | Complete stages in order | Correctness, parallelism, GIN, and compression checks |
+| Team presentation and final package | Code integration does not complete submission | Everyone prepares defence; Harry coordinates packaging | Final deliverable review |

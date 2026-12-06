@@ -1,0 +1,299 @@
+<!doctype html>
+<!-- Generated as README.html by scripts/build_html_readme.py. Edit this template,
+     not the generated copy. Relative links are rooted at the repository root. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A practical guide to pg-popgen: project structure, genotype source code, testing and course references.">
+<title>pg-popgen — Project &amp; code guide</title>
+<style>
+:root{--paper:#f6f5f0;--white:#fff;--ink:#172d32;--muted:#516366;--line:#d5ddda;--teal:#086654;--soft:#e6f2ec;--amber:#72501b;--sand:#fbf0d8;--code:#142b31;--sidebar:244px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--teal);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}button,input{font:inherit}button{cursor:pointer}a,button,summary,input{-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid #d99327;outline-offset:4px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.6rem,4.7vw,4.5rem);line-height:1.04;letter-spacing:-.055em;font-weight:750;max-width:760px}h2{font-size:clamp(1.7rem,2.7vw,2.25rem);line-height:1.15;letter-spacing:-.035em}h3{font-size:1.07rem;line-height:1.4}p+p{margin-top:12px}code{font: .88em/1.6 var(--mono);overflow-wrap:anywhere}p code,td code,li code{background:#e8ede8;padding:2px 5px;border-radius:4px}pre{margin:0;white-space:pre;overflow:auto;tab-size:4}pre code{font-size:12px;background:none;overflow-wrap:normal}small,.small{font-size:.82rem}strong{font-weight:650}ul,ol{padding-left:22px}li+li{margin-top:6px}svg{display:block}::selection{background:#b4dfcf}
+.skip{position:fixed;top:-80px;left:16px;background:var(--ink);color:white;padding:10px 18px;z-index:10}.skip:focus{top:12px}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);padding:32px 22px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;z-index:3}.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);font-weight:750;letter-spacing:-.03em}.brand-mark{display:grid;place-items:center;width:39px;height:39px;background:var(--teal);color:white;border-radius:11px;font:700 14px var(--mono)}.sidebar-label{font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:38px 10px 12px}.sidebar nav{display:grid;gap:3px}.sidebar nav a{padding:9px 10px;text-decoration:none;font-size:13px;font-weight:550;color:var(--muted);border-radius:7px}.sidebar nav a:hover,.sidebar nav a[aria-current]{background:var(--soft);color:var(--teal)}.nav-num{display:inline-block;width:25px;font:10px var(--mono);opacity:.7}.sidebar-bottom{margin-top:auto;padding-top:32px;font-size:11px;color:var(--muted)}.sidebar-bottom a{display:block;margin-top:8px}.main{margin-left:var(--sidebar);max-width:1500px;padding:35px clamp(25px,5vw,76px) 48px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px;font-size:11px;color:var(--muted);letter-spacing:.04em}.tag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);padding:4px 10px;border-radius:30px;font:11px var(--mono);white-space:nowrap}.dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}.hero{padding:52px 0 38px}.eyebrow{font:600 10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--teal);margin-bottom:20px}.hero h1 em{font-style:normal;color:var(--teal)}.lede{color:var(--muted);font-size:17px;max-width:700px;margin-top:22px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}.button{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:10px 17px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:650;border:1px solid var(--line);color:var(--ink);background:white}.button.primary{background:var(--teal);color:white;border-color:var(--teal)}.button:hover{filter:brightness(.96)}.status{display:flex;gap:14px;padding:16px 19px;border:1px solid #d8c597;border-radius:9px;background:var(--sand);font-size:13px;color:#60451d}.status strong{white-space:nowrap}.status a{color:inherit}.section{border-top:1px solid var(--line);padding:42px 0;scroll-margin-top:24px}.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:15px}.section-num{font:12px var(--mono);color:var(--teal)}.intro{max-width:770px;color:var(--muted);margin-bottom:24px;font-size:15px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:10px;background:white;padding:23px;min-width:0}.card p{font-size:14px;color:var(--muted);margin-top:9px}.card h3{margin-top:8px}.mini-label{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}.card-link{display:block;margin-top:18px;font-size:12px;font-weight:650}.note{border-left:3px solid var(--teal);padding:12px 17px;margin-top:23px;background:var(--soft);font-size:13px}.note.warm{border-color:#a07325;background:var(--sand)}.code-panel{border-radius:10px;background:var(--code);color:#e4efea;overflow:hidden}.code-head{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;border-bottom:1px solid #355057;color:#b1c8c0;font:10px var(--mono);letter-spacing:.05em}.code-panel pre{padding:18px 22px}.copy{font:11px var(--mono);padding:5px 9px;border:1px solid #779b90;border-radius:5px;color:#e4efea;background:transparent}.copy:hover{background:#2c484a}.copy[hidden]{display:none}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:white}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font:600 10px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:#edf1ec}th,td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td a{font-weight:600}td small{display:block;margin-top:3px;color:var(--muted)}.pill{display:inline-block;font:10px var(--mono);border-radius:4px;padding:3px 7px;background:var(--soft);color:var(--teal)}.pill.pending{background:var(--sand);color:var(--amber)}.flow{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;align-items:center;gap:8px}.flow-node{border:1px solid var(--line);background:white;border-radius:9px;padding:20px 17px;min-width:0}.flow-node p{font-size:12px;color:var(--muted);margin-top:8px}.flow-node code{font-size:11px}.flow-node.featured{background:var(--soft);border-color:#91b8a7}.flow-arrow{color:var(--teal);font-size:23px;text-align:center}.flow-caption{margin-top:15px;font-size:12px;color:var(--muted)}.lifecycle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;padding:15px;background:#e8ede7;border-radius:8px;font:11px/1.9 var(--mono)}.lifecycle b{color:var(--teal)}details{border:1px solid var(--line);border-radius:8px;background:white}details+details{margin-top:9px}summary{cursor:pointer;list-style:none;padding:15px 19px;display:flex;justify-content:space-between;align-items:center;gap:15px;font-size:13px;font-weight:600}summary::-webkit-details-marker{display:none}summary::after{content:"+";font:17px var(--mono);color:var(--teal)}details[open]>summary::after{content:"−"}.detail-body{padding:0 20px 20px;color:var(--muted);font-size:14px}.visuals{margin-top:22px}.visuals img{width:100%;height:auto;border-radius:6px;margin-top:10px}.tree{font:12px/1.9 var(--mono)}.tree details{border:0;border-left:1px solid var(--line);border-radius:0;margin:0 0 0 8px}.tree summary{font:600 12px var(--mono);padding:10px 13px}.tree ul{list-style:none;padding:0 0 10px 24px;margin:0}.tree li{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:0;margin:0;padding:4px 5px}.tree a{overflow-wrap:anywhere}.tree .desc{font:12px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted)}.tree-root{font-weight:750;padding-bottom:13px}.owner-row{margin-top:22px}.reading-list{list-style:none;counter-reset:read;padding:0;display:grid;gap:12px}.reading-list li{counter-increment:read;display:grid;grid-template-columns:30px 1fr;gap:11px;margin:0;font-size:14px}.reading-list li::before{content:counter(read,decimal-leading-zero);font:12px var(--mono);color:var(--teal);padding-top:4px}.reading-list p{font-size:13px;color:var(--muted);margin-top:4px}.sequence{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:18px 0}.base{text-align:center;border:1px solid var(--line);border-radius:5px;background:white;padding:7px 1px}.base small{display:block;font:9px var(--mono);color:var(--muted)}.base b{font:600 19px var(--mono);display:block}.base.variant{background:var(--soft);border-color:#87b6a2;color:var(--teal)}.base.unknown{background:var(--sand);color:var(--amber)}.runs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.runs span{padding:6px 11px;background:var(--soft);border-radius:5px;font:12px var(--mono);color:var(--teal)}.steps{font-size:14px;color:var(--muted)}.source{scroll-margin-top:25px;overflow:hidden}.source summary strong{font:600 12px var(--mono);overflow-wrap:anywhere}.source summary small{display:block;font-weight:400;color:var(--muted);margin-top:4px}.source .expand-label{font:10px var(--mono);color:var(--teal);white-space:nowrap}.source[open] .expand-label{display:none}.source-meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:0 19px 14px;font-size:12px;color:var(--muted)}.source pre{background:var(--code);color:#edf6f1;max-height:34rem;padding:15px 0;line-height:1.8}.code-line{display:inline-block;min-width:100%;padding-right:20px;scroll-margin-top:20px}.line-number{display:inline-block;width:49px;user-select:none;text-align:right;padding-right:15px;color:#93aaa4}.code-line:target{background:#355d58;outline:2px solid #aacabb;outline-offset:-2px}.code-filter{display:flex;align-items:center;gap:12px;margin:20px 0}.code-filter input{width:100%;max-width:430px;padding:10px 12px;border:1px solid #8eaaa0;border-radius:6px;background:white;color:var(--ink);font-size:13px}.code-filter label{font-size:12px;font-weight:650}.code-filter[hidden]{display:none}.empty{padding:15px;border:1px dashed var(--line);font-size:13px;color:var(--muted)}.sources-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.resource{border:1px solid var(--line);padding:18px;border-radius:8px;background:white;text-decoration:none}.resource strong{font-size:13px;display:block}.resource span{font-size:12px;color:var(--muted)}.footer{margin-top:10px;font-size:12px;color:var(--muted)}.footer p{margin-top:16px}.mobile-name{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+@media(min-width:1500px){.main{margin-right:auto}.hero{padding-top:65px}}@media(max-width:1100px){:root{--sidebar:205px}.main{padding:25px 27px 40px}.sidebar{padding:25px 15px}.grid{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr 1fr}.flow-node{padding:17px 12px}.flow{gap:4px;grid-template-columns:1fr 22px 1fr 22px 1fr}}
+@media(max-width:760px){html{scroll-padding-top:14px}.sidebar{position:static;width:auto;padding:17px 20px;border-right:0;border-bottom:1px solid var(--line)}.sidebar-label,.sidebar-bottom{display:none}.sidebar nav{margin-top:14px;display:flex;overflow-x:auto;padding-bottom:5px;gap:5px}.sidebar nav a{white-space:nowrap;padding:7px 10px;font-size:11px}.nav-num{width:auto;margin-right:5px}.main{margin:0;padding:22px 20px 35px}.topbar{font-size:10px;align-items:flex-start}.hero{padding:35px 0 27px}h1{font-size:2.9rem}.lede{font-size:15px}.status{display:block;padding:14px}.status strong{display:block;margin-bottom:5px}.section{padding:32px 0}.grid.two,.sources-list{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow-arrow{transform:rotate(90deg);height:27px}.flow-node{padding:17px 20px}.flow-node p{font-size:13px}.section-head{gap:10px}.table-wrap{max-width:100%}th,td{padding:11px 12px}.card{padding:20px}.sequence{gap:3px}.base small{font-size:8px}.base b{font-size:17px}.code-filter{display:block}.code-filter label{display:block;margin-bottom:7px}.source .expand-label{display:none}.code-panel pre{padding:16px}.source pre{max-height:28rem}.line-number{width:39px;padding-right:10px}.topbar .tag{font-size:10px}.tree .desc{font-size:11px}.tree li{display:block}.tree .desc{display:block}.lifecycle{font-size:10px}.actions .button{flex:1;min-width:130px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{body{background:white;color:black;font-size:11px}.sidebar,.topbar,.actions,.copy,.code-filter,.source{display:none!important}.main{margin:0;max-width:none;padding:0}.hero{padding:0 0 22px}h1{font-size:32px}h2{font-size:22px}.section{padding:20px 0}.grid,.grid.two{grid-template-columns:1fr 1fr}.card,.note,.flow-node,.table-wrap{break-inside:avoid}.code-panel{background:#f1f3f1;color:black;border:1px solid #bbb}.code-head{color:black}.code-panel pre{white-space:pre-wrap}a{color:black}.visuals{display:none}.footer{font-size:10px}summary{padding:8px 0}.status{background:#f9f4e8}.source-print-note{display:block!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+<aside class="sidebar" aria-label="Guide navigation">
+  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">PG</span>pg-popgen</a>
+  <p class="sidebar-label">Project &amp; code guide</p>
+  <nav aria-label="Sections">
+    <a href="#overview"><span class="nav-num">01</span>Overview</a>
+    <a href="#architecture"><span class="nav-num">02</span>How it connects</a>
+    <a href="#structure"><span class="nav-num">03</span>Repository structure</a>
+    <a href="#coding"><span class="nav-num">04</span>Where to code</a>
+    <a href="#mouaaz"><span class="nav-num">05</span>Your learning path</a>
+    <a href="#testing"><span class="nav-num">06</span>Build &amp; test</a>
+    <a href="#course"><span class="nav-num">07</span>Defend the design</a>
+    <a href="#source"><span class="nav-num">08</span>Read the source</a>
+    <a href="#resources"><span class="nav-num">09</span>Guides &amp; next steps</a>
+  </nav>
+  <div class="sidebar-bottom">INFO-H417 · 2026–2027<br>Database Systems Architecture
+    <a href="README.md">Markdown README ↗</a>
+    <a href="https://github.com/syedmouaazfarrukh/pg-popgen/tree/main">Repository · main ↗</a>
+  </div>
+</aside>
+<main class="main" id="main">
+  <div class="topbar"><span>A COURSE PROJECT, BUILT TO BE UNDERSTOOD</span><span class="tag"><span class="dot" aria-hidden="true"></span>main branch</span></div>
+  <header class="hero" id="overview">
+    <p class="eyebrow">01 / A guide from concept to code</p>
+    <h1>Teach PostgreSQL<br>to understand <em>DNA.</em></h1>
+    <p class="lede">A small population-genomics extension. Store DNA and genotype values, operate on their compact representations, and ask questions through SQL. This page shows what we build, where the code lives, and how to explain it.</p>
+    <div class="actions"><a class="button primary" href="#mouaaz">Start with your part <span aria-hidden="true">→</span></a><a class="button" href="#structure">Explore the structure</a><a class="button" href="#testing">Run the checks</a></div>
+  </header>
+  <div class="status"><strong>Available components tested</strong><span>As of 6 December 2026: all types, both aggregates and Harry’s GIN are integrated and tested. Q1–Q5 pass; course image, presentation and final packaging remain. PostgreSQL 16.16 is a provisional development environment. <a href="results/integration-2026-12-06.md">Read the evidence</a>.</span></div>
+  <div class="grid" style="margin:25px 0 38px">
+    <article class="card"><span class="mini-label">The problem</span><h3>Text stores letters. Meaning needs rules.</h3><p>A text column can hold DNA. Our type also validates coordinates and symbols, defines genetic operations and provides a compact representation.</p></article>
+    <article class="card"><span class="mini-label">The course scope</span><h3>Three types. Two aggregates. One index.</h3><p>Regions, DNA and genotypes; reference and distance aggregates; a GIN operator class. Five queries demonstrate the complete pipeline.</p></article>
+    <article class="card"><span class="mini-label">The learning goal</span><h3>Explain, test, then change.</h3><p>For each function, explain its inputs, output, algorithm and edge cases. Predict a small result, run it, then practise a controlled modification.</p></article>
+  </div>
+
+  <section class="section" id="architecture">
+    <div class="section-head"><span class="section-num">02</span><h2>How the pieces connect</h2></div>
+    <p class="intro">The data moves through typed SQL values. PostgreSQL calls our C functions when a query uses those types and operations.</p>
+    <div class="flow" role="group" aria-label="DNA to genotype to analysis">
+      <div class="flow-node"><span class="mini-label">Input · YANIS</span><h3>Two DNA copies</h3><p>Region + compact A/C/G/T/N letters.<br>Reference DNA comes from Luqman’s aggregate.</p><a class="card-link" href="src/dna.c">src/dna.c ↗</a></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-node featured"><span class="mini-label">Transform · Mouaaz</span><h3>Genotype runs</h3><p>Compare the copies to the reference, then store 0/1/2/? as runs.</p><a class="card-link" href="{{build-link}}">Read genotype_build →</a></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-node"><span class="mini-label">Query · Team</span><h3>Analyse in SQL</h3><p>Count unknowns, match patterns, compare animals and measure storage.</p><a class="card-link" href="{{q4-link}}">Read Q4 →</a></div>
+    </div>
+    <p class="flow-caption">The course pipeline now uses the real reference aggregate. Independent oracles verify its references, all genotypes and wolf-1 distances. GIN scan/index equality and Q1 benefit now pass.</p>
+    <div class="lifecycle" aria-label="Extension build lifecycle"><span>C source + headers</span><b>→ make →</b><span>popgen.so + versioned SQL</span><b>→ make install →</b><span>PostgreSQL files</span><b>→ CREATE EXTENSION →</b><span>SQL objects</span></div>
+    <details class="visuals"><summary>See the illustrated extension lifecycle</summary><div class="detail-body"><img src="docs/images/extension-lifecycle.png" alt="C source and SQL registration files are built and installed, then PostgreSQL resolves user queries to the extension functions." loading="lazy" width="1752" height="897"><p>The illustration explains the lifecycle; the status above distinguishes implemented and pending components.</p></div></details>
+  </section>
+
+  <section class="section" id="structure">
+    <div class="section-head"><span class="section-num">03</span><h2>A map of the repository</h2></div>
+    <p class="intro">Selected files, grouped by responsibility. Open a folder below; each filename links to the original file. The code reader further down embeds the main files for your part.</p>
+    <div class="card tree">
+      <div class="tree-root">pg-popgen/</div>
+      <details open><summary>src/ + include/ <span class="desc">Implementation and shared contracts</span></summary><ul>
+        <li><a href="src/popgen.c">src/popgen.c</a><span class="desc">Module magic and version smoke function · Harry</span></li>
+        <li><a href="src/genomic_region.c">src/genomic_region.c</a><span class="desc">Coordinates and region operators · YANIS</span></li>
+        <li><a href="src/dna.c">src/dna.c</a><span class="desc">DNA packing, access and slicing · YANIS</span></li>
+        <li><a href="{{get-link}}">src/genotype.c</a><span class="desc">Run builder, storage and operations · Mouaaz</span></li>
+        <li><a href="{{build-link}}">src/genotype_build.c</a><span class="desc">Two DNA copies + reference → genotype · Mouaaz</span></li>
+        <li><a href="src/reference.c">src/reference.c</a> · <a href="src/genetic_distance.c">src/genetic_distance.c</a><span class="desc">Reference and distance aggregates · Luqman</span></li>
+        <li><a href="include/genotype.h">include/genotype.h</a><span class="desc">Shared run iterator and builder API</span></li>
+        <li><a href="include/dna.h">include/dna.h</a> · <a href="include/region.h">include/region.h</a><span class="desc">DNA and coordinate helper contracts</span></li>
+      </ul></details>
+      <details><summary>sql/parts/ <span class="desc">Register types and functions</span></summary><ul>
+        <li><a href="sql/parts/00_module.sql">00_module.sql</a> · <a href="sql/parts/00_regions.sql">00_regions.sql</a><span class="desc">Module function and genomic_region</span></li>
+        <li><a href="sql/parts/10_dna.sql">10_dna.sql</a><span class="desc">DNA interface</span></li>
+        <li><a href="{{sql-link}}">20_genotype.sql</a><span class="desc">Genotype type, operations and @></span></li>
+        <li><a href="sql/parts/30_genotype_build.sql">30_genotype_build.sql</a><span class="desc">Genotype constructor</span></li>
+        <li><a href="sql/parts/40_aggregates.sql">40_aggregates.sql</a><span class="desc">Parallel aggregate registration</span></li>
+      </ul></details>
+      <details><summary>scripts/ <span class="desc">Build tables and run investigations</span></summary><ul>
+        <li><a href="scripts/10_build_sequences.sql">10_build_sequences.sql</a><span class="desc">Raw text → typed DNA</span></li>
+        <li><a href="scripts/20_build_references.sql">20_build_references.sql</a><span class="desc">Real species/chromosome references</span></li>
+        <li><a href="scripts/q2_closest_wolves.sql">q2_closest_wolves.sql</a> · <a href="scripts/q3_parallel_reference.sql">q3_parallel_reference.sql</a><span class="desc">Distance ranking and serial/parallel plans</span></li>
+        <li><a href="{{populate-link}}">30_build_genotypes.sql</a><span class="desc">Validate and join copies/reference → typed genotype</span></li>
+        <li><a href="{{q4-link}}">q4_missing_data.sql</a> · <a href="scripts/q5_compression.sql">q5_compression.sql</a><span class="desc">Missingness and stored/text measurements</span></li>
+        <li><a href="scripts/test_components.sh">test_components.sh</a><span class="desc">Rebuild/install and run available checks</span></li>
+        <li><a href="scripts/build_html_readme.py">build_html_readme.py</a><span class="desc">Refresh this page’s embedded code and line links</span></li>
+      </ul></details>
+      <details><summary>tests/ <span class="desc">Expected behaviour and independent checks</span></summary><ul>
+        <li><a href="tests/sql/genotype.sql">sql/genotype.sql</a> · <a href="tests/sql/genotype_build.sql">sql/genotype_build.sql</a><span class="desc">Genotype operation and constructor regressions</span></li>
+        <li><a href="tests/expected/genotype.out">expected/genotype.out</a> · <a href="tests/expected/genotype_build.out">expected/genotype_build.out</a><span class="desc">Reviewed expected output</span></li>
+        <li><a href="tests/integration/components.sql">integration/components.sql</a><span class="desc">Small typed-table pipeline</span></li>
+        <li><a href="tests/integration/require_full_extension.sql">integration/require_full_extension.sql</a><span class="desc">Presence gate for still-missing components</span></li>
+        <li><a href="tests/oracles/check_course_genotypes.py">oracles/check_course_genotypes.py</a><span class="desc">Independent raw-text comparison</span></li>
+      </ul></details>
+      <details><summary>docs/ · results/ · presentation/ <span class="desc">Understand and defend the work</span></summary><ul>
+        <li><a href="docs/team/mouaaz-practice.md">docs/team/mouaaz-practice.md</a><span class="desc">Your lessons, questions and exercises</span></li>
+        <li><a href="docs/team/course-alignment.md">docs/team/course-alignment.md</a><span class="desc">Exact teacher-slide/lab references</span></li>
+        <li><a href="results/course-alignment-2026-12-04.md">results/course-alignment-2026-12-04.md</a><span class="desc">Latest constructor correction and component checks</span></li>
+        <li><a href="presentation/genotype.md">presentation/genotype.md</a><span class="desc">Your presentation outline</span></li>
+        <li><a href="future/README.md">future/README.md</a><span class="desc">Optional PostDNA exploration outside the course scope</span></li>
+      </ul></details>
+      <details><summary>Root files <span class="desc">Build configuration and project entry points</span></summary><ul>
+        <li><a href="Makefile">Makefile</a> · <a href="popgen.control">popgen.control</a><span class="desc">PGXS build and extension metadata</span></li>
+        <li><a href="compose.yaml">compose.yaml</a> · <a href="tests/docker/Dockerfile">tests/docker/Dockerfile</a><span class="desc">Isolated provisional PostgreSQL 16.16 environment</span></li>
+        <li><a href="README.md">README.md</a> · <a href="PROGRESS.md">PROGRESS.md</a><span class="desc">Introduction and current decisions</span></li>
+      </ul></details>
+    </div>
+    <div class="note">Edit <code>sql/parts/</code>, then run <code>make</code>. It assembles <code>sql/popgen--1.0.sql</code>; that generated install file is not tracked. Aggregate implementations are integrated. GIN is integrated; see <a href="docs/team/final-test-guide.md">the team test guide</a>.</div>
+    <div class="table-wrap owner-row"><table><caption class="sr-only">Team ownership and current component status</caption><thead><tr><th>Owner</th><th>Responsibility</th><th>Current integration</th></tr></thead><tbody>
+      <tr><td>YANIS</td><td>Regions, DNA, Q5</td><td><span class="pill">Available</span></td></tr>
+      <tr><td>Mouaaz</td><td>Genotype type, operations, construction, Q4</td><td><span class="pill">Available</span></td></tr>
+      <tr><td>Luqman</td><td>Reference/distance aggregates, Q2/Q3</td><td><span class="pill">Integrated and tested</span></td></tr>
+      <tr><td>Harry</td><td>Build wiring, GIN and Q1</td><td><span class="pill">Build + GIN tested</span></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="coding">
+    <div class="section-head"><span class="section-num">04</span><h2>“Where would I change that?”</h2></div>
+    <p class="intro">Follow a behaviour to its implementation. These links open the embedded source at the actual function line. Public helper changes also affect teammates who consume the API.</p>
+    <div class="table-wrap"><table><caption class="sr-only">Behaviour to code and test map</caption><thead><tr><th>Behaviour</th><th>Code to read</th><th>Test / explanation</th></tr></thead><tbody>
+      <tr><td>Represent and iterate runs</td><td><a href="{{layout-link}}">Genotype layout</a><br><a href="{{iterator-link}}">genotype_iter_next</a></td><td>Input must remain valid while the iterator borrows it.</td></tr>
+      <tr><td>Append and merge equal runs</td><td><a href="{{append-link}}">genotype_builder_append</a><br><a href="{{finish-link}}">genotype_builder_finish</a></td><td>Positive lengths, maximal runs, exact region coverage.</td></tr>
+      <tr><td>Parse or display a value</td><td><a href="{{input-link}}">genotype_in</a> / <a href="{{output-link}}">genotype_out</a></td><td>Invalid symbols/lengths fail; text output expands for display.</td></tr>
+      <tr><td>Read region and length</td><td><a href="{{metadata-link}}">genotype_fetch_region</a></td><td>Fetch fixed metadata, without expanding runs.</td></tr>
+      <tr><td>Read a position</td><td><a href="{{get-link}}">genotype_get · line {{get-line}}</a></td><td>Absolute coordinates; unknown and outside return NULL.</td></tr>
+      <tr><td>Extract a smaller region</td><td><a href="{{slice-link}}">genotype_substr</a></td><td>Clip intersecting runs; reject a region outside the value.</td></tr>
+      <tr><td>Count 0 / 1 / 2 / ?</td><td><a href="{{counts-link}}">genotype_counts</a></td><td>Add run lengths, not number of runs.</td></tr>
+      <tr><td>Match an anchored pattern</td><td><a href="{{match-link}}">genotype_matches</a></td><td>Pattern ? is wildcard; stored ? cannot satisfy a required zero.</td></tr>
+      <tr><td>Construct from DNA</td><td><a href="{{build-link}}">genotype_build</a><br><a href="{{unknown-link}}">Unknown-copy rule</a></td><td><a href="tests/sql/genotype_build.sql">125 singleton cases</a>; unknown copy takes precedence.</td></tr>
+      <tr><td>Expose a function to SQL</td><td><a href="{{sql-link}}">20_genotype.sql</a></td><td>SQL signature and C symbol must agree; edit original fragments.</td></tr>
+      <tr><td>Populate or analyse rows</td><td><a href="{{populate-link}}">Build genotypes</a> / <a href="{{q4-link}}">Q4</a></td><td>Validate joins before replacement; divide total unknowns by total length.</td></tr>
+    </tbody></table></div>
+    <p class="small" style="margin-top:14px">Operation tests: <a href="tests/sql/genotype.sql">tests/sql/genotype.sql</a> · constructor tests: <a href="tests/sql/genotype_build.sql">tests/sql/genotype_build.sql</a> · <a href="docs/components/genotype.md">algorithm costs and edge policies</a></p>
+  </section>
+
+  <section class="section" id="mouaaz">
+    <div class="section-head"><span class="section-num">05</span><h2>Your part, one example at a time</h2></div>
+    <p class="intro">A genotype counts how many of the two DNA copies differ from the reference. Zero means neither, one means one, two means both; ? means an unreadable copy. It does not preserve the original DNA letters.</p>
+    <div class="grid two">
+      <article class="card"><span class="mini-label">A value you can trace</span><h3><code>2:101-110 00100001?0</code></h3>
+        <div class="sequence" aria-label="Positions 101 to 110 have values 0, 0, 1, 0, 0, 0, 0, 1, unknown, 0">
+          <div class="base"><small>101</small><b>0</b></div><div class="base"><small>102</small><b>0</b></div><div class="base variant"><small>103</small><b>1</b></div><div class="base"><small>104</small><b>0</b></div><div class="base"><small>105</small><b>0</b></div><div class="base"><small>106</small><b>0</b></div><div class="base"><small>107</small><b>0</b></div><div class="base variant"><small>108</small><b>1</b></div><div class="base unknown"><small>109</small><b>?</b></div><div class="base"><small>110</small><b>0</b></div>
+        </div><p>Six runs, each written as <strong>(value, length)</strong>:</p><div class="runs"><span>(0,2)</span><span>(1,1)</span><span>(0,4)</span><span>(1,1)</span><span>(?,1)</span><span>(0,1)</span></div>
+        <p><code>get(g,103)</code> returns 1. Subtract the start: <code>103 − 101 = 2</code>. Skip the first run’s two positions; the next run contains offset 2.</p><p><code>counts(g)</code> returns <strong>7, 2, 0, 1</strong>. The counters add positions represented by each run.</p><a class="card-link" href="{{get-link}}">Trace that example in genotype_get →</a>
+      </article>
+      <article class="card"><span class="mini-label">Recommended reading order</span><ol class="reading-list">
+        <li><div><a href="{{layout-link}}">Understand the representation</a><p>Draw the region, run count and array. State the invariants.</p></div></li>
+        <li><div><a href="{{build-link}}">Follow DNA into the builder</a><p>Read three DNA iterators, compare letters, append/merge values.</p></div></li>
+        <li><div><a href="{{get-link}}">Trace get, counts, then slicing</a><p>Use a tiny example before reading the matching loop.</p></div></li>
+        <li><div><a href="{{sql-link}}">Connect the SQL declaration</a><p>Explain how get(genotype,int) finds genotype_get in the library.</p></div></li>
+        <li><div><a href="{{q4-link}}">Read Q4 and its execution plan</a><p>Sum unknown positions across chromosomes, then divide once.</p></div></li>
+      </ol></article>
+    </div>
+    <div class="note"><strong>Practise, don’t memorise.</strong> Predict a SQL result, run it, explain the code path, then direct one small change. Try replacing <code>sums[value] += length</code> with <code>sums[value]++</code> on a practice branch. Which example fails, and why? Restore the correct code afterward.</div>
+    <div class="actions"><a class="button" href="docs/team/mouaaz-practice.md">Full lessons &amp; examiner questions ↗</a><a class="button" href="docs/team/mouaaz-practice.sql">SQL practice lab ↗</a></div>
+  </section>
+
+  <section class="section" id="testing">
+    <div class="section-head"><span class="section-num">06</span><h2>Build it. Test it. Explain the result.</h2></div>
+    <p class="intro">Open Docker Desktop, then a terminal in the repository. Preserve any edits before switching branches. The runner recreates its disposable regression database; close open psql connections to that database first.</p>
+    <div class="code-panel"><div class="code-head"><span>TERMINAL · FROM pg-popgen/</span><button class="copy" type="button" data-copy="build-command" hidden>Copy</button></div><pre><code id="build-command">git status --short --branch
+git switch main
+docker compose -p pg-popgen-integration up -d --build --wait
+docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_components.sh</code></pre></div>
+    <div class="grid two" style="margin-top:17px">
+      <article class="card"><span class="mini-label">Expected outcome</span><h3>Seven suites + GIN/aggregate checks</h3><p>regions, dna, dna_toast, genotype, genotype_build, aggregates and genotype_gin pass. Independent checks cover 4096 distance pairs, 125 reference triples and actual parallel execution. The small pipeline and five input-pair rejection scenarios also pass. Expected-error queries inside regressions are intentional.</p><p>The recorded constructor check covers 125 singleton combinations: 109 results and 16 rejected invalid references. This is component evidence, not full-project approval.</p><a class="card-link" href="results/course-alignment-2026-12-04.md">Read the dated validation →</a></article>
+      <article class="card"><span class="mini-label">If something fails</span><h3>Find the first wrong behaviour</h3><p>Capture the query, expected result and actual result. Trace the relevant function. Review any expected-output changes; do not overwrite expectations just to turn a failure green.</p><p>After C edits, rebuild/install and open a fresh psql session. Before rerunning the component runner, exit all sessions connected to contrib_regression.</p><a class="card-link" href="scripts/test_components.sh">Read what the runner does →</a></article>
+    </div>
+    <h3 style="margin:25px 0 12px">Then run the learning lab</h3>
+    <div class="code-panel"><div class="code-head"><span>TERMINAL · AFTER COMPONENT CHECKS</span><button class="copy" type="button" data-copy="lab-command" hidden>Copy</button></div><pre><code id="lab-command">docker compose -p pg-popgen-integration exec -T db \
+  psql -X -U postgres -d contrib_regression \
+  -f /work/docs/team/mouaaz-practice.sql
+
+# Stop only this project's services when finished.
+docker compose -p pg-popgen-integration stop</code></pre></div>
+    <p class="small" style="margin-top:13px">For interactive practice, use <code>docker compose -p pg-popgen-integration exec db psql -X -U postgres -d contrib_regression</code>. Enter <code>\q</code> to exit. Predict each query before executing it.</p>
+    <div class="note warm">The <a href="tests/integration/require_full_extension.sql">full-component gate</a> now passes inside the runner. Independent GIN/text comparisons, actual parallel execution and measured Q1 benefit provide behavioral evidence beyond presence.</div>
+  </section>
+
+  <section class="section" id="course">
+    <div class="section-head"><span class="section-num">07</span><h2>Ground your defence in the course</h2></div>
+    <p class="intro">The project handout defines required behaviour. The labs demonstrate implementation methods. Our helper layout and testing tools are choices we justify. PDF page numbers below refer to the viewer, not the printed slide footer.</p>
+    <div class="table-wrap"><table><caption class="sr-only">Course sources mapped to implementation concepts</caption><thead><tr><th>What you explain</th><th>Where to read</th><th>What you show</th></tr></thead><tbody>
+      <tr><td>Extension structure and build</td><td>course material/slides_tp3.pdf<br>PDF pp.6, 8–10</td><td>Makefile, control file, C library and generated install SQL.</td></tr>
+      <tr><td>SQL calls C</td><td>slides_tp3.pdf p.12<br>Printed 9/14</td><td><a href="{{sql-link}}">get registration</a> and its named C symbol.</td></tr>
+      <tr><td>C function conventions</td><td>slides_tp3.pdf pp.16–17<br>Printed 12/14–13/14</td><td>Datum, PG_FUNCTION_INFO_V1, argument macros, allocation and cleanup.</td></tr>
+      <tr><td>Run storage and direct construction</td><td>Project handout pp.2–3</td><td><a href="{{append-link}}">Run builder</a>, <a href="{{counts-link}}">counts</a> and <a href="{{build-link}}">constructor</a>.</td></tr>
+      <tr><td>Plans and measured performance</td><td>Lab Session 2 Questions pp.1–3<br>Answers pp.1–4</td><td><a href="results/2026-12-04/q4-course-oracle.txt">Recorded Q4 plan</a>: 1,620 counts calls → 540 groups → 5 rows.</td></tr>
+      <tr><td>Index integration</td><td>slides_tp4-1.pdf pp.15, 18–20<br>Project handout p.3</td><td>The lab teaches B-tree operator classes. Our project specifically requires GIN; it is implemented and tested.</td></tr>
+    </tbody></table></div>
+    <div class="note"><strong>A useful defence:</strong> “I followed TP3’s SQL-to-C structure and PGXS build. The project requires runs, so my operations process runs directly. I verify small results independently, then explain Q4 using the Lab 2 execution-plan method.”</div>
+    <p class="small" style="margin-top:15px">Course PDFs stay in the sibling <code>course material/</code> and <code>Project/</code> folders; they are not redistributed here. The <a href="docs/team/course-alignment.md">full source map</a> includes exact filenames, justified differences and open specification questions.</p>
+  </section>
+
+  <section class="section" id="source">
+    <div class="section-head"><span class="section-num">08</span><h2>Read the actual source</h2></div>
+    <p class="intro">These are embedded copies of the repository files, with line numbers. Links above open the relevant function. After editing source, run <code>python3 scripts/build_html_readme.py</code> to refresh this page.</p>
+    <div class="code-filter" hidden><label for="code-search">Find in code</label><input id="code-search" type="search" placeholder="Try genotype_get, counts, or Makefile" autocomplete="off" aria-describedby="filter-help"></div>
+    <p class="small" id="filter-help" style="margin-bottom:14px">Search filters files by their names and source text. Open a file to read its code.</p>
+    <p id="no-results" class="empty" hidden>No matching source files. Clear the search to see all files.</p>
+    <p class="source-print-note" hidden>Source listings are omitted from print. Use the HTML page or original repository files to inspect code.</p>
+    <div id="source-list">{{code-browser}}</div>
+    <noscript><p class="note">All content and original-file links work without JavaScript. Expand a source file manually to read it; automatic line navigation, search and copy buttons require JavaScript.</p></noscript>
+  </section>
+
+  <section class="section" id="resources">
+    <div class="section-head"><span class="section-num">09</span><h2>Keep the next step clear</h2></div>
+    <div class="sources-list">
+      <a class="resource" href="docs/team/mouaaz-practice.md"><strong>Your practice guide ↗</strong><span>Four study sessions, vocabulary, questions and change exercises.</span></a>
+      <a class="resource" href="docs/team/course-alignment.md"><strong>Course alignment ↗</strong><span>Slide/lab references, design defence and unresolved policies.</span></a>
+      <a class="resource" href="output/pdf/pg-popgen-team-guide.pdf"><strong>Team assignment PDF ↗</strong><span>The earlier team split and course-reference map. Use current code/status here alongside it.</span></a>
+      <a class="resource" href="docs/integration.md"><strong>Integration checklist ↗</strong><span>What needs to pass before merging the complete project into main.</span></a>
+    </div>
+    <h3 style="margin:27px 0 13px">🔌 Connections needed</h3>
+    <div class="table-wrap"><table><caption class="sr-only">Missing components and the checks they enable</caption><thead><tr><th>Needed</th><th>Why</th><th>What becomes testable</th></tr></thead><tbody>
+      <tr><td>Team review</td><td>Explain and defend integrated code</td><td>Aggregate results pass; teach-back and tracked hardening remain.</td></tr>
+      <tr><td>Team explain-back</td><td>Prepare the evaluation</td><td>Run the team smoke check and explain each owner’s code.</td></tr>
+      <tr><td>Course image artifact</td><td>Labs name info-h417-course-image:latest; the supplied helper targets PG16.</td><td>Build/install and complete reproduction in the teacher’s environment.</td></tr>
+      <tr><td>Clarification of ambiguous rules</td><td>Four counts versus the handout’s three-column wording; unspecified edge policies.</td><td>Confirmed API expectations. Unknown copies already take precedence.</td></tr>
+    </tbody></table></div>
+    <div class="footer"><p>This HTML guide opens locally from the repository; no server or external assets are required. Original-file links may display text or download, depending on your browser. GitHub displays HTML as source; open your local README.html for the rendered page.</p><p>Documentation snapshot: 6 December 2026 · All components integrated for <code>main</code> at Mo’s request. To update prose, edit <code>docs/readme-template.html</code>; regenerate with <a href="scripts/build_html_readme.py">scripts/build_html_readme.py</a>. Source changes require rebuilding this page; status and course prose require manual review.</p></div>
+  </section>
+</main>
+<div class="sr-only" role="status" aria-live="polite" id="announcement"></div>
+<script>
+(() => {
+  'use strict';
+  const search = document.getElementById('code-search');
+  const sources = [...document.querySelectorAll('.source')];
+  const announcement = document.getElementById('announcement');
+  document.querySelector('.code-filter').hidden = false;
+  const applyFilter = () => {
+    const term = search.value.trim().toLowerCase();
+    let visible = 0;
+    sources.forEach(source => { source.hidden = !source.textContent.toLowerCase().includes(term); if (!source.hidden) visible++; });
+    document.getElementById('no-results').hidden = visible > 0;
+    announcement.textContent = visible + ' source files match.';
+  };
+  search.addEventListener('input', applyFilter);
+  function revealHash() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+    const target = document.getElementById(id);
+    if (!target) return;
+    const parent = target.closest('.source');
+    if (parent) {
+      search.value = ''; applyFilter(); parent.open = true;
+      requestAnimationFrame(() => { target.scrollIntoView({block:'center', behavior:'instant'}); target.focus({preventScroll:true}); });
+    }
+  }
+  window.addEventListener('hashchange', revealHash);
+  document.querySelectorAll('a[href^="#source-"]').forEach(link => link.addEventListener('click', () => {
+    if (location.hash === link.getAttribute('href')) requestAnimationFrame(revealHash);
+  }));
+  revealHash();
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const code = document.getElementById(button.dataset.copy);
+      try {
+        if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = 'Copied'; announcement.textContent = 'Commands copied to clipboard.';
+      } catch (_) {
+        const range = document.createRange(); range.selectNodeContents(code);
+        const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+        button.textContent = 'Selected'; announcement.textContent = 'Commands selected. Press Command C or Control C to copy.';
+      }
+      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    });
+  });
+  const nav = [...document.querySelectorAll('.sidebar nav a')];
+  if ('IntersectionObserver' in window) {
+    const visibleSections = new Set();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) visibleSections.add(entry.target); else visibleSections.delete(entry.target); });
+      const current = [...visibleSections].sort((a,b) => a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+      if (!current) return;
+      nav.forEach(link => { if (link.hash === '#' + current.id) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current'); });
+    }, {rootMargin:'-5% 0px -65% 0px'});
+    document.querySelectorAll('main section, #overview').forEach(section => observer.observe(section));
+  }
+})();
+</script>
+</body>
+</html>

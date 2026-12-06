@@ -39,3 +39,7 @@ data/local/*
 # Raw evidence is local until reviewed and deliberately added
 results/local/*
 !results/local/.gitkeep
+
+# Generated extension script (assembled by make from sql/parts)
+sql/popgen--1.0.sql
+tests/results/

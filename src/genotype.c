@@ -15,6 +15,14 @@
 
 static const char symbols[] = "012?";
 
+// EXAMPLE
+// SELECT genotype(
+//     '1:1-3 AGN'::dna,
+//     '1:1-3 GGG'::dna,
+//     '1:1-3 AAA'::dna
+// );
+
+// 
 void
 genotype_builder_init(GenotypeBuilder *b, const GenomicRegion *r)
 {
@@ -28,12 +36,13 @@ genotype_builder_init(GenotypeBuilder *b, const GenomicRegion *r)
 void
 genotype_builder_append(GenotypeBuilder *b, int32 value, int32 length)
 {
-    if (value < 0 || value > GENOTYPE_UNKNOWN || length <= 0 ||
-        length > region_length(&b->region) - b->length)
+    if (value < 0 || value > GENOTYPE_UNKNOWN || length <= 0 || length > region_length(&b->region) - b->length)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
                        errmsg("invalid genotype run or region coverage")));
+
     if (b->nruns > 0 && b->runs[b->nruns - 1].value == value)
         b->runs[b->nruns - 1].length += length;
+    
     else
     {
         if (b->nruns == b->capacity)

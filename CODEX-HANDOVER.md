@@ -1,5 +1,34 @@
 # pg-popgen continuity
 
+## Local query interface — 2026-12-05
+
+Started existing pg-popgen-integration db without recreation. Created separate
+popgen_practice database, installed popgen, ran mouaaz-practice.sql successfully.
+Added compose.query.yaml: pinned pgweb0.17.0 digest, separate pg-popgen-query
+project, external integration network, localhost-only18081. Both services left
+running at Mo's request to practice. Verified HTTP query API returns counts7,2,0,1;
+all seven browser playground SELECTs passed in psql. CUA could not open browser:
+no browser providers and native Chrome/Safari returned cgWindowNotFound. User
+must click http://127.0.0.1:18081. No claim of visual UI verification.
+Added docs/team/query-interface.md and query-playground.sql. No source changes,
+main merge, commit or push. Prior uncommitted changes preserved. Practice database
+is inside existing non-volume-backed container; stop is safe, recreation loses it.
+
+## SQL learning comments — 2026-12-05
+
+Mo requested simple human-readable comments in his SQL files. Added comments to
+sql/parts/20_genotype.sql,30_genotype_build.sql; scripts/30_build_genotypes.sql,
+q4_missing_data.sql; tests/sql/genotype.sql,genotype_build.sql. Synchronized echoed
+comments in the two tests/expected transcripts. All non-comment/nonblank lines
+match the pre-task working copies. Preserved Mo's pre-existing SQL formatting
+and his C/header learning edits. These changes remain local/uncommitted; do not
+silently include unrelated user work in a later commit.
+
+Six suites plus component/rejection/aggregate oracle/parallel checks passed again
+in provisional PG16.16; logs .qa/sql-comments/tests.log. Only project
+pg-popgen-integration started/stopped. No course-dataset rerun/main merge or push.
+
+
 ## Genotype code companion — 2026-12-05
 
 Mo asked for a compact HTML/PDF guide to the large src/genotype.c file and chat

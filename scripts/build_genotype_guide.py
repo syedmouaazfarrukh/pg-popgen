@@ -258,7 +258,10 @@ def main():
         code=lines[start:stop+1]
         annotations={}
         for marker,note in notes:
-            matches=[i for i,line in enumerate(code) if marker in line]
+            # Learning comments can quote code (for example memcpy(...)).
+            # Keep displaying those comments, but attach notes to code lines.
+            matches=[i for i,line in enumerate(code)
+                     if marker in line and not line.lstrip().startswith(('//', '/*'))]
             # Leading spaces in selected markers distinguish branches precisely.
             if marker.startswith(' '): matches=[i for i,line in enumerate(code) if line.startswith(marker) and (len(line)-len(line.lstrip())) == (len(marker)-len(marker.lstrip()))]
             if len(matches)!=1: raise ValueError(f'{name}: marker {marker!r}: {matches}')

@@ -1,0 +1,78 @@
+=== Q5a. individual_seq (dna) per species
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ HashAggregate (actual time=71.342..71.344 rows=3 loops=1)
+   Group Key: i.species
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=12614
+   ->  Hash Join (actual time=0.066..0.617 rows=3240 loops=1)
+         Hash Cond: (q.ind_id = i.id)
+         Buffers: shared hit=24
+         ->  Seq Scan on individual_seq q (actual time=0.005..0.160 rows=3240 loops=1)
+               Buffers: shared hit=21
+         ->  Hash (actual time=0.054..0.055 rows=540 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 30kB
+               Buffers: shared hit=3
+               ->  Seq Scan on individual i (actual time=0.004..0.026 rows=540 loops=1)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=224
+ Planning Time: 0.332 ms
+ Execution Time: 71.605 ms
+
+ species | n_values | letters  | dna_stored | dna_text | text_over_stored | bits_per_letter | raw_text_column 
+---------+----------+----------+------------+----------+------------------+-----------------+-----------------
+ wolf    |     1800 | 54000000 | 13 MB      | 52 MB    |             3.82 |           2.092 | 19 MB
+ fox     |      480 | 19200000 | 4854 kB    | 18 MB    |             3.86 |           2.071 | 6761 kB
+ jackal  |      960 | 13440000 | 3417 kB    | 13 MB    |             3.84 |           2.083 | 4912 kB
+
+=== where the dna bytes go: 16-byte header, 8 bytes per N run, 2 bits per letter
+ species | avg_n_runs_per_copy | avg_n_letters_per_copy | pct_bytes_in_n_runs 
+---------+---------------------+------------------------+---------------------
+ wolf    |                41.3 |                  489.6 |                4.21
+ fox     |                42.3 |                  640.3 |                3.27
+ jackal  |                16.1 |                  224.1 |                3.53
+
+=== dna: when the packing loses (isolated N cost 8 bytes each, a letter costs 1 byte in text)
+      label       | letters | stored | text_form 
+------------------+---------+--------+-----------
+ no N             |    1000 |    270 |      1009
+ one run of 100 N |    1000 |    278 |      1009
+ every 2nd is N   |    1000 |   4270 |      1009
+ all N            |    1000 |    278 |      1009
+
+=== Q5b. individual_genotype per species
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ HashAggregate (actual time=5.629..5.630 rows=3 loops=1)
+   Group Key: i.species
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=3937
+   ->  Hash Join (actual time=0.045..0.341 rows=1620 loops=1)
+         Hash Cond: (g.ind_id = i.id)
+         Buffers: shared hit=94
+         ->  Seq Scan on individual_genotype g (actual time=0.001..0.097 rows=1620 loops=1)
+               Buffers: shared hit=91
+         ->  Hash (actual time=0.042..0.042 rows=540 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 30kB
+               Buffers: shared hit=3
+               ->  Seq Scan on individual i (actual time=0.002..0.020 rows=540 loops=1)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=62
+ Planning Time: 0.132 ms
+ Execution Time: 5.644 ms
+
+ species | n_values | positions | gt_stored | gt_text | text_over_stored | bits_per_position 
+---------+----------+-----------+-----------+---------+------------------+-------------------
+ wolf    |      900 |  27000000 | 3135 kB   | 26 MB   |              8.4 |            0.9513
+ fox     |      240 |   9600000 | 1011 kB   | 9377 kB |              9.3 |            0.8631
+ jackal  |      480 |   6720000 | 723 kB    | 6567 kB |              9.1 |            0.8819
+
+=== genotype: when run-length encoding loses (many short runs)
+     label      | stored | text_form 
+----------------+--------+-----------
+ all 0          |     28 |      1009
+ ten 1 in 0     |    180 |      1009
+ alternating 01 |   8020 |      1009
+

@@ -1,0 +1,16 @@
+Built README.html with 10 source files and 16 code targets.
+{
+  "local_links": 117,
+  "unique_ids": 1051,
+  "source_files": 10,
+  "symbol_targets": 16,
+  "desktop": 1440,
+  "mobile": [
+    390,
+    320
+  ],
+  "javascript_errors": [],
+  "offline": true,
+  "no_js": true,
+  "deterministic_build": true
+}

@@ -42,8 +42,9 @@ Same 6 wolves as before: 12, 34, 77, 121 (group 1), 182, 255 (group 2).
 | Table size with TOAST | 5504 kB | 5504 kB |
 | Index vs sequential scan | identical (6 / 6) | identical (6 / 6) |
 
-The planner picks the Bitmap Index Scan without forcing it, so the
-`contsel` / `contjoinsel` estimators work in this image too.
+The planner picks the Bitmap Index Scan without forcing it for this dataset.
+This demonstrates the restriction estimate leads to that choice; it does not
+validate estimate accuracy generally or test the join estimator `contjoinsel`.
 
 ## Why `test_components.sh` changed
 

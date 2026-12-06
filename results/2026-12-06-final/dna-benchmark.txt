@@ -1,0 +1,119 @@
+Timing is on.
+SET
+Time: 0.060 ms
+psql:/work/tests/bench_dna.sql:23: NOTICE:  table "bench_dna" does not exist, skipping
+DROP TABLE
+Time: 0.167 ms
+CREATE TABLE
+Time: 1.327 ms
+INSERT 0 1
+Time: 14.925 ms
+VACUUM
+Time: 0.607 ms
+--- A. stored value: sizes
+ stored_bytes | table_with_toast 
+--------------+------------------
+      1250016 | 1360 kB
+(1 row)
+
+Time: 0.172 ms
+--- A. stored value: length(s) x200
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   Buffers: shared hit=601
+   ->  Nested Loop (actual rows=200 loops=1)
+         Buffers: shared hit=1
+         ->  Seq Scan on bench_dna (actual rows=1 loops=1)
+               Buffers: shared hit=1
+         ->  Function Scan on generate_series (actual rows=200 loops=1)
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.018 ms
+ Execution Time: 0.173 ms
+(11 rows)
+
+Time: 0.317 ms
+--- A. stored value: 10-letter substr x200
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   Buffers: shared hit=1201
+   ->  Nested Loop (actual rows=200 loops=1)
+         Buffers: shared hit=1
+         ->  Seq Scan on bench_dna (actual rows=1 loops=1)
+               Buffers: shared hit=1
+         ->  Function Scan on generate_series (actual rows=200 loops=1)
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.019 ms
+ Execution Time: 0.300 ms
+(11 rows)
+
+Time: 0.400 ms
+--- A. stored value: length(s::text) x200 (unpacks everything)
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   Buffers: shared hit=32001
+   ->  Nested Loop (actual rows=200 loops=1)
+         Buffers: shared hit=1
+         ->  Seq Scan on bench_dna (actual rows=1 loops=1)
+               Buffers: shared hit=1
+         ->  Function Scan on generate_series (actual rows=200 loops=1)
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.020 ms
+ Execution Time: 1301.644 ms
+(11 rows)
+
+Time: 1301.867 ms (00:01.302)
+--- B. value built in the query (not toasted)
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   CTE v
+     ->  Result (actual rows=1 loops=1)
+   ->  Nested Loop (actual rows=200 loops=1)
+         ->  CTE Scan on v (actual rows=1 loops=1)
+         ->  Function Scan on generate_series (actual rows=200 loops=1)
+ Planning Time: 10.208 ms
+ Execution Time: 0.140 ms
+(8 rows)
+
+Time: 10.509 ms
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   CTE v
+     ->  Result (actual rows=1 loops=1)
+   ->  Nested Loop (actual rows=200 loops=1)
+         ->  CTE Scan on v (actual rows=1 loops=1)
+         ->  Function Scan on generate_series (actual rows=200 loops=1)
+ Planning Time: 9.596 ms
+ Execution Time: 0.134 ms
+(8 rows)
+
+Time: 9.830 ms
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   CTE v
+     ->  Result (actual rows=1 loops=1)
+   ->  Nested Loop (actual rows=200 loops=1)
+         ->  CTE Scan on v (actual rows=1 loops=1)
+         ->  Function Scan on generate_series (actual rows=200 loops=1)
+ Planning Time: 9.535 ms
+ Execution Time: 1269.232 ms
+(8 rows)
+
+Time: 1279.308 ms (00:01.279)
+--- the results themselves
+ length  |            substr            | length  
+---------+------------------------------+---------
+ 5000000 | 1:2500001-2500010 ACGTACGTAC | 5000012
+(1 row)
+
+Time: 6.853 ms
+DROP TABLE
+Time: 0.815 ms

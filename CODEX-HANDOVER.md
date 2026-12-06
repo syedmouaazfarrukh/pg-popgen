@@ -1,5 +1,32 @@
 # pg-popgen continuity
 
+## Final source readiness and SQL learning — 2026-12-06
+
+Mo requested current main with his latest comments, full rerun, senior README
+comparison and instructions without Docker Desktop. Saved exact source/patch at
+.qa/final-main-20261206. src/genotype.c executable tokens unchanged (2,151);
+comments preserved byte-for-byte. Harry branch harry/course-final-check a84fd5c
+merged: reviewed raw coursePG16.15 logs on main af7d3d3, closes environment test
+gap via teammate evidence (image artifact still not local). Fresh local runner
+passes7suites/3882GIN/oracles/parallel. Fresh database popgen_final_20261206_2335
+passes pipeline/Q1-Q5 and all9refs/1620genotypes/299distances raw-text checks.
+See results/final-readiness-2026-12-06.md and results/2026-12-06-final logs.
+
+Added native PG16 guide (source-reviewed, not installed on host), senior README
+comparison (their types/kmer/SP-GiST/PG17 differ), assembled SQL + reproducible
+source ZIP candidate via scripts/prepare_submission.py. Stage intended new files
+before rebuilding candidate. Final technical presentation is still only outline;
+do not call ZIP a complete approved submission. Senior URL:
+https://github.com/imadsharof/DNA-Sequence-Database-Extension .
+
+HTML source guides regenerated; generator now ignores code quoted in // comments.
+Browser and SQL package tests recorded in final evidence. User continues Q4/SQL
+learning next; genotype.c walkthrough complete. Editor remains course DB
+popgen_course_20261206 via .qa/query-course.override.yaml; primary DB/UI kept
+running. Native instructions use separate cluster and warn native Windows is not
+validated. No teammate messages or UV submission, no milestone tag.
+
+
 ## Late Harry course-image follow-up — 2026-12-06
 
 Final fetch discovered Harry96357a9 (after original07033de): test runner now
@@ -223,3 +250,15 @@ Global agreement applies. Preserve uncommitted work; update this handover rather
 ## Connections needed
 
 Course image/version. GitHub is connected; future pushes require the authorised account's write access.
+
+## Q4 browser learning — 2026-12-06
+
+Switched only pg-popgen-query editor to popgen_course_20261206 using ignored
+.qa/query-course.override.yaml; base compose.query.yaml still defaults to practice.
+Reopen course editor with docker compose -p pg-popgen-query -f compose.query.yaml
+-f .qa/query-course.override.yaml up -d query. Browser API verified current DB
+and Q4 IDs 40,44,42,41,43 (wolf group 1). Primary DB container untouched.
+Mo has ongoing uncommitted learning comments in src/genotype.c; preserved.
+Learning completed genotype.c walkthrough and now beginning q4_missing_data.sql.
+Browser must run plain SQL, not psql backslash commands; direct top-five SELECT
+avoids incomplete view statement and session-local temporary-view issues.

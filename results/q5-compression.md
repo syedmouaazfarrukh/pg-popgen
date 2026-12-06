@@ -3,9 +3,9 @@
 * Date: 2026-12-03 · branch `yanis/dna` · PostgreSQL 16.15 · course dataset (3,240 copies)
 * Script: `scripts/q5_compression.sql`. Run `PGDATABASE=<db> psql -X -f scripts/q5_compression.sql`
   after `scripts/10_build_sequences.sql`.
-* **Status:** the DNA part has been measured. The genotype part (Q5b) is already in the
-  script and runs on its own once Mouaaz's `genotype` type and `individual_genotype`
-  exist. Its results and the run-length encoding discussion must be added then.
+* **Updated 2026-12-06:** both DNA and genotype measurements pass on the full
+  implementation. The DNA table below retains its historical provenance; current
+  results and plans are in [final Q5 log](2026-12-06-final/q5_compression.txt).
 
 ## Method
 
@@ -38,7 +38,8 @@ letter, against 8 bits in the text form and about 2.8 bits in the pglz-compresse
 column.
 
 Plan (`EXPLAIN (ANALYZE, BUFFERS)`): a HashAggregate over a Hash Join of the two
-sequential scans. It takes 118 ms and reads 12,614 shared buffers. Almost all of them
+sequential scans. The historical run took 118 ms and reported 12,614 shared-buffer accesses;
+consult the raw plan for hit/read counters, not a physical-read assumption. Almost all of them
 are TOAST chunks, because `seq::text` has to fetch and decode every value. No index is
 used, and none would help: the query reads every row.
 
@@ -55,15 +56,26 @@ Each separate run of N costs 8 bytes. Isolated, scattered N therefore make the v
 larger than the text form. Long runs of N (unread chromosome ends, which is the
 pattern in this dataset) cost almost nothing.
 
-## Q5b. `individual_genotype` — pending the genotype type
+## Q5b. `individual_genotype` — final integrated result
 
-To be completed by running the same script. Points to check:
+Fresh local PG16.16 run on 2026-12-06:
 
-* Compare like with like: one genotype row stands for one individual × chromosome.
-  `individual_seq` has two copies for each of those. Report bytes per position
-  (`bits_per_position`), not only the totals.
-* Run-length encoding wins when values are mostly 0 with few, long runs. Its cost
-  grows with the number of runs, not with the length.
-* Run-length encoding loses on alternating values (`0101…`): each run costs the
-  run-header bytes, against 1 byte per position in text. The script measures
-  `all 0`, `ten 1 in 0` and `alternating 01` on 1,000 positions.
+| Species | Rows | Positions | Stored | Text form | Text / stored |
+|---|---:|---:|---:|---:|---:|
+| wolf | 900 | 27,000,000 | 3135 kB | 26 MB | 8.4 |
+| fox | 240 | 9,600,000 | 1011 kB | 9377 kB | 9.3 |
+| jackal | 480 | 6,720,000 | 723 kB | 6567 kB | 9.1 |
+
+The full-table aggregation uses sequential scans/hash join and HashAggregate;
+GIN cannot avoid reading rows when measuring all values. The measured plan took
+5.644 ms in this run. DNA's corresponding plan took 71.605 ms. Timings vary.
+DNA has two copies per animal/chromosome; genotype has one row. Each representation
+is compared to its own text form, not to the other's total bytes.
+
+Run-length encoding wins for long equal stretches: 1,000 zeros take 28 stored
+bytes versus 1,009 text-form bytes. Ten isolated ones among zeros take 180 bytes.
+Alternating 0/1 takes 8,020 bytes versus 1,009 text bytes: each one-position run
+needs two int32 fields. PostgreSQL TOAST can further affect stored values, so
+these direct-value examples and table measurements must be labelled separately.
+
+[SQL](../scripts/q5_compression.sql) · [Raw current plan/results](2026-12-06-final/q5_compression.txt)

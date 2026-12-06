@@ -1,6 +1,6 @@
 # Run queries and tests locally
 
-Open <http://127.0.0.1:18081>. The pgweb editor connects to `popgen_practice`,
+Open <http://127.0.0.1:18081>. The default configuration connects to `popgen_practice`,
 with the `popgen` extension already installed. No login is needed on this local
 editor. Open its Query tab, paste one SQL statement and click Run Query.
 
@@ -14,6 +14,23 @@ Expected: `n0=7`, `n1=2`, `n2=0`, `n_unknown=1`.
 More examples: [query-playground.sql](query-playground.sql). Run one statement
 at a time. The existing `mouaaz-practice.sql` and regression SQL files contain
 psql commands such as `\echo`; use Terminal for those files.
+
+## Mo's current course-data connection
+
+For Q4 and other course queries the running editor is connected to
+`popgen_course_20261206`. Verify with `SELECT current_database();`.
+The local override is ignored by Git and contains no changes to database data:
+
+```sh
+docker compose -p pg-popgen-query -f compose.query.yaml -f .qa/query-course.override.yaml up -d query
+```
+
+This command applies only to Mo's existing local setup. Other teammates create
+and load their own course database first, then set the database name in their
+local editor configuration. Running only the base compose file switches back to
+practice. Run complete SQL statements in the editor; backslash commands such as
+`\set` belong to psql. A temporary view is scoped to a connection; use a `WITH`
+query when running independent browser statements.
 
 ## Automated tests
 

@@ -1,6 +1,6 @@
 # Requirements and evidence map
 
-Source of truth: **Population Genomics Database Extension, INFOH417 2026–2027**, supplied through the course. This page is a reading aid, not a replacement. The local PDF was reviewed on 2026-11-28. Available-component checks are recorded in [integration evidence](../results/integration-2026-12-04.md); aggregates are now validated in [the 5 December integration](../results/integration-2026-12-05.md); full-project acceptance remains blocked by GIN/Q1 and course-image verification.
+Source of truth: **Population Genomics Database Extension, INFOH417 2026–2027**, supplied through the course. This page is a reading aid, not a replacement. Rechecked against all four handout pages on 2026-12-06. All implemented requirements and Q1–Q5 pass locally; Harry supplied raw final-main PostgreSQL 16.15 course-image evidence. See [final readiness](../results/final-readiness-2026-12-06.md) for the requirement checklist and remaining presentation/submission work.
 
 ## Custom types
 
@@ -51,7 +51,7 @@ The stated evaluation is based on the presentation, with code/tests available fo
 ## Clarifications to record
 
 1. **counts typo:** the handout says three outputs/columns but enumerates four categories and gives `{7,2,0,1}`. Implementing four counts is the consistent interpretation; confirm the final signature with the teaching team.
-2. **Environment:** `course material/complex.pdf` p.1 names `info-h417-course-image:latest`; the supplied `build-extension.sh` restarts PostgreSQL 16. The image artifact/build instructions from UV and deadline remain unavailable. Development PG16.16 is not course-image verification.
+2. **Environment:** `course material/complex.pdf` p.1 names `info-h417-course-image:latest`; the supplied `build-extension.sh` restarts PostgreSQL 16. Harry supplied the final-main PG16.15 course-image run, image ID and raw logs in [course evidence](../results/course-image-check.md). The image artifact is still not installed locally; deadline must be checked on UV.
 3. **Input edge behaviour:** define malformed/empty values, numeric overflow, null arguments and out-of-region get; consult the teaching team where expectations are ambiguous.
 4. **Externally supplied reference N:** the normal pipeline implies both copies are N where the species reference is N. Unknown copies always produce ? per the project, even with a manually supplied N reference. The remaining case (two readable copies and N reference) is rejected as a documented team policy requiring clarification.
 

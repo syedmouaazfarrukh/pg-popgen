@@ -9,7 +9,7 @@ After code edits, refresh it with `python3 scripts/build_html_readme.py`.
 
 **We are building a PostgreSQL extension that stores DNA and genotypes compactly and makes a small set of genetic analyses available through SQL.** This is the INFO-H417 Database Systems Architecture course project, 2026–2027.
 
-> **Status (2026-12-06): all components integrated and tested for main.** Includes Harry's GIN, all three types and both parallel aggregates. Seven regression suites, 3,882 GIN/text/scan checks, independent course oracles and Q1–Q5 pass in provisional PostgreSQL 16.16. Learning comments are preserved. Course-image reproduction, final packaging and presentation remain. [Current evidence](results/integration-2026-12-06.md) · [Short team test guide](docs/team/final-test-guide.md).
+> **Status (2026-12-06): all components integrated and tested for main.** Includes Harry's GIN, all three types and both parallel aggregates. Seven regression suites, 3,882 GIN/text/scan checks, independent course oracles and Q1–Q5 pass in provisional PostgreSQL 16.16. Learning comments are preserved. Harry’s final-main PostgreSQL 16.15 course-image logs are included. A source-package candidate is reproducible; the technical presentation and submission review remain. [Current evidence](results/final-readiness-2026-12-06.md) · [Short team test guide](docs/team/final-test-guide.md).
 
 ![Why teach PostgreSQL about DNA? Ordinary text, existing approaches, and the scope of our course contribution.](docs/images/problem-and-scope.png)
 
@@ -103,9 +103,9 @@ Most genotype values are 0, so runs such as `0000011000` can be represented as `
 - **A control file** identifies the extension and its version.
 - **A PGXS Makefile** compiles the C files and installs the library and registration files.
 
-Planned repository name: `pg-popgen`. Planned SQL extension name: `popgen` (an SQL-friendly identifier). These are working names, not claims that package names are globally available.
+Repository name: `pg-popgen`. SQL extension name: `popgen` (an SQL-friendly identifier). These are working names, not claims that package names are globally available.
 
-Build/install the available components in the development environment (the course image still needs verification):
+Build/install with PostgreSQL 16 and its matching development tools ([without Docker](docs/native-install.md), or [Docker team guide](docs/team/final-test-guide.md)):
 
 ```sh
 # Requires the matching PostgreSQL development tools.
@@ -151,7 +151,7 @@ flowchart TD
 An example of the eventual SQL interface:
 
 ```sql
--- Illustrative: works only after implementation and data preparation.
+-- Requires the installed extension and populated course tables.
 SELECT i.id
 FROM individual AS i
 JOIN individual_genotype AS g ON g.ind_id = i.id
@@ -240,13 +240,13 @@ Before implementation, each person should be able to answer:
 4. Why is unknown different from zero?
 5. What must we prove before saying the index is faster?
 
-Then confirm the course environment and start Stage 0. Use the isolated development setup in [validation](results/genotype-validation.md).
+Use the [team test guide](docs/team/final-test-guide.md), [native installation guide](docs/native-install.md), and [submission instructions](submission/README.md).
 
 ## 🔌 Connections needed
 
 | Item | Why it is pending | What to provide | What becomes verifiable |
 |---|---|---|---|
-| Course environment | Exact PostgreSQL image/version is unknown | Course image and build instructions | Build, installation, and SQL integration tests |
+| Course environment | Final-main PG16.15 validated by Harry; raw logs included | Obtain the same image from the course for a local reproduction | Independently repeat the recorded checks |
 | Dataset | Course files remain outside the repository | Obtain archive through the course and follow `data/README.md` | Q1–Q5 and expected table counts |
-| GitHub remote | Connected to [syedmouaazfarrukh/pg-popgen](https://github.com/syedmouaazfarrukh/pg-popgen) | No further connection needed | Clone the documentation from main |
-| Team presentation and final package | Code integration does not complete submission | Everyone prepares defence; Harry coordinates packaging | Final deliverable review |
+| GitHub remote | Connected to [syedmouaazfarrukh/pg-popgen](https://github.com/syedmouaazfarrukh/pg-popgen) | No further connection needed | Clone the complete source and evidence from main |
+| Team presentation and final review | A source-package candidate is available; presentation is still an outline | Everyone prepares defence; Harry reviews packaging | Final deliverable review |

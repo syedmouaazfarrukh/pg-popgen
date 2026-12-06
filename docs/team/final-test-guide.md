@@ -1,8 +1,9 @@
 # Team test guide — 6 December 2026
 
 The integrated implementation is ready for team testing on main. This is not a
-claim that the presentation, submission package or course-image validation is
-finished. Mo explicitly authorised the main integration; his learning comments
+claim that the technical presentation or final submission is finished. Harry
+has supplied raw final-main course-image logs; the source-package candidate is
+reproducible through submission/README.md. Mo explicitly authorised the main integration; his learning comments
 and practice error-message edit are preserved.
 
 ## 1. Get main without losing your own work
@@ -86,19 +87,18 @@ docker compose -p pg-popgen-integration exec -T db psql -X -U postgres -d DB_NAM
 Timings vary; do not require the exact milliseconds from the report.
 [Fresh integration evidence](../../results/integration-2026-12-06.md).
 Mo's local `popgen_course_20261206` contains the validated data. Everyone else
-must create/load their own database. The browser remains connected to the separate
-`popgen_practice` database for simple examples; see [query interface](query-interface.md).
+must create/load their own database. Mo’s browser editor now connects to `popgen_course_20261206` using a local
+Compose override; the default configuration still uses `popgen_practice`; see [query interface](query-interface.md).
 
 ## Remaining responsibilities
 
-- **Harry + teaching team:** obtain the actual course image/build instructions and
-  run the same checks there. Our tested image is PostgreSQL 16.16 development only.
-  The `contsel`/`contjoinsel` ALTER remains in his SQL fragment; no action from Mo
-  is required and exact `@>` semantics are unchanged.
+- **Harry:** course-image check completed for main `af7d3d3`, with raw PG16.15
+  logs included. Recheck if executable code changes. Mo's latest C changes are
+  comments/formatting only. The image artifact remains external.
 - **Everyone:** complete the teach-back above and prepare the final presentation.
-- **Harry (packaging) + everyone (review):** assemble the required source ZIP,
-  generated installation SQL and tests/Q1–Q5/results/plans deliverable. Packaging
-  is still pending; main is a working repository, not a submitted ZIP.
+- **Harry (packaging) + everyone (review):** review the reproducible [source-package candidate](../../submission/README.md),
+  including installation SQL and assembled tests/Q1–Q5/results/plans. Add the
+  completed technical presentation before final submission.
 - **Luqman:** the previously logged extreme-size overflow, cancellation and
   serialized-state validation hardening remain optional for the tested course
   workload; review [the detailed note](../reviews/2026-12-05-luqman-integration.md).
@@ -108,12 +108,11 @@ must create/load their own database. The browser remains connected to the separa
 
 No teammate messages were sent automatically. Share this guide and the evidence.
 
-## Late Harry follow-up
+## Final Harry follow-up
 
-Harry pushed96357a9 during the handoff: a course-image report and a split test
-runner supporting peer authentication. Both are now integrated, preserving all
-new GIN/full-component gates. The complete revised runner passes locally as the
-postgres OS user. Harry reports7 suites and Q1 passing on coursePG16.15 for his
-branch; [his report](../../results/course-image-check.md) is teammate evidence,
-not a rerun of final main. Harry should share the image/raw log or run final main
-there. No new task is needed from Mouaaz to resolve the runner merge.
+Merged `harry/course-final-check` (`a84fd5c`): raw logs demonstrate that main
+`af7d3d3` builds and passes the full runner and Q1–Q5 on course PostgreSQL 16.15.
+[Course report](../../results/course-image-check.md). This is reviewed teammate
+execution evidence, not a claim that Mo downloaded or ran that image locally.
+
+For PostgreSQL without Docker Desktop, use [native installation](../native-install.md).

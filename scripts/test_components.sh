@@ -19,4 +19,4 @@ if [ "$(id -u)" = 0 ] && command -v runuser >/dev/null 2>&1; then
 else
     sh "$build_dir/scripts/test_checks.sh" "$build_dir"
 fi
-printf '%s\n' 'Seven regression suites, full-component gate, GIN/text oracle, component fixtures and aggregate oracle/parallel checks passed. Run course Q1-Q5 separately; final integrated course-image verification remains.'
+printf '%s\n' 'Seven regression suites, full-component gate, GIN/text oracle, component fixtures and aggregate oracle/parallel checks passed. Run course Q1-Q5 separately; see results/course-image-check.md for recorded course-image verification.'

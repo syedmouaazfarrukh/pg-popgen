@@ -1,0 +1,13 @@
+BEGIN
+SELECT 1620
+DO
+TRUNCATE TABLE
+INSERT 0 1620
+COMMIT
+CREATE INDEX
+ANALYZE
+ genotype_rows 
+---------------
+          1620
+(1 row)
+

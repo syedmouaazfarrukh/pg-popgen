@@ -1,0 +1,36 @@
+BEGIN
+      current_database      |                                                              version                                                               
+----------------------------+------------------------------------------------------------------------------------------------------------------------------------
+ popgen_final_20261206_2335 | PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+DO
+CREATE TABLE
+INSERT 0 2
+CREATE INDEX
+SET
+                  QUERY PLAN                   
+-----------------------------------------------
+ Bitmap Heap Scan on team_gin
+   Recheck Cond: (gt @> '1:2 1'::genotype)
+   ->  Bitmap Index Scan on team_gin_idx
+         Index Cond: (gt @> '1:2 1'::genotype)
+(4 rows)
+
+ id 
+----
+  1
+(1 row)
+
+ id 
+----
+  2
+(1 row)
+
+DO
+                    result                    
+----------------------------------------------
+ PASS: all four team components work together
+(1 row)
+
+ROLLBACK

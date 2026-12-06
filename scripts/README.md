@@ -36,4 +36,6 @@ See [the team test guide](../docs/team/final-test-guide.md).
 Before loading course data, run `test_components.sh` in the isolated container
 to build/install and validate the extension. It recreates the disposable
 contrib_regression database, not your course database. Don't keep sessions open
-to that regression database. Course-image verification remains pending.
+to that regression database. Harry’s final-main course-image verification is recorded in
+[course evidence](../results/course-image-check.md). For a non-Docker setup use
+[native installation](../docs/native-install.md).

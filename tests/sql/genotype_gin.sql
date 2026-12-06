@@ -13,3 +13,6 @@ SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;
 
 -- All-zero pattern: no keys, so the index must still return the candidates.
 SELECT id FROM gin_t WHERE g @> '1:1-6 000000'::genotype ORDER BY id;
+
+-- Wildcard-only pattern: it requires nothing, so both rows match.
+SELECT id FROM gin_t WHERE g @> '1:1-6 ??????'::genotype ORDER BY id;

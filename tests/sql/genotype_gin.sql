@@ -16,3 +16,6 @@ SELECT id FROM gin_t WHERE g @> '1:1-6 000000'::genotype ORDER BY id;
 
 -- Wildcard-only pattern: it requires nothing, so both rows match.
 SELECT id FROM gin_t WHERE g @> '1:1-6 ??????'::genotype ORDER BY id;
+
+-- Pattern outside the stored region: nothing matches, even for a required zero.
+SELECT id FROM gin_t WHERE g @> '1:7 0'::genotype ORDER BY id;

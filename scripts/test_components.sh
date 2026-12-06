@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run inside the isolated development container; never against a shared database.
+# Works in the provisional image and in the course image (info-h417-course-image).
 # PGXS installcheck creates/drops its regression database, so use disposable DBs.
+# Build and install need root; the checks run as the postgres OS user (peer auth).
 set -eu
 cd /work
 build_dir=$(mktemp -d /tmp/popgen-build.XXXXXX)
@@ -11,22 +13,10 @@ cd "$build_dir"
 make clean
 make -j2
 make install
-export PGHOST=/var/run/postgresql PGUSER=postgres PGDATABASE=popgen_test
-if ! make installcheck; then
-    # Print the useful failure before the EXIT trap removes the scratch build.
-    cat tests/regression.diffs
-    exit 1
+if [ "$(id -u)" = 0 ] && command -v runuser >/dev/null 2>&1; then
+    chown -R postgres "$build_dir"
+    runuser -u postgres -- sh "$build_dir/scripts/test_checks.sh" "$build_dir"
+else
+    sh "$build_dir/scripts/test_checks.sh" "$build_dir"
 fi
-# installcheck just recreated this database and installed the current extension.
-# Do not reuse stale extension catalogs from earlier versions in popgen_test.
-psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/components.sql
-sh tests/integration/reject_pairs.sh
-psql -X -d contrib_regression -v ON_ERROR_STOP=1 -f tests/integration/aggregates.sql > "$build_dir/parallel.log" 2>&1 || {
-    cat "$build_dir/parallel.log"
-    exit 1
-}
-cat "$build_dir/parallel.log"
-grep -Eq 'Workers Launched: [1-9][0-9]*' "$build_dir/parallel.log"
-grep -q 'Partial' "$build_dir/parallel.log"
-grep -q 'Finalize' "$build_dir/parallel.log"
-printf '%s\n' 'Six regression suites, component fixtures and aggregate oracle/parallel checks passed. GIN/Q1 and course-image validation remain.'
+printf '%s\n' 'Seven regression suites (including GIN), component fixtures and aggregate oracle/parallel checks passed.'

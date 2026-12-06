@@ -39,3 +39,10 @@ SELECT id FROM gin_t WHERE g @> '1:7 0'::genotype ORDER BY id;
 ----
 (0 rows)
 
+-- Mixed pattern: a required 0, a required 1 (the only key) and two wildcards.
+SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
+ id 
+----
+  1
+(1 row)
+

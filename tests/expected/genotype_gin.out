@@ -46,3 +46,48 @@ SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
   1
 (1 row)
 
+-- same queries again, forced through the GIN index
+CREATE INDEX gin_t_g_idx ON gin_t USING gin (g);
+SET enable_seqscan = off;
+-- indexed: required one
+SELECT id FROM gin_t WHERE g @> '1:2 1'::genotype ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+-- indexed: required zero against stored unknown
+SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;
+ id 
+----
+  2
+(1 row)
+
+-- indexed: all-zero pattern
+SELECT id FROM gin_t WHERE g @> '1:1-6 000000'::genotype ORDER BY id;
+ id 
+----
+  2
+(1 row)
+
+-- indexed: wildcard-only pattern
+SELECT id FROM gin_t WHERE g @> '1:1-6 ??????'::genotype ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+-- indexed: pattern outside region
+SELECT id FROM gin_t WHERE g @> '1:7 0'::genotype ORDER BY id;
+ id 
+----
+(0 rows)
+
+-- indexed: mixed pattern
+SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
+ id 
+----
+  1
+(1 row)
+

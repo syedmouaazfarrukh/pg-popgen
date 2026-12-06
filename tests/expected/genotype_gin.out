@@ -11,3 +11,10 @@ SELECT id FROM gin_t WHERE g @> '1:2 1'::genotype ORDER BY id;
   1
 (1 row)
 
+-- Required zero against a stored unknown: only B matches.
+SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;
+ id 
+----
+  2
+(1 row)
+

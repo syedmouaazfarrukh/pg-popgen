@@ -7,3 +7,6 @@ INSERT INTO gin_t VALUES
 
 -- Truth without any index: single variant.
 SELECT id FROM gin_t WHERE g @> '1:2 1'::genotype ORDER BY id;
+
+-- Required zero against a stored unknown: only B matches.
+SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;

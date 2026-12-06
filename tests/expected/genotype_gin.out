@@ -49,6 +49,7 @@ SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
 -- same queries again, forced through the GIN index
 CREATE INDEX gin_t_g_idx ON gin_t USING gin (g);
 SET enable_seqscan = off;
+SET enable_indexscan = off;
 -- indexed: required one
 SELECT id FROM gin_t WHERE g @> '1:2 1'::genotype ORDER BY id;
  id 

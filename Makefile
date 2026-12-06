@@ -31,7 +31,8 @@ SQL_PARTS = \
 	sql/parts/10_dna.sql \
 	sql/parts/20_genotype.sql \
 	sql/parts/30_genotype_build.sql \
-	sql/parts/40_aggregates.sql
+	sql/parts/40_aggregates.sql \
+	sql/parts/50_genotype_gin.sql
 
 DATA_built  = sql/popgen--1.0.sql
 PG_CPPFLAGS = -I$(srcdir)/include

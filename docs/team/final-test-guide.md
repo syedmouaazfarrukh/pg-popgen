@@ -107,3 +107,13 @@ must create/load their own database. The browser remains connected to the separa
   whether to remove that exercise suffix before the final presentation/package.
 
 No teammate messages were sent automatically. Share this guide and the evidence.
+
+## Late Harry follow-up
+
+Harry pushed96357a9 during the handoff: a course-image report and a split test
+runner supporting peer authentication. Both are now integrated, preserving all
+new GIN/full-component gates. The complete revised runner passes locally as the
+postgres OS user. Harry reports7 suites and Q1 passing on coursePG16.15 for his
+branch; [his report](../../results/course-image-check.md) is teammate evidence,
+not a rerun of final main. Harry should share the image/raw log or run final main
+there. No new task is needed from Mouaaz to resolve the runner merge.

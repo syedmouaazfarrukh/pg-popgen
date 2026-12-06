@@ -57,7 +57,7 @@ BEGIN
    IF actual IS DISTINCT FROM expected THEN RAISE EXCEPTION 'Sequential/oracle mismatch: %',pat.p; END IF;
    PERFORM set_config('enable_seqscan','off',true);
    PERFORM set_config('enable_bitmapscan','on',true);
-   EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM gin_oracle_rows WHERE g @> $1' INTO plan USING pat.p;
+   EXECUTE 'EXPLAIN (FORMAT JSON) SELECT coalesce(array_agg(id ORDER BY id),ARRAY[]::int[]) FROM gin_oracle_rows WHERE g @> $1' INTO plan USING pat.p;
    IF position('gin_oracle_idx' in plan::text)=0 OR position('Bitmap Index Scan' in plan::text)=0 THEN
     RAISE EXCEPTION 'GIN not exercised for %: %',pat.p,plan;
    END IF;

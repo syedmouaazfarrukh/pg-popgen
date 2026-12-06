@@ -38,3 +38,5 @@ SELECT id FROM gin_t WHERE g @> '1:1-6 ??????'::genotype ORDER BY id;
 SELECT id FROM gin_t WHERE g @> '1:7 0'::genotype ORDER BY id;
 -- indexed: mixed pattern
 SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
+-- the planner must really use the gin index
+EXPLAIN (COSTS OFF) SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;

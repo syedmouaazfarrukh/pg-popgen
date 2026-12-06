@@ -92,3 +92,15 @@ SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
   1
 (1 row)
 
+-- the planner must really use the gin index
+EXPLAIN (COSTS OFF) SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;
+                     QUERY PLAN                     
+----------------------------------------------------
+ Sort
+   Sort Key: id
+   ->  Bitmap Heap Scan on gin_t
+         Recheck Cond: (g @> '1:5 0'::genotype)
+         ->  Bitmap Index Scan on gin_t_g_idx
+               Index Cond: (g @> '1:5 0'::genotype)
+(6 rows)
+

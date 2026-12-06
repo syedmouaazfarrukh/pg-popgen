@@ -1,0 +1,9 @@
+-- GIN operator class for genotype @> genotype.
+-- Fixture: A has a 1 at position 2 and an unknown at position 5, B is all zero.
+CREATE TABLE gin_t (id int PRIMARY KEY, g genotype);
+INSERT INTO gin_t VALUES
+  (1, '1:1-6 0100?0'),
+  (2, '1:1-6 000000');
+
+-- Truth without any index: single variant.
+SELECT id FROM gin_t WHERE g @> '1:2 1'::genotype ORDER BY id;

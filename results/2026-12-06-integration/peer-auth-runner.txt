@@ -1,0 +1,331 @@
+rm -f popgen.so   libpopgen.a  libpopgen.pc
+rm -f sql/popgen--1.0.sql
+rm -f src/popgen.o src/genomic_region.o src/dna.o src/genotype.o src/genotype_build.o src/reference.o src/genetic_distance.o src/genotype_gin.o src/popgen.bc src/genomic_region.bc src/dna.bc src/genotype.bc src/genotype_build.bc src/reference.bc src/genetic_distance.bc src/genotype_gin.bc
+rm -rf tests/results/ tests/regression.diffs tests/regression.out tmp_check/ tmp_check_iso/ log/ output_iso/
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/popgen.o src/popgen.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/genomic_region.o src/genomic_region.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/dna.o src/dna.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/genotype.o src/genotype.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/genotype_build.o src/genotype_build.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/reference.o src/reference.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/genetic_distance.o src/genetic_distance.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2   -c -o src/genotype_gin.o src/genotype_gin.c
+( printf '%s\n' '-- Generated by make from sql/parts/*.sql: edit the parts, not this file.' \
+         '\echo Use "CREATE EXTENSION popgen" to load this file. \quit'; \
+  for f in sql/parts/00_module.sql sql/parts/00_regions.sql sql/parts/10_dna.sql sql/parts/20_genotype.sql sql/parts/30_genotype_build.sql sql/parts/40_aggregates.sql sql/parts/50_genotype_gin.sql; do printf '\n-- ===== %s =====\n' "$f"; cat "$f"; done ) > sql/popgen--1.0.sql
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/popgen.bc src/popgen.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/genomic_region.bc src/genomic_region.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/dna.bc src/dna.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/genotype.bc src/genotype.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/genotype_build.bc src/genotype_build.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/reference.bc src/reference.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/genetic_distance.bc src/genetic_distance.c
+/usr/bin/clang-19 -Wno-ignored-attributes -fno-strict-aliasing -fwrapv -fexcess-precision=standard -mno-outline-atomics -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -O2  -I.//include -I. -I./ -I/usr/include/postgresql/16/server -I/usr/include/postgresql/internal -Wdate-time -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE  -I/usr/include/libxml2  -flto=thin -emit-llvm -c -o src/genotype_gin.bc src/genotype_gin.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wendif-labels -Wmissing-format-attribute -Wimplicit-fallthrough=3 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -g -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -fPIC -fvisibility=hidden -shared -o popgen.so src/popgen.o src/genomic_region.o src/dna.o src/genotype.o src/genotype_build.o src/reference.o src/genetic_distance.o src/genotype_gin.o -L/usr/lib/aarch64-linux-gnu  -Wl,-z,relro -Wl,-z,now  -Wl,--as-needed -fvisibility=hidden 
+/bin/mkdir -p '/usr/lib/postgresql/16/lib'
+/bin/mkdir -p '/usr/share/postgresql/16/extension'
+/bin/mkdir -p '/usr/share/postgresql/16/extension'
+/usr/bin/install -c -m 755  popgen.so '/usr/lib/postgresql/16/lib/popgen.so'
+/usr/bin/install -c -m 644 .//popgen.control '/usr/share/postgresql/16/extension/'
+/usr/bin/install -c -m 644  sql/popgen--1.0.sql '/usr/share/postgresql/16/extension/'
+/bin/mkdir -p '/usr/lib/postgresql/16/lib/bitcode/popgen'
+/bin/mkdir -p '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/popgen.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/genomic_region.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/dna.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/genotype.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/genotype_build.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/reference.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/genetic_distance.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+/usr/bin/install -c -m 644 src/genotype_gin.bc '/usr/lib/postgresql/16/lib/bitcode'/popgen/src/
+cd '/usr/lib/postgresql/16/lib/bitcode' && /usr/lib/llvm-19/bin/llvm-lto -thinlto -thinlto-action=thinlink -o popgen.index.bc popgen/src/popgen.bc popgen/src/genomic_region.bc popgen/src/dna.bc popgen/src/genotype.bc popgen/src/genotype_build.bc popgen/src/reference.bc popgen/src/genetic_distance.bc popgen/src/genotype_gin.bc
+echo "# +++ regress install-check in  +++" && /usr/lib/postgresql/16/lib/pgxs/src/makefiles/../../src/test/regress/pg_regress --inputdir=./ --bindir='/usr/lib/postgresql/16/bin'    --inputdir=tests --outputdir=tests --load-extension=popgen --dbname=contrib_regression regions dna dna_toast genotype genotype_build aggregates genotype_gin
+# +++ regress install-check in  +++
+# using postmaster on /var/run/postgresql, default port
+ok 1         - regions                                     5 ms
+ok 2         - dna                                        30 ms
+ok 3         - dna_toast                                   9 ms
+ok 4         - genotype                                  132 ms
+ok 5         - genotype_build                              8 ms
+ok 6         - aggregates                                  4 ms
+ok 7         - genotype_gin                               92 ms
+1..7
+# All 7 tests passed.
+DO
+BEGIN
+SET
+CREATE TABLE
+CREATE INDEX
+INSERT 0 256
+INSERT 0 9
+INSERT 0 4
+UPDATE 269
+ANALYZE
+CREATE TABLE
+INSERT 0 1260
+INSERT 0 30
+INSERT 0 4
+UPDATE 1294
+psql:tests/integration/gin.sql:71: NOTICE:  PASS: 3882 pattern checks, each comparing text oracle, sequential scan and verified GIN plan; before/after writes and pending-list cleanup
+DO
+ROLLBACK
+DO
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+INSERT 0 2
+INSERT 0 8
+BEGIN
+DO
+TRUNCATE TABLE
+INSERT 0 8
+psql:scripts/10_build_sequences.sql:63: NOTICE:  individual_seq: 8 rows, two copies of every chromosome
+DO
+COMMIT
+CREATE INDEX
+ANALYZE
+ species | region | copies | min_len | max_len 
+---------+--------+--------+---------+---------
+       1 | 1:1-6  |      4 |       6 |       6
+       1 | 2:1-4  |      4 |       4 |       4
+(2 rows)
+
+INSERT 0 2
+BEGIN
+SELECT 4
+DO
+TRUNCATE TABLE
+INSERT 0 4
+COMMIT
+CREATE INDEX
+ANALYZE
+ genotype_rows 
+---------------
+             4
+(1 row)
+
+BEGIN
+SELECT 4
+DO
+TRUNCATE TABLE
+INSERT 0 4
+COMMIT
+psql:scripts/30_build_genotypes.sql:65: NOTICE:  relation "individual_genotype_ind_chrom" already exists, skipping
+CREATE INDEX
+ANALYZE
+ genotype_rows 
+---------------
+             4
+(1 row)
+
+DO
+CREATE VIEW
+                                                                                  QUERY PLAN                                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=17.62..17.63 rows=4 width=110) (actual time=0.031..0.032 rows=2 loops=1)
+   Buffers: shared hit=6, local hit=13
+   ->  Sort  (cost=17.62..17.63 rows=4 width=110) (actual time=0.031..0.031 rows=2 loops=1)
+         Sort Key: ((sum(c.n_unknown) / (NULLIF(sum(length(g.gt)), 0))::numeric)) DESC NULLS LAST, i.id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=6, local hit=13
+         ->  GroupAggregate  (cost=17.44..17.58 rows=4 width=110) (actual time=0.026..0.027 rows=2 loops=1)
+               Group Key: i.id, s.name
+               Buffers: shared hit=3, local hit=13
+               ->  Sort  (cost=17.44..17.45 rows=4 width=79) (actual time=0.023..0.024 rows=4 loops=1)
+                     Sort Key: i.id, s.name
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=3, local hit=13
+                     ->  Nested Loop  (cost=0.32..17.40 rows=4 width=79) (actual time=0.014..0.020 rows=4 loops=1)
+                           Buffers: local hit=13
+                           ->  Nested Loop  (cost=0.32..17.32 rows=4 width=71) (actual time=0.012..0.015 rows=4 loops=1)
+                                 Buffers: local hit=13
+                                 ->  Nested Loop  (cost=0.17..16.57 rows=4 width=41) (actual time=0.011..0.013 rows=4 loops=1)
+                                       Buffers: local hit=5
+                                       ->  Seq Scan on individual_genotype g  (cost=0.00..1.04 rows=4 width=37) (actual time=0.008..0.008 rows=4 loops=1)
+                                             Buffers: local hit=1
+                                       ->  Memoize  (cost=0.17..6.18 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=4)
+                                             Cache Key: g.ind_id
+                                             Cache Mode: logical
+                                             Hits: 2  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                             Buffers: local hit=4
+                                             ->  Index Scan using individual_pkey on individual i  (cost=0.15..6.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=2)
+                                                   Index Cond: (id = g.ind_id)
+                                                   Buffers: local hit=4
+                                 ->  Index Scan using species_pkey on species s  (cost=0.15..0.19 rows=1 width=34) (actual time=0.000..0.000 rows=1 loops=4)
+                                       Index Cond: (id = i.species)
+                                       Buffers: local hit=8
+                           ->  Function Scan on counts c  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=4)
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.080 ms
+ Execution Time: 0.046 ms
+(37 rows)
+
+ ind_id | species | grp | unknown_positions | total_positions |     unknown_share      
+--------+---------+-----+-------------------+-----------------+------------------------
+      1 | fixture |   1 |                 5 |              10 | 0.50000000000000000000
+      2 | fixture |   2 |                 0 |              10 | 0.00000000000000000000
+(2 rows)
+
+ species | grp | individuals | mean_individual_unknown_share 
+---------+-----+-------------+-------------------------------
+ fixture |   1 |           1 |                      0.500000
+ fixture |   2 |           1 |                      0.000000
+(2 rows)
+
+DROP VIEW
+=== Q5a. individual_seq (dna) per species
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=0.010..0.010 rows=1 loops=1)
+   Group Key: i.species
+   Batches: 1  Memory Usage: 24kB
+   Buffers: local hit=5
+   ->  Nested Loop (actual time=0.003..0.006 rows=8 loops=1)
+         Buffers: local hit=5
+         ->  Seq Scan on individual_seq q (actual time=0.001..0.001 rows=8 loops=1)
+               Buffers: local hit=1
+         ->  Memoize (actual time=0.000..0.000 rows=1 loops=8)
+               Cache Key: q.ind_id
+               Cache Mode: logical
+               Hits: 6  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+               Buffers: local hit=4
+               ->  Index Scan using individual_pkey on individual i (actual time=0.001..0.001 rows=1 loops=2)
+                     Index Cond: (id = q.ind_id)
+                     Buffers: local hit=4
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.040 ms
+ Execution Time: 0.022 ms
+
+ species | n_values | letters | dna_stored | dna_text | text_over_stored | bits_per_letter | raw_text_column 
+---------+----------+---------+------------+----------+------------------+-----------------+-----------------
+ fixture |        8 |      40 | 164 bytes  | 88 bytes |             0.54 |          32.800 | 48 bytes
+
+=== where the dna bytes go: 16-byte header, 8 bytes per N run, 2 bits per letter
+ species | avg_n_runs_per_copy | avg_n_letters_per_copy | pct_bytes_in_n_runs 
+---------+---------------------+------------------------+---------------------
+ fixture |                 0.3 |                    0.6 |                9.76
+
+=== dna: when the packing loses (isolated N cost 8 bytes each, a letter costs 1 byte in text)
+      label       | letters | stored | text_form 
+------------------+---------+--------+-----------
+ no N             |    1000 |    270 |      1009
+ one run of 100 N |    1000 |    278 |      1009
+ every 2nd is N   |    1000 |   4270 |      1009
+ all N            |    1000 |    278 |      1009
+
+=== Q5b. individual_genotype per species
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=0.013..0.013 rows=1 loops=1)
+   Group Key: i.species
+   Buffers: local hit=5
+   ->  Sort (actual time=0.005..0.005 rows=4 loops=1)
+         Sort Key: i.species
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: local hit=5
+         ->  Nested Loop (actual time=0.002..0.004 rows=4 loops=1)
+               Buffers: local hit=5
+               ->  Seq Scan on individual_genotype g (actual time=0.001..0.001 rows=4 loops=1)
+                     Buffers: local hit=1
+               ->  Memoize (actual time=0.000..0.001 rows=1 loops=4)
+                     Cache Key: g.ind_id
+                     Cache Mode: logical
+                     Hits: 2  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                     Buffers: local hit=4
+                     ->  Index Scan using individual_pkey on individual i (actual time=0.001..0.001 rows=1 loops=2)
+                           Index Cond: (id = g.ind_id)
+                           Buffers: local hit=4
+ Planning Time: 0.020 ms
+ Execution Time: 0.019 ms
+
+ species | n_values | positions | gt_stored | gt_text  | text_over_stored | bits_per_position 
+---------+----------+-----------+-----------+----------+------------------+-------------------
+ fixture |        4 |        20 | 132 bytes | 44 bytes |              0.3 |           52.8000
+
+=== genotype: when run-length encoding loses (many short runs)
+     label      | stored | text_form 
+----------------+--------+-----------
+ all 0          |     28 |      1009
+ ten 1 in 0     |    180 |      1009
+ alternating 01 |   8020 |      1009
+
+PASS: rejected missing_copy
+PASS: rejected duplicate_copy
+PASS: rejected missing_reference
+PASS: rejected duplicate_reference
+PASS: rejected wrong_reference_region
+BEGIN
+SELECT 64
+SELECT 4096
+DO
+SELECT 125
+DO
+SELECT 60000
+ALTER TABLE
+ANALYZE
+SET
+SELECT 6
+SET
+SET
+SET
+SET
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=1653.69..1654.10 rows=6 width=44) (actual time=8.502..9.603 rows=6 loops=1)
+   Output: grp, (reference(seq))::text, genetic_distance(a, b)
+   Group Key: popgen_parallel_fixture.grp
+   Buffers: shared hit=1230
+   ->  Gather Merge  (cost=1653.69..1653.83 rows=12 width=68) (actual time=8.496..9.593 rows=18 loops=1)
+         Output: grp, (PARTIAL reference(seq)), (PARTIAL genetic_distance(a, b))
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1230
+         ->  Sort  (cost=1653.67..1653.68 rows=6 width=68) (actual time=3.158..3.158 rows=6 loops=3)
+               Output: grp, (PARTIAL reference(seq)), (PARTIAL genetic_distance(a, b))
+               Sort Key: popgen_parallel_fixture.grp
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1230
+               Worker 0:  actual time=0.532..0.532 rows=6 loops=1
+                 Sort Method: quicksort  Memory: 25kB
+                 Buffers: shared hit=71
+               Worker 1:  actual time=0.550..0.550 rows=6 loops=1
+                 Sort Method: quicksort  Memory: 25kB
+                 Buffers: shared hit=76
+               ->  Partial HashAggregate  (cost=1653.50..1653.59 rows=6 width=68) (actual time=3.149..3.150 rows=6 loops=3)
+                     Output: grp, PARTIAL reference(seq), PARTIAL genetic_distance(a, b)
+                     Group Key: popgen_parallel_fixture.grp
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=1216
+                     Worker 0:  actual time=0.521..0.521 rows=6 loops=1
+                       Batches: 1  Memory Usage: 24kB
+                       Buffers: shared hit=64
+                     Worker 1:  actual time=0.537..0.539 rows=6 loops=1
+                       Batches: 1  Memory Usage: 24kB
+                       Buffers: shared hit=69
+                     ->  Parallel Seq Scan on public.popgen_parallel_fixture  (cost=0.00..1466.00 rows=25000 width=139) (actual time=0.003..0.811 rows=20000 loops=3)
+                           Output: grp, seq, a, b
+                           Buffers: shared hit=1216
+                           Worker 0:  actual time=0.004..0.154 rows=3168 loops=1
+                             Buffers: shared hit=64
+                           Worker 1:  actual time=0.005..0.160 rows=3223 loops=1
+                             Buffers: shared hit=69
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.034 ms
+ Execution Time: 9.908 ms
+(42 rows)
+
+DO
+                                          result                                          
+------------------------------------------------------------------------------------------
+ PASS: 4096 distance pairs, 125 reference triples, weighted/NULL edges, parallel equality
+(1 row)
+
+ROLLBACK
+Seven regression suites, full-component gate, GIN/text oracle, component fixtures and aggregate oracle/parallel checks passed. Run course Q1-Q5 separately; final integrated course-image verification remains.

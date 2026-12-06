@@ -1,5 +1,16 @@
 # pg-popgen continuity
 
+## Late Harry course-image follow-up — 2026-12-06
+
+Final fetch discovered Harry96357a9 (after original07033de): test runner now
+builds/installs as root then runs checks as postgres OS user for course peer auth.
+Merged into integrate, resolved runner split by retaining ALL fullgate/GIN oracle
+checks in test_checks.sh. Harry's course-image report is branch-level teammate
+evidence; actual image/rawlog unavailable locally, final merged-main reproduction
+still needed. Local revised runner passes seven suites/fullgate/3882GIN/aggregate workers at
+d5b3912; log results/2026-12-06-integration/peer-auth-runner.txt. Prior main
+mergeaff4c2b already pushed; follow-up merge will advance it without rewriting.
+
 ## Full GIN integration — 2026-12-06
 
 Mo explicitly requested Harry harry/gin integration, preserve learning comments,

@@ -46,7 +46,7 @@ Added a [16-page team assignment guide](docs/team/README.md) and printable PDF: 
 | D01 | Repository pg-popgen; SQL extension popgen | Working names; public availability unchecked |
 | D02 | C implementation + SQL registration | Planned; supported course approach |
 | D03 | Four counts (0,1,2,?) despite handout typo | Interpretation; confirm final signature |
-| D04 | Course image/version and deadline | Labs name info-h417-course-image:latest and helper targets PG16; need actual image/build instructions and deadline |
+| D04 | Course image/version and deadline | Harry reports course image PG16.15 in results/course-image-check.md; final main rerun/image access and deadline still needed |
 | D05 | DNA packing, state layouts and GIN keys | DNA implemented: 2 bits/letter + N-run list; aggregate states implemented; GIN bigint keys for chromosome/position/1-or-2 |
 | D06 | Null/empty/out-of-range inputs; inconsistent manually supplied reference N | Unknown copy now takes precedence; two readable copies with reference N are rejected by explicit team policy; clarify unspecified edges |
 | D07 | PostDNA and reusable skill | Optional future scope; no team obligation |

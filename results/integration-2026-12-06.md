@@ -69,3 +69,13 @@ Validated popgen_course_20261206 restored into the primary container separately;
 3240/9/1620 row counts, six Q1 IDs and full presence gate verified.
 [Runtime log](2026-12-06-integration/local-runtime.txt). Primary DB/UI stay running.
 The final smoke assertions also explicitly reject unexpected NULLs.
+
+## Late course-image runner follow-up
+
+Harry pushed96357a9 while the first main integration was completing. Merged his
+root-build/postgres-user-check split and retained the full presence and independent
+GIN gates in test_checks.sh. Final combined runner at d5b3912 passes locally:
+[peer-auth runner log](2026-12-06-integration/peer-auth-runner.txt). No C change
+occurred in this follow-up. His [course-image report](course-image-check.md)
+identifies PG16.15 and branch-level passes; final main rerun/raw evidence is still
+needed because that image is not available in Mo's environment.

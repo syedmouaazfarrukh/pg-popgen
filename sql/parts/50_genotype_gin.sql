@@ -23,3 +23,7 @@ DEFAULT FOR TYPE genotype USING gin AS
     FUNCTION 3 genotype_gin_extract_query(genotype, internal, int2, internal, internal, internal, internal),
     FUNCTION 4 genotype_gin_consistent(internal, int2, genotype, int4, internal, internal, internal, internal),
     STORAGE bigint;
+
+-- Selectivity estimators for @>: without them the planner guesses that half of
+-- the rows match and never chooses the GIN index (Q1 stays a full scan).
+ALTER OPERATOR @> (genotype, genotype) SET (RESTRICT = contsel, JOIN = contjoinsel);

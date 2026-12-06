@@ -10,7 +10,7 @@ Data: the course dataset loaded and built by the three pipeline scripts
 (3240 DNA rows, 9 references, 1620 genotypes), in a disposable database.
 Machine: development container, not the course image. These are single-run
 observations, not speed promises: a rerun changes the times by a few hundredths
-of a millisecond.
+of a millisecond or more, depending on load and cache state.
 
 ## Result
 
@@ -20,22 +20,25 @@ empty and both counts are 6. The full scan is the correctness baseline.
 
 ## Measurements
 
-| Case | Plan | Execution time | Pages read |
-|---|---|---|---|
-| No index | Seq Scan on individual_genotype | 3.03 ms | 3914 |
-| Index, no estimator, default settings | Seq Scan (index not chosen) | 2.96 ms | 3914 |
-| Index, no estimator, scan forced | Bitmap Index Scan + Recheck | 0.13 ms | 39 |
-| Index + estimator, default settings | Bitmap Index Scan + Recheck | 0.16 ms | 36 |
+The linked historical raw log records:
 
-With the estimator the index is about 20 times faster and reads about 100 times
-fewer pages. In the same run the no-index plan took 3.30 ms.
-Index build: 41 ms. Index size: 944 kB, for a table of 5504 kB (with TOAST).
+| Case | Plan | Execution time | Top-level shared buffer hits |
+|---|---|---|---|
+| No index | Seq Scan on individual_genotype | 2.803 ms | 3914 |
+| Index + estimator, default settings | Bitmap Index Scan + Recheck | 0.160 ms | 36 |
+| Index + estimator, forced scan | Bitmap Index Scan + Recheck | 0.048 ms | 51 |
+
+These are shared buffer hits, not physical reads or unique pages. The default
+indexed plan is about 17.5 times faster in this historical run. Index size is
+944 kB; table with TOAST is 5504 kB. Earlier prose mixed separate experiments;
+only figures supported by the linked log are retained here. Fresh integrated
+measurements are in [6 December evidence](integration-2026-12-06.md).
 
 ## Why the planner needed help
 
 Without an estimator the planner guesses that `@>` matches half of the rows
 (`rows=810` out of 1620; the real answer is 6), so a full scan looks cheaper and
-the index is never chosen. The fix is in `sql/parts/50_genotype_gin.sql`:
+that experiment chose a sequential scan. The fix is in `sql/parts/50_genotype_gin.sql`:
 
     ALTER OPERATOR @> (genotype, genotype) SET (RESTRICT = contsel, JOIN = contjoinsel);
 
@@ -50,8 +53,9 @@ required 1 and 2 values are all present in the index, and always asks for a
 recheck, so PostgreSQL runs the real `@>` on each candidate. A pattern with no
 1 or 2 (only 0 and `?`) has no keys: it scans the whole index and the recheck
 decides. `tests/sql/genotype_gin.sql` checks this on small tables, including an
-index-versus-sequential comparison after UPDATE, DELETE and NULL, and it fails
-if the planner stops using the index.
+index-versus-sequential comparisons and expected indexed results after UPDATE,
+DELETE and NULL. The integration oracle additionally compares text, sequential
+and verified indexed answers after mutations and pending-list cleanup.
 
 ## Reproduction
 

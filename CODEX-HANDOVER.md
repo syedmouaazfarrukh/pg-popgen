@@ -1,5 +1,32 @@
 # pg-popgen continuity
 
+## Full GIN integration — 2026-12-06
+
+Mo explicitly requested Harry harry/gin integration, preserve learning comments,
+merge working code to main, leave local services running and give team test steps.
+This supersedes earlier wait-for-Mo-main instructions. Fetched Harry07033de,
+merged in isolated .qa/gin-integration branch integration/gin-review; original
+15 local files backed up in .qa/pre-gin-20261206. Preserved Mo C/header/test/SQL
+learning files byte-for-byte including intentional TESTING CHANGE error suffix.
+Preservation commit8b8f5e6; implementation/test hardening52d7a18; smoke589045b.
+
+Seven suites, full presence gate,3882 GIN/text/scan exact-plan comparisons incl
+max coordinates/TOAST/mutations/pendingcleanup, actual aggregate workers pass.
+Clean clone52d7a18 passes, later smoke/exact-plan test passes. Fresh full course
+pipeline:3240DNA,9refs,1620genotypes; allrefs/genotypes/counts and299distances
+match independent oracles. Q1 same6wolves defaultGIN0.179ms vs scan1.248ms;
+Q3 actual3workers equal9refs; Q2/Q4/Q5/DNA benchmark rerun. Two reviewers found
+no correctness blocker; added GIN cancellation/detoast cleanup, Q1 mismatch
+assertion, corrected historical report and stale current docs. Do not equate
+these provisionalPG16.16 tests with actual course-image validation.
+
+Read docs/team/final-test-guide.md and results/integration-2026-12-06.md.
+Remaining owners: Harry/course staff course image; Harry+team submission package;
+all presentation/explain-back; Luqman optional extreme-state hardening. No coding
+blocker found in Mo's part; learning resumes at builder_append. Main/runtime
+handoff is being completed in this turn; confirm Git status and runtime evidence
+rather than assuming this candidate note proves the push. No team messages sent.
+
 ## Local query interface — 2026-12-05
 
 Started existing pg-popgen-integration db without recreation. Created separate

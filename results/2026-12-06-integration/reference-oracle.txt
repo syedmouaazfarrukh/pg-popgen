@@ -1,0 +1,1 @@
+PASS: all nine reference rows match independent raw-text voting oracle

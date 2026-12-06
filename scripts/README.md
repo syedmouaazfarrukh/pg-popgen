@@ -26,11 +26,12 @@ docker compose -p pg-popgen-integration exec -T db \
 ```
 
 Expect 3240 DNA rows, 9 real aggregate references and 1620 genotypes.
-Run `q2_closest_wolves.sql`, `q3_parallel_reference.sql`, `q4_missing_data.sql`
+Run `q1_carriers.sql`, `q2_closest_wolves.sql`, `q3_parallel_reference.sql`, `q4_missing_data.sql`
 and `q5_compression.sql` with the same connection arguments. Each prints results
 and plans. Q3 materializes temporary serial/parallel results and checks equality;
-inspect actual launched workers in its plan. GIN construction and Q1 are Harry's
-remaining work; see [his handoff](../docs/team/harry-gin-handoff.md).
+inspect actual launched workers in its plan. Q1 creates the GIN index, compares
+scan/index answers and fails on mismatches. Use a disposable course database.
+See [the team test guide](../docs/team/final-test-guide.md).
 
 Before loading course data, run `test_components.sh` in the isolated container
 to build/install and validate the extension. It recreates the disposable

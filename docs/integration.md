@@ -1,93 +1,70 @@
-# Integration branch and next handoff
+# Integrated extension
 
-`integrate` combines Harry's build history, YANIS's region/DNA history,
-Mouaaz's genotype work and Luqman's reference/distance aggregates (5 December).
-Six suites, aggregate oracles/parallel execution and the real course pipeline
-pass in provisional PostgreSQL 16.16. [Current evidence](../results/integration-2026-12-05.md).
-**Harry can start GIN now:** [handoff](team/harry-gin-handoff.md).
-[Simple Luqman review](reviews/2026-12-05-luqman-integration.md).
-Keep main unchanged until GIN/Q1, full checks and course reproduction are ready.
+The main integration combines YANIS's regions/DNA, Mouaaz's genotype operations,
+Luqman's reference/distance aggregates, and Harry's GIN/build work. Mo authorised
+the merge after review and validation on 6 December 2026. Learning comments and
+teammate histories are preserved. No milestone approval or final submission is
+implied by the merge.
 
-## Run the available checks
+[Team test guide](team/final-test-guide.md) ·
+[Fresh evidence](../results/integration-2026-12-06.md) ·
+[GIN design](components/genotype-gin.md).
 
-Use this only for the isolated development database. No host port is published.
+## Run the checks
+
+From a clean checkout of main with Docker Desktop running:
 
 ```sh
-git switch integrate
-git pull --ff-only origin integrate
-docker compose -p pg-popgen-integration up -d --build --wait
+docker compose -p pg-popgen-integration up -d --wait
 docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_components.sh
 ```
 
-This copies sources to a fresh container-local build folder, builds/installs,
-recreates the disposable PGXS regression database and runs six suites, the
-small pipeline, Harry's smoke function, Q4/Q5 and five rejection scenarios.
-It also runs independent aggregate oracles and checks actual partial/final parallel
-execution with launched workers. All owner histories and evidence are preserved.
+The script builds/installs in temporary container storage, recreates the
+**disposable contrib_regression database**, and runs seven regression suites,
+a full-extension presence gate, 3,882 independent GIN/text/scan comparisons,
+component/rejection checks, and aggregate oracles with actual parallel workers.
+Keep personal work in a different database. Presence alone is not correctness;
+this is why the additional behavioral and plan checks are included.
 
-The separate full-component gate currently **must fail for missing GIN**:
+For the private dataset and all Q1–Q5 scripts, follow
+[scripts/README.md](../scripts/README.md). Use a new dedicated database: course
+load/derived-table scripts replace their tables. Runtime here is provisional
+PostgreSQL 16.16; the actual course image remains unavailable.
 
-```sh
-docker compose -p pg-popgen-integration exec -T db \
-  psql -X -U postgres -d contrib_regression -v ON_ERROR_STOP=1 \
-  -f /work/tests/integration/require_full_extension.sql
-```
+## Match contract and GIN handoff
 
-This checks presence of both real aggregates and a GIN opclass supporting the
-actual genotype @> operator. Presence is only a prerequisite; it does not certify
-correctness, speed or parallel execution. Do not remove the gate to turn a
-partial pass into full success.
+The exact `@>` predicate did not change: a stored unknown cannot satisfy a known
+0/1/2, chromosomes must agree and the entire pattern region must be contained.
+Harry's index stores keys for required 1/2 positions, returns candidates and
+always asks PostgreSQL for the exact recheck. Patterns of only 0/? use ALL search.
+His ALTER OPERATOR selectivity estimates remain in `50_genotype_gin.sql`; they
+are generic estimates, not a guarantee of index use for every query.
 
-Stop only this project's services when finished:
+Integration added cancellation checks and release of temporary detoasted inputs
+to the GIN code, enforced Q1 equality assertions, corrected historical Q1 prose,
+and strengthened edge/mutation/TOAST tests. Mo's C/header learning files were
+preserved byte-for-byte, including the deliberate TESTING CHANGE error suffix.
 
-```sh
-docker compose -p pg-popgen-integration stop
-```
+## Remaining responsibilities
 
-## When Harry’s GIN work arrives
-
-1. Fetch the actual teammate branch names and inspect their diffs against the
-   reviewed snapshots. Merge them into `integrate`, not main. Preserve each
-   owner's work; resolve shared-file changes deliberately.
-2. Add aggregate and GIN objects, ordered SQL fragments and regression names to
-   Makefile. One module magic block, one generated SQL installation script.
-3. Luqman already consumes `dna.h` and `genotype.h`; Harry should consume the
-   genotype run API and preserve the operator's exact match semantics. Agree
-   helper changes with consumers before editing signatures/layouts.
-4. Rerun the component suite and new owner suites, including partial-state
-   merging/serialization, all-unknown distance and every GIN pattern category.
-5. Load the original course data in a clean database. Build 3,240 DNA rows,
-   **real aggregate** references (9 rows), and 1,620 genotypes. Compare them with
-   the independent oracles as a separate validation step.
-6. Run Q1-Q5 with actual result extracts and commented plans. Q1 needs equal
-   scan/index results and measured benefit. Q3 needs actual worker execution and
-   equal serial/parallel results. Q2 must exclude wolf 1 and handle ties/NULLs.
-7. Repeat from a clean clone in the supplied course image. Record exact commit,
-   versions, commands, results, limitations and presentation evidence.
-8. The team explains the modules and practices a change. Merge integrate into
-   main only after those checks pass. No milestone tag without Mo's approval.
-
-For final submission, also assemble the requested SQL tests/Q1-Q5/results/plans
-file, include the generated popgen--1.0.sql alongside its source fragments, and
-verify the source ZIP builds in the course image. See the
-[course audit](team/course-alignment.md) for exact lab references and remaining
-API clarifications. The labs identify info-h417-course-image:latest and a PG16
-restart helper; they do not supply the image artifact in the available folder.
-
-## Historical oracle-seeded evidence
-
-The provisional course run used `tests/oracles/course_reference.py` to derive
-references from raw text. `check_course_genotypes.py` then checked every stored
-result independently. This is useful validation of the available code, but it
-is not an implementation of reference(dna), a parallel test or a complete course
-pipeline. That historical evidence retains its label. The [5 December rerun](../results/integration-2026-12-05.md) now uses the real aggregate and independently checks its output.
-
-Mouaaz's walkthrough and practice questions: [genotype component](components/genotype.md).
-Branch evaluation and fixes: [review](reviews/2026-12-04-team-integration.md).
-
-## Connections needed
-
-| Missing | Needed from | Checks enabled |
+| Item | Owner | Status |
 |---|---|---|
-| GIN implementation and Q1 | Harry's next commit(s) | Index equality, wildcard/zero cases, measured Q1 benefit |
-| Supplied course image/instructions | Teaching team or teammate with access | Course-environment build/reproduction |
+| Actual course-image reproduction | Harry / teaching team | Image/build instructions needed; not verified |
+| Final presentation and explain-back | All four | Team task, not generated by this merge |
+| Source ZIP + assembled tests/Q1–Q5/results/plans | Harry coordinates, everyone reviews | Submission packaging pending |
+| Optional aggregate hardening | Luqman | Extreme overflow/cancellation/internal serialization tasks in prior review |
+| Final readiness/submission decision | Mouaaz | Review team smoke results; no coding blocker found in his component |
+
+See the [Luqman review](reviews/2026-12-05-luqman-integration.md) for precise
+hardening limits. Earlier dated evidence describes the state at that time;
+missing-GIN statements in those historical reports are superseded by this run.
+
+To stop only the database and optional query UI:
+
+```sh
+docker compose -p pg-popgen-query -f compose.query.yaml stop
+docker compose -p pg-popgen-integration stop db
+```
+
+Do not remove the database container to stop it: this development setup has no
+persistent data volume. [Local editor instructions](team/query-interface.md).

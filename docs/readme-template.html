@@ -34,18 +34,18 @@
   </nav>
   <div class="sidebar-bottom">INFO-H417 · 2026–2027<br>Database Systems Architecture
     <a href="README.md">Markdown README ↗</a>
-    <a href="https://github.com/syedmouaazfarrukh/pg-popgen/tree/integrate">Repository · integrate ↗</a>
+    <a href="https://github.com/syedmouaazfarrukh/pg-popgen/tree/main">Repository · main ↗</a>
   </div>
 </aside>
 <main class="main" id="main">
-  <div class="topbar"><span>A COURSE PROJECT, BUILT TO BE UNDERSTOOD</span><span class="tag"><span class="dot" aria-hidden="true"></span>integrate branch</span></div>
+  <div class="topbar"><span>A COURSE PROJECT, BUILT TO BE UNDERSTOOD</span><span class="tag"><span class="dot" aria-hidden="true"></span>main branch</span></div>
   <header class="hero" id="overview">
     <p class="eyebrow">01 / A guide from concept to code</p>
     <h1>Teach PostgreSQL<br>to understand <em>DNA.</em></h1>
     <p class="lede">A small population-genomics extension. Store DNA and genotype values, operate on their compact representations, and ask questions through SQL. This page shows what we build, where the code lives, and how to explain it.</p>
     <div class="actions"><a class="button primary" href="#mouaaz">Start with your part <span aria-hidden="true">→</span></a><a class="button" href="#structure">Explore the structure</a><a class="button" href="#testing">Run the checks</a></div>
   </header>
-  <div class="status"><strong>Available components tested</strong><span>As of 5 December 2026: regions, DNA, genotype and both aggregates are integrated and tested. Harry can start GIN; GIN/Q1 remain pending. PostgreSQL 16.16 is a provisional development environment. <a href="results/integration-2026-12-05.md">Read the evidence</a>.</span></div>
+  <div class="status"><strong>Available components tested</strong><span>As of 6 December 2026: all types, both aggregates and Harry’s GIN are integrated and tested. Q1–Q5 pass; course image, presentation and final packaging remain. PostgreSQL 16.16 is a provisional development environment. <a href="results/integration-2026-12-06.md">Read the evidence</a>.</span></div>
   <div class="grid" style="margin:25px 0 38px">
     <article class="card"><span class="mini-label">The problem</span><h3>Text stores letters. Meaning needs rules.</h3><p>A text column can hold DNA. Our type also validates coordinates and symbols, defines genetic operations and provides a compact representation.</p></article>
     <article class="card"><span class="mini-label">The course scope</span><h3>Three types. Two aggregates. One index.</h3><p>Regions, DNA and genotypes; reference and distance aggregates; a GIN operator class. Five queries demonstrate the complete pipeline.</p></article>
@@ -62,7 +62,7 @@
       <div class="flow-arrow" aria-hidden="true">→</div>
       <div class="flow-node"><span class="mini-label">Query · Team</span><h3>Analyse in SQL</h3><p>Count unknowns, match patterns, compare animals and measure storage.</p><a class="card-link" href="{{q4-link}}">Read Q4 →</a></div>
     </div>
-    <p class="flow-caption">The course pipeline now uses the real reference aggregate. Independent oracles verify its references, all genotypes and wolf-1 distances. GIN remains required.</p>
+    <p class="flow-caption">The course pipeline now uses the real reference aggregate. Independent oracles verify its references, all genotypes and wolf-1 distances. GIN scan/index equality and Q1 benefit now pass.</p>
     <div class="lifecycle" aria-label="Extension build lifecycle"><span>C source + headers</span><b>→ make →</b><span>popgen.so + versioned SQL</span><b>→ make install →</b><span>PostgreSQL files</span><b>→ CREATE EXTENSION →</b><span>SQL objects</span></div>
     <details class="visuals"><summary>See the illustrated extension lifecycle</summary><div class="detail-body"><img src="docs/images/extension-lifecycle.png" alt="C source and SQL registration files are built and installed, then PostgreSQL resolves user queries to the extension functions." loading="lazy" width="1752" height="897"><p>The illustration explains the lifecycle; the status above distinguishes implemented and pending components.</p></div></details>
   </section>
@@ -118,12 +118,12 @@
         <li><a href="README.md">README.md</a> · <a href="PROGRESS.md">PROGRESS.md</a><span class="desc">Introduction and current decisions</span></li>
       </ul></details>
     </div>
-    <div class="note">Edit <code>sql/parts/</code>, then run <code>make</code>. It assembles <code>sql/popgen--1.0.sql</code>; that generated install file is not tracked. Aggregate implementations are integrated. GIN implementation is the next task; see <a href="docs/team/harry-gin-handoff.md">Harry’s handoff</a>.</div>
+    <div class="note">Edit <code>sql/parts/</code>, then run <code>make</code>. It assembles <code>sql/popgen--1.0.sql</code>; that generated install file is not tracked. Aggregate implementations are integrated. GIN is integrated; see <a href="docs/team/final-test-guide.md">the team test guide</a>.</div>
     <div class="table-wrap owner-row"><table><caption class="sr-only">Team ownership and current component status</caption><thead><tr><th>Owner</th><th>Responsibility</th><th>Current integration</th></tr></thead><tbody>
       <tr><td>YANIS</td><td>Regions, DNA, Q5</td><td><span class="pill">Available</span></td></tr>
       <tr><td>Mouaaz</td><td>Genotype type, operations, construction, Q4</td><td><span class="pill">Available</span></td></tr>
       <tr><td>Luqman</td><td>Reference/distance aggregates, Q2/Q3</td><td><span class="pill">Integrated and tested</span></td></tr>
-      <tr><td>Harry</td><td>Build wiring, GIN and Q1</td><td>Build available; <span class="pill pending">GIN pending</span></td></tr>
+      <tr><td>Harry</td><td>Build wiring, GIN and Q1</td><td><span class="pill">Build + GIN tested</span></td></tr>
     </tbody></table></div>
   </section>
 
@@ -172,11 +172,11 @@
     <div class="section-head"><span class="section-num">06</span><h2>Build it. Test it. Explain the result.</h2></div>
     <p class="intro">Open Docker Desktop, then a terminal in the repository. Preserve any edits before switching branches. The runner recreates its disposable regression database; close open psql connections to that database first.</p>
     <div class="code-panel"><div class="code-head"><span>TERMINAL · FROM pg-popgen/</span><button class="copy" type="button" data-copy="build-command" hidden>Copy</button></div><pre><code id="build-command">git status --short --branch
-git switch integrate
+git switch main
 docker compose -p pg-popgen-integration up -d --build --wait
 docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_components.sh</code></pre></div>
     <div class="grid two" style="margin-top:17px">
-      <article class="card"><span class="mini-label">Expected outcome</span><h3>Six suites + aggregate checks</h3><p>regions, dna, dna_toast, genotype, genotype_build and aggregates pass. Independent checks cover 4096 distance pairs, 125 reference triples and actual parallel execution. The small pipeline and five input-pair rejection scenarios also pass. Expected-error queries inside regressions are intentional.</p><p>The recorded constructor check covers 125 singleton combinations: 109 results and 16 rejected invalid references. This is component evidence, not full-project approval.</p><a class="card-link" href="results/course-alignment-2026-12-04.md">Read the dated validation →</a></article>
+      <article class="card"><span class="mini-label">Expected outcome</span><h3>Seven suites + GIN/aggregate checks</h3><p>regions, dna, dna_toast, genotype, genotype_build, aggregates and genotype_gin pass. Independent checks cover 4096 distance pairs, 125 reference triples and actual parallel execution. The small pipeline and five input-pair rejection scenarios also pass. Expected-error queries inside regressions are intentional.</p><p>The recorded constructor check covers 125 singleton combinations: 109 results and 16 rejected invalid references. This is component evidence, not full-project approval.</p><a class="card-link" href="results/course-alignment-2026-12-04.md">Read the dated validation →</a></article>
       <article class="card"><span class="mini-label">If something fails</span><h3>Find the first wrong behaviour</h3><p>Capture the query, expected result and actual result. Trace the relevant function. Review any expected-output changes; do not overwrite expectations just to turn a failure green.</p><p>After C edits, rebuild/install and open a fresh psql session. Before rerunning the component runner, exit all sessions connected to contrib_regression.</p><a class="card-link" href="scripts/test_components.sh">Read what the runner does →</a></article>
     </div>
     <h3 style="margin:25px 0 12px">Then run the learning lab</h3>
@@ -187,7 +187,7 @@ docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_compone
 # Stop only this project's services when finished.
 docker compose -p pg-popgen-integration stop</code></pre></div>
     <p class="small" style="margin-top:13px">For interactive practice, use <code>docker compose -p pg-popgen-integration exec db psql -X -U postgres -d contrib_regression</code>. Enter <code>\q</code> to exit. Predict each query before executing it.</p>
-    <div class="note warm">The separate <a href="tests/integration/require_full_extension.sql">full-component presence gate</a> currently fails because the required GIN operator class is absent. A future pass only confirms their presence; correctness, parallelism and measured index benefit still need testing.</div>
+    <div class="note warm">The <a href="tests/integration/require_full_extension.sql">full-component gate</a> now passes inside the runner. Independent GIN/text comparisons, actual parallel execution and measured Q1 benefit provide behavioral evidence beyond presence.</div>
   </section>
 
   <section class="section" id="course">
@@ -199,7 +199,7 @@ docker compose -p pg-popgen-integration stop</code></pre></div>
       <tr><td>C function conventions</td><td>slides_tp3.pdf pp.16–17<br>Printed 12/14–13/14</td><td>Datum, PG_FUNCTION_INFO_V1, argument macros, allocation and cleanup.</td></tr>
       <tr><td>Run storage and direct construction</td><td>Project handout pp.2–3</td><td><a href="{{append-link}}">Run builder</a>, <a href="{{counts-link}}">counts</a> and <a href="{{build-link}}">constructor</a>.</td></tr>
       <tr><td>Plans and measured performance</td><td>Lab Session 2 Questions pp.1–3<br>Answers pp.1–4</td><td><a href="results/2026-12-04/q4-course-oracle.txt">Recorded Q4 plan</a>: 1,620 counts calls → 540 groups → 5 rows.</td></tr>
-      <tr><td>Index integration</td><td>slides_tp4-1.pdf pp.15, 18–20<br>Project handout p.3</td><td>The lab teaches B-tree operator classes. Our project specifically requires GIN; it is still pending.</td></tr>
+      <tr><td>Index integration</td><td>slides_tp4-1.pdf pp.15, 18–20<br>Project handout p.3</td><td>The lab teaches B-tree operator classes. Our project specifically requires GIN; it is implemented and tested.</td></tr>
     </tbody></table></div>
     <div class="note"><strong>A useful defence:</strong> “I followed TP3’s SQL-to-C structure and PGXS build. The project requires runs, so my operations process runs directly. I verify small results independently, then explain Q4 using the Lab 2 execution-plan method.”</div>
     <p class="small" style="margin-top:15px">Course PDFs stay in the sibling <code>course material/</code> and <code>Project/</code> folders; they are not redistributed here. The <a href="docs/team/course-alignment.md">full source map</a> includes exact filenames, justified differences and open specification questions.</p>
@@ -227,11 +227,11 @@ docker compose -p pg-popgen-integration stop</code></pre></div>
     <h3 style="margin:27px 0 13px">🔌 Connections needed</h3>
     <div class="table-wrap"><table><caption class="sr-only">Missing components and the checks they enable</caption><thead><tr><th>Needed</th><th>Why</th><th>What becomes testable</th></tr></thead><tbody>
       <tr><td>Team review</td><td>Explain and defend integrated code</td><td>Aggregate results pass; teach-back and tracked hardening remain.</td></tr>
-      <tr><td>Harry’s GIN implementation</td><td>Required indexed pattern search</td><td>Same index/scan answers and measured Q1 benefit.</td></tr>
+      <tr><td>Team explain-back</td><td>Prepare the evaluation</td><td>Run the team smoke check and explain each owner’s code.</td></tr>
       <tr><td>Course image artifact</td><td>Labs name info-h417-course-image:latest; the supplied helper targets PG16.</td><td>Build/install and complete reproduction in the teacher’s environment.</td></tr>
       <tr><td>Clarification of ambiguous rules</td><td>Four counts versus the handout’s three-column wording; unspecified edge policies.</td><td>Confirmed API expectations. Unknown copies already take precedence.</td></tr>
     </tbody></table></div>
-    <div class="footer"><p>This HTML guide opens locally from the repository; no server or external assets are required. Original-file links may display text or download, depending on your browser. GitHub displays HTML as source; open your local README.html for the rendered page.</p><p>Documentation snapshot: 4 December 2026 · Current behaviour: <code>integrate</code> · Main remains unmerged. To update prose, edit <code>docs/readme-template.html</code>; regenerate with <a href="scripts/build_html_readme.py">scripts/build_html_readme.py</a>. Source changes require rebuilding this page; status and course prose require manual review.</p></div>
+    <div class="footer"><p>This HTML guide opens locally from the repository; no server or external assets are required. Original-file links may display text or download, depending on your browser. GitHub displays HTML as source; open your local README.html for the rendered page.</p><p>Documentation snapshot: 6 December 2026 · All components integrated for <code>main</code> at Mo’s request. To update prose, edit <code>docs/readme-template.html</code>; regenerate with <a href="scripts/build_html_readme.py">scripts/build_html_readme.py</a>. Source changes require rebuilding this page; status and course prose require manual review.</p></div>
   </section>
 </main>
 <div class="sr-only" role="status" aria-live="polite" id="announcement"></div>

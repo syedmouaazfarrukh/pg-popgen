@@ -23,8 +23,8 @@ In Terminal, from the `pg-popgen` repository folder:
 docker compose -p pg-popgen-integration exec -T db sh /work/scripts/test_components.sh
 ```
 
-This compiles and installs the working source, runs six regression suites, and
-then runs the integration checks. Look for all six suites passing and a successful
+This compiles and installs the working source, runs seven regression suites, and
+then runs the integration checks. Look for all seven suites passing and a successful
 exit from the final checks. It recreates the disposable `contrib_regression`
 database; keep practice work in `popgen_practice`.
 

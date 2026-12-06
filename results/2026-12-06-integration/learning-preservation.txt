@@ -1,0 +1,12 @@
+PASS: these files match the pre-integration working-copy SHA256 hashes byte-for-byte:
+include/genotype.h
+src/genotype.c
+src/genotype_build.c
+scripts/30_build_genotypes.sql
+scripts/q4_missing_data.sql
+sql/parts/20_genotype.sql
+sql/parts/30_genotype_build.sql
+tests/sql/genotype.sql
+tests/sql/genotype_build.sql
+tests/expected/genotype.out
+tests/expected/genotype_build.out

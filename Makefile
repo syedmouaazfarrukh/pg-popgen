@@ -20,7 +20,8 @@ OBJS = \
 	src/genotype.o \
 	src/genotype_build.o \
 	src/reference.o \
-	src/genetic_distance.o
+	src/genetic_distance.o \
+	src/genotype_gin.o
 
 # Explicit order, never a wildcard: 00 regions, 10 dna, 20 genotype, 30 genotype
 # construction, 40 aggregates, 50 GIN.

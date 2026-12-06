@@ -20,7 +20,8 @@ OBJS = \
 	src/genotype.o \
 	src/genotype_build.o \
 	src/reference.o \
-	src/genetic_distance.o
+	src/genetic_distance.o \
+	src/genotype_gin.o
 
 # Explicit order, never a wildcard: 00 regions, 10 dna, 20 genotype, 30 genotype
 # construction, 40 aggregates, 50 GIN.
@@ -30,12 +31,13 @@ SQL_PARTS = \
 	sql/parts/10_dna.sql \
 	sql/parts/20_genotype.sql \
 	sql/parts/30_genotype_build.sql \
-	sql/parts/40_aggregates.sql
+	sql/parts/40_aggregates.sql \
+	sql/parts/50_genotype_gin.sql
 
 DATA_built  = sql/popgen--1.0.sql
 PG_CPPFLAGS = -I$(srcdir)/include
 
-REGRESS      = regions dna dna_toast genotype genotype_build aggregates
+REGRESS      = regions dna dna_toast genotype genotype_build aggregates genotype_gin
 REGRESS_OPTS = --inputdir=tests --outputdir=tests --load-extension=popgen
 
 PG_CONFIG ?= pg_config

@@ -40,3 +40,39 @@ SELECT id FROM gin_t WHERE g @> '1:7 0'::genotype ORDER BY id;
 SELECT id FROM gin_t WHERE g @> '1:1-4 01??'::genotype ORDER BY id;
 -- the planner must really use the gin index
 EXPLAIN (COSTS OFF) SELECT id FROM gin_t WHERE g @> '1:5 0'::genotype ORDER BY id;
+-- oracle: more rows, to compare index and sequential scan
+CREATE TABLE gin_c (id int PRIMARY KEY, g genotype);
+INSERT INTO gin_c VALUES
+  (1, '1:1-6 0100?0'),
+  (2, '1:1-6 000000'),
+  (3, '2:1-6 011220'),
+  (4, '1:3-8 ??????'),
+  (5, '1:3-8 110200'),
+  (6, '1:1-6 222222');
+CREATE INDEX gin_c_g_idx ON gin_c USING gin (g);
+-- oracle: patterns, run once with seq scans only and once through the index
+CREATE TABLE gin_p (pid int PRIMARY KEY, p genotype);
+INSERT INTO gin_p VALUES
+  (1, '1:2 1'),
+  (2, '1:3-4 11'),
+  (3, '1:6 2'),
+  (4, '2:3 1'),
+  (5, '1:5 0'),
+  (6, '1:3-6 ????'),
+  (7, '1:9 0');
+SET enable_seqscan = on;
+SET enable_indexscan = off;
+SET enable_bitmapscan = off;
+CREATE TEMP TABLE r_seq AS
+  SELECT p.pid, c.id FROM gin_p p JOIN gin_c c ON c.g @> p.p;
+SET enable_seqscan = off;
+SET enable_bitmapscan = on;
+CREATE TEMP TABLE r_idx AS
+  SELECT p.pid, c.id FROM gin_p p JOIN gin_c c ON c.g @> p.p;
+-- the join must use the gin index on gin_c
+EXPLAIN (COSTS OFF) SELECT p.pid, c.id FROM gin_p p JOIN gin_c c ON c.g @> p.p;
+-- both directions must be empty
+SELECT * FROM r_seq EXCEPT ALL SELECT * FROM r_idx;
+SELECT * FROM r_idx EXCEPT ALL SELECT * FROM r_seq;
+-- and the result must not be empty by accident
+SELECT (SELECT count(*) FROM r_seq) AS seq_rows, (SELECT count(*) FROM r_idx) AS idx_rows;

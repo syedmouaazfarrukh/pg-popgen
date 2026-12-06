@@ -41,12 +41,13 @@ documentation when the operator class is written).
 
 **Long runs.** A run of length L of `1` or `2` gives L keys. The index grows with
 the number of non-zero positions, not with the number of runs, and
-`extractValue` builds all keys of one value in memory (one `palloc` is limited
-to 1 GB). Policy: the code uses one constant block size, set to 1 at first
-(exact keys). If the course data has very long non-zero runs, the constant is
-raised: the key then names a block of positions instead of one position. This
-can add false positives, which the recheck removes, but never false negatives.
-Open point: measure the longest non-zero run in the real data.
+`extractValue` builds all keys of one genotype in memory (one `palloc` is limited
+to 1 GB; the code checks this limit). Decision: one key per position (exact
+keys), no block size. Measured on the course data (1620 genotypes): 205232 keys
+in total, at most 269 keys in one genotype, longest non-zero run 2 positions.
+The index is 944 kB for a table of 5504 kB. If another dataset had very long
+non-zero runs, a block key (one key for a block of positions) could be added: it
+would add false positives that the recheck removes, never false negatives.
 
 ## 2. Zeros and wildcards in patterns
 
@@ -122,9 +123,11 @@ directions (`EXCEPT ALL`), and check the plan uses the index.
 
 ## Open points
 
-- Longest non-zero run in the course data; final block size.
-- `RESTRICT`/`JOIN` on the `@>` operator (declared in `20_genotype.sql` without
-  them): to discuss with Mouaaz, because it decides whether the planner chooses
-  the index for Q1.
-- Exact `CREATE OPERATOR CLASS` form for GIN, to read in the PostgreSQL 16
-  documentation.
+- Decided: one key per position, no block size (see "Long runs").
+- Done: `RESTRICT = contsel` and `JOIN = contjoinsel` on `@>`, added with
+  `ALTER OPERATOR` in `50_genotype_gin.sql`, so Q1 uses the index without
+  forcing the planner. To confirm with Mouaaz: `@>` must stay exact, because the
+  recheck relies on it.
+- Done: the `CREATE OPERATOR CLASS` form works in PostgreSQL 16
+  (`\dAc gin genotype`).
+- Not tested yet: toasted values and very long runs (the course data has none).

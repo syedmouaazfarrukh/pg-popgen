@@ -23,9 +23,16 @@ these provisionalPG16.16 tests with actual course-image validation.
 Read docs/team/final-test-guide.md and results/integration-2026-12-06.md.
 Remaining owners: Harry/course staff course image; Harry+team submission package;
 all presentation/explain-back; Luqman optional extreme-state hardening. No coding
-blocker found in Mo's part; learning resumes at builder_append. Main/runtime
-handoff is being completed in this turn; confirm Git status and runtime evidence
-rather than assuming this candidate note proves the push. No team messages sent.
+blocker found in Mo's part; learning resumes at builder_append. Primary integrate advanced after snapshot-hash verification; safety stash retained
+(stash message Safety copy: Mo learning edits before GIN integration2026-12-06).
+Do not reapply it: all changes are already committed and preserved. Primary
+runner passes again. Practice DB backed up locally, GIN added transactionally
+without dropping data and objects added as popgen members. Browser API verifies
+practice n0=7 and GIN ready. Validated course DB restored separately into primary
+as popgen_course_20261206; rowcounts/Q1/fullgate verified. QueryUI18081 and
+primary DB left running; test-only review/clean containers stopped at handoff.
+Main merge/push is authorised and follows this commit; inspect git for actual
+remote tip. No team messages sent.
 
 ## Local query interface — 2026-12-05
 

@@ -4,15 +4,15 @@ BEGIN;
 SELECT current_database(), version();
 DO $$
 BEGIN
- IF substr('2:101-106 ACGTNA'::dna,'2:102-104'::genomic_region)::text <> '2:102-104 CGT'
+ IF substr('2:101-106 ACGTNA'::dna,'2:102-104'::genomic_region)::text IS DISTINCT FROM '2:102-104 CGT'
  THEN RAISE EXCEPTION 'YANIS: DNA slice failed'; END IF;
- IF genotype('1:1-3 AGN'::dna,'1:1-3 GGG'::dna,'1:1-3 AAA'::dna)::text <> '1:1-3 12?'
+ IF genotype('1:1-3 AGN'::dna,'1:1-3 GGG'::dna,'1:1-3 AAA'::dna)::text IS DISTINCT FROM '1:1-3 12?'
  THEN RAISE EXCEPTION 'Mouaaz: constructor failed'; END IF;
  IF (SELECT ARRAY[n0,n1,n2,n_unknown] FROM counts('2:101-110 00100001?0'::genotype))
     IS DISTINCT FROM ARRAY[7,2,0,1]::bigint[] THEN RAISE EXCEPTION 'Mouaaz: counts failed'; END IF;
- IF (SELECT reference(d)::text FROM (VALUES ('1:1 A'::dna),('1:1 G'::dna),('1:1 A'::dna)) v(d)) <> '1:1 A'
+ IF (SELECT reference(d)::text FROM (VALUES ('1:1 A'::dna),('1:1 G'::dna),('1:1 A'::dna)) v(d)) IS DISTINCT FROM '1:1 A'
  THEN RAISE EXCEPTION 'Luqman: reference failed'; END IF;
- IF abs((SELECT genetic_distance('1:1-3 001'::genotype,'1:1-3 011'::genotype))-1.0/6) > 1e-12
+ IF coalesce(abs((SELECT genetic_distance('1:1-3 001'::genotype,'1:1-3 011'::genotype))-1.0/6) > 1e-12, true)
  THEN RAISE EXCEPTION 'Luqman: distance failed'; END IF;
 END $$;
 CREATE TEMP TABLE team_gin(id int,gt genotype);

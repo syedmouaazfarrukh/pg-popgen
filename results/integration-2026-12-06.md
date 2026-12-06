@@ -58,3 +58,14 @@ redistributed in Git. Seven-suite success does not replace course-image testing,
 final presentation, assembled submission package or team approval. Optional
 extreme-workload aggregate hardening remains in Luqman's review. No such edge was
 hit by the supplied course workload.
+
+## Local runtime handoff
+
+Primary integration container rebuilt with all checks passing again. Existing
+popgen_practice was backed up; missing GIN SQL was applied in a transaction and
+registered as extension members without deleting practice data. Team smoke passes
+there. Browser API on127.0.0.1:18081 returns counts7,2,0,1 and reports GIN ready.
+Validated popgen_course_20261206 restored into the primary container separately;
+3240/9/1620 row counts, six Q1 IDs and full presence gate verified.
+[Runtime log](2026-12-06-integration/local-runtime.txt). Primary DB/UI stay running.
+The final smoke assertions also explicitly reject unexpected NULLs.

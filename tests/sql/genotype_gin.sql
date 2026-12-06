@@ -76,3 +76,13 @@ SELECT * FROM r_seq EXCEPT ALL SELECT * FROM r_idx;
 SELECT * FROM r_idx EXCEPT ALL SELECT * FROM r_seq;
 -- and the result must not be empty by accident
 SELECT (SELECT count(*) FROM r_seq) AS seq_rows, (SELECT count(*) FROM r_idx) AS idx_rows;
+-- maintenance: the index must follow UPDATE, DELETE and NULL
+UPDATE gin_c SET g = '1:1-6 010000' WHERE id = 2;
+DELETE FROM gin_c WHERE id = 6;
+INSERT INTO gin_c VALUES (7, NULL);
+-- after changes: one at position 2
+SELECT id FROM gin_c WHERE g @> '1:2 1'::genotype ORDER BY id;
+-- after changes: required zero at position 5
+SELECT id FROM gin_c WHERE g @> '1:5 0'::genotype ORDER BY id;
+-- after changes: two at position 6
+SELECT id FROM gin_c WHERE g @> '1:6 2'::genotype ORDER BY id;

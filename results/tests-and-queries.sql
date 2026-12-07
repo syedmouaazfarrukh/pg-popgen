@@ -1,10 +1,19 @@
--- Tests, Q1-Q5, and recorded results with query plans.
--- Run with psql -X -d A_DEDICATED_LOADED_COURSE_DATABASE -f results/tests-and-queries.sql
--- Requires installed popgen, course schema/data and completed scripts 10,20,30.
--- Q1 rebuilds its named GIN index; the DNA benchmark creates/drops bench_dna.
--- Use a disposable course database. This is a psql script, not a GUI query batch.
--- Seven regression suites with expected errors are separately checked by make installcheck.
--- The tests below use assertions and stop on unexpected failures.
+-- Run the checks first, then answer the five project questions.
+-- Q1: FIND wolves with the required pattern. Compare with and without GIN.
+-- Q2: RANK the three wolves closest to wolf 1.
+-- Q3: COMPARE reference building with one process and with parallel workers.
+-- Q4: COUNT missing positions and show the five highest shares.
+-- Q5: MEASURE space saved by DNA packing and genotype runs.
+--
+-- Run: psql -X -d YOUR_COURSE_DATABASE -f results/tests-and-queries.sql
+-- First install popgen, load the course data and run scripts 10, 20 and 30.
+-- Use a separate test database: Q1 rebuilds an index and the benchmark uses bench_dna.
+-- Run in psql; backslash commands do not work in a browser SQL editor.
+-- Stop if a check fails. Run make installcheck separately for the regression tests.
+-- EXPLAIN ANALYZE runs a query and shows its plan and time; SELECT shows its answer.
+-- Results saved in comments are from an earlier run. Your timings may differ.
+
+-- Check that the prepared data tables exist.
 \set ON_ERROR_STOP on
 DO $$ BEGIN
  IF to_regclass('individual_seq') IS NULL OR to_regclass('reference_seq') IS NULL
@@ -14,7 +23,8 @@ DO $$ BEGIN
 END $$;
 
 
--- TEST SOURCE: tests/integration/require_full_extension.sql
+-- TEST 1: Are the aggregates and GIN installed?
+-- Source: tests/integration/require_full_extension.sql
 
 -- Check that the aggregates and GIN operator class are installed.
 \set ON_ERROR_STOP on
@@ -34,7 +44,8 @@ BEGIN
 END $$;
 
 
--- TEST SOURCE: tests/integration/team_smoke.sql
+-- TEST 2: Do all four team components work on small examples?
+-- Source: tests/integration/team_smoke.sql
 
 -- Basic checks for all four components.
 \set ON_ERROR_STOP on
@@ -73,7 +84,8 @@ SELECT 'PASS: all four team components work together' AS result;
 ROLLBACK;
 
 
--- TEST SOURCE: tests/integration/gin.sql
+-- TEST 3: Does GIN return the same matches as a full scan?
+-- Source: tests/integration/gin.sql
 
 -- Compare text matching, sequential scans and GIN.
 \set ON_ERROR_STOP on
@@ -87,7 +99,7 @@ CROSS JOIN unnest(ARRAY['0','1','2','?']) b
 CROSS JOIN unnest(ARRAY['0','1','2','?']) c
 CROSS JOIN unnest(ARRAY[1,2]) ch CROSS JOIN unnest(ARRAY[1,3]) lo;
 
--- Cross the signed-bigint key boundary and maximum chromosome/position values.
+-- Also test very large chromosome numbers and positions.
 INSERT INTO gin_oracle_rows(ch,lo,letters)
 SELECT ch,2147483645,s FROM unnest(ARRAY[1073741823,1073741824,2147483647]) ch
 CROSS JOIN unnest(ARRAY['12?','121','122']) s;
@@ -149,7 +161,8 @@ END $$;
 ROLLBACK;
 
 
--- TEST SOURCE: tests/integration/aggregates.sql
+-- TEST 4: Are reference, distance and parallel results correct?
+-- Source: tests/integration/aggregates.sql
 
 -- Check aggregates against plain-text calculations.
 \set ON_ERROR_STOP on
@@ -274,13 +287,11 @@ SELECT 'PASS: 4096 distance pairs, 125 reference triples, weighted/NULL edges, p
 ROLLBACK;
 
 
--- TEST SOURCE: tests/bench_dna.sql
+-- TEST 5: Are length and short slices faster than expanding all DNA?
+-- Source: tests/bench_dna.sql
 
--- Compare length() and a short slice with expanding all five million letters.
-
--- Repeat each operation 200 times, using stored and in-memory DNA.
-
--- Run with psql -X -d DB_NAME -f tests/bench_dna.sql.
+-- Compare length and a 10-letter slice with reading all five million letters.
+-- Repeat 200 times, first from a table and then from a value built in the query.
 
 \timing on
 SET max_parallel_workers_per_gather = 0;
@@ -326,7 +337,7 @@ SELECT length(s), substr(s, '1:2500001-2500010'), length(s::text) FROM bench_dna
 DROP TABLE bench_dna;
 
 
--- OBSERVED TEST EVIDENCE (local PG16.16)
+-- SAVED TEST OUTPUT (PostgreSQL 16.16): results and plans from an earlier run.
 
 -- BEGIN
 --       current_database      |                                                              version                                                               
@@ -486,16 +497,18 @@ DROP TABLE bench_dna;
 -- Time: 0.815 ms
 
 
--- QUERY: q1_carriers
+-- Q1 - FIND THE CARRIERS (Harry)
+-- Which wolves have genotype 1 at chromosome 2 positions 16002, 16008, 16016 and 16028?
+-- Remember: make a pattern -> scan -> add GIN -> compare answers and speed.
+-- Saved answer: wolves 12, 34, 77, 121, 182 and 255.
+-- GIN finds candidates; the matching operator checks them exactly.
 
--- Same six wolves with/without GIN. Default indexed plan uses a bitmap scan and exact recheck; see timing below.
-
--- Q1 (Harry): wolves with a 1 at 2:16002, 2:16008, 2:16016 and 2:16028.
--- One pattern: region 2:16002-16028, 1 at offsets 0, 6, 14 and 26, ? elsewhere.
 \set ON_ERROR_STOP on
+-- 1. Put 1 at the four required positions; ? ignores the others.
 \set pat '2:16002-16028 1?????1???????1???????????1'
 
 \echo === Q1 without GIN: the full scan is the correctness baseline
+-- 2. Run without GIN and save the matching wolves.
 DROP INDEX IF EXISTS individual_genotype_gin_idx;
 CREATE TEMP TABLE q1_seq AS
 SELECT i.id, i.grp FROM individual i JOIN individual_genotype g ON g.ind_id = i.id
@@ -506,6 +519,7 @@ SELECT i.id, i.grp FROM individual i JOIN individual_genotype g ON g.ind_id = i.
 WHERE i.species = 1 AND g.gt @> :'pat'::genotype ORDER BY i.id;
 
 \echo === Q1 with GIN
+-- 3. Add GIN and measure the same query.
 CREATE INDEX individual_genotype_gin_idx ON individual_genotype USING gin (gt);
 ANALYZE individual_genotype;
 \echo --- planner choice, default settings
@@ -513,6 +527,7 @@ EXPLAIN (ANALYZE, BUFFERS)
 SELECT i.id, i.grp FROM individual i JOIN individual_genotype g ON g.ind_id = i.id
 WHERE i.species = 1 AND g.gt @> :'pat'::genotype ORDER BY i.id;
 \echo --- forced through the index
+-- Force GIN for the comparison, then restore the setting.
 SET enable_seqscan = off;
 CREATE TEMP TABLE q1_idx AS
 SELECT i.id, i.grp FROM individual i JOIN individual_genotype g ON g.ind_id = i.id
@@ -523,13 +538,15 @@ WHERE i.species = 1 AND g.gt @> :'pat'::genotype ORDER BY i.id;
 RESET enable_seqscan;
 
 \echo === result sets must be identical (both lists below must be empty)
+-- 4. Both difference lists must be empty: the index must not change the answer.
 SELECT * FROM q1_seq EXCEPT ALL SELECT * FROM q1_idx;
 SELECT * FROM q1_idx EXCEPT ALL SELECT * FROM q1_seq;
 SELECT (SELECT count(*) FROM q1_seq) AS seq_rows, (SELECT count(*) FROM q1_idx) AS idx_rows;
+-- Also show the space used by the index and table.
 SELECT pg_size_pretty(pg_relation_size('individual_genotype_gin_idx')) AS gin_index,
        pg_size_pretty(pg_table_size('individual_genotype')) AS table_with_toast;
 
--- Fail automated runs if an index ever changes the answer.
+-- Stop the script if the two answers differ.
 DO $$
 BEGIN
  IF EXISTS (
@@ -540,7 +557,7 @@ BEGIN
 END $$;
 
 
--- RECORDED RESULTS AND EXPLAIN (ANALYZE, BUFFERS); single-run times vary.
+-- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
 
 -- === Q1 without GIN: the full scan is the correctness baseline
 -- DROP INDEX
@@ -671,29 +688,33 @@ END $$;
 -- DO
 
 
--- QUERY: q2_closest_wolves
+-- Q2 - FIND THE CLOSEST THREE WOLVES (Luqman)
+-- Which other wolves have the smallest genetic distance from wolf 1?
+-- Remember: pair matching chromosomes -> combine distances -> sort smallest first.
+-- Saved answer: wolves 7, 26 and 55. Wolf 1 and these three are in group 1.
 
--- IDs 7,26,55 are closest to wolf 1; wolf 1 and closest wolf 7 are both group 1. Aggregate joins all shared chromosomes; GIN does not implement distance ranking.
-
--- Luqman's Q2, made executable for the integrated pipeline.
 \set ON_ERROR_STOP on
+-- 1. Calculate one distance for each other wolf, using all shared chromosomes.
 CREATE OR REPLACE TEMP VIEW popgen_q2_distances AS
 SELECT other.id AS other_id, other.grp AS other_group,
        genetic_distance(me_gt.gt, other_gt.gt) AS distance
 FROM individual me
 JOIN individual_genotype me_gt ON me_gt.ind_id = me.id
+-- Pair the same chromosome region and exclude wolf 1 itself.
 JOIN individual_genotype other_gt ON region(other_gt.gt) = region(me_gt.gt)
                                   AND other_gt.ind_id <> me.id
 JOIN individual other ON other.id = other_gt.ind_id AND other.species = me.species
 WHERE me.id = 1
 GROUP BY other.id, other.grp;
+-- 2. Show wolf 1, then the three smallest distances and their group labels.
 SELECT id, species, grp FROM individual WHERE id = 1;
 SELECT * FROM popgen_q2_distances ORDER BY distance NULLS LAST, other_id LIMIT 3;
+-- 3. Measure the query that finds the closest three.
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT * FROM popgen_q2_distances ORDER BY distance NULLS LAST, other_id LIMIT 3;
 
 
--- RECORDED RESULTS AND EXPLAIN (ANALYZE, BUFFERS); single-run times vary.
+-- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
 
 -- CREATE VIEW
 --  id | species | grp 
@@ -754,21 +775,22 @@ SELECT * FROM popgen_q2_distances ORDER BY distance NULLS LAST, other_id LIMIT 3
 -- 
 
 
--- QUERY: q3_parallel_reference
+-- Q3 - COMPARE SERIAL AND PARALLEL WORK (Luqman)
+-- Does building references with workers give the same answer, and is it faster?
+-- Remember: build twice -> compare every reference -> compare plans and times.
+-- Saved run: both made the same 9 references; 3 workers ran and took less time.
+-- Look for Workers Launched, Partial, Finalize and Execution Time in the plan.
 
--- Serial/parallel CTAS results are equal (9 references). Parallel plan launches 3 workers and uses partial/final aggregation; elapsed time is lower in this run.
-
--- Measure serial/parallel reference construction without replacing course data.
--- PG16 allows parallel SELECT/CTAS; ordinary INSERT SELECT cannot use it.
--- EXPLAIN ANALYZE executes each CTAS, so these exact plans create the compared rows.
 \set ON_ERROR_STOP on
 BEGIN;
+-- 1. Build one reference per species and chromosome without workers.
 SET LOCAL max_parallel_workers_per_gather = 0;
 EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
 CREATE TEMP TABLE popgen_ref_serial ON COMMIT DROP AS
 SELECT i.species, reference(q.seq) AS seq
 FROM individual_seq q JOIN individual i ON i.id=q.ind_id
 GROUP BY i.species, chrom(region(q.seq));
+-- 2. Repeat with up to four workers. The plan shows how many actually ran.
 SET LOCAL max_parallel_workers_per_gather = 4;
 SET LOCAL parallel_setup_cost = 0;
 SET LOCAL min_parallel_table_scan_size = 0;
@@ -777,6 +799,7 @@ CREATE TEMP TABLE popgen_ref_parallel ON COMMIT DROP AS
 SELECT i.species, reference(q.seq) AS seq
 FROM individual_seq q JOIN individual i ON i.id=q.ind_id
 GROUP BY i.species, chrom(region(q.seq));
+-- 3. Check both versions produced exactly the same references and row count.
 DO $$
 BEGIN
  IF EXISTS (
@@ -791,10 +814,11 @@ BEGIN
    RAISE EXCEPTION 'Q3 unexpected reference count'; END IF;
 END $$;
 SELECT count(*) AS equal_reference_rows FROM popgen_ref_serial;
+-- Remove the temporary comparison tables.
 COMMIT;
 
 
--- RECORDED RESULTS AND EXPLAIN (ANALYZE, BUFFERS); single-run times vary.
+-- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
 
 -- BEGIN
 -- SET
@@ -900,47 +924,40 @@ COMMIT;
 -- COMMIT
 
 
--- QUERY: q4_missing_data
+-- Q4 - FIND THE MOST MISSING DATA (Mouaaz)
+-- Which five animals have the highest proportion of unknown genotype positions?
+-- Remember: count ? -> add across chromosomes -> divide -> sort largest first.
+-- Saved answer: 40, 44, 42, 41 and 43; all are wolves in group 1.
+-- That is a shared label; this query does not explain the cause.
 
--- IDs 40,44,42,41,43 are all wolves in group 1. This is a shared label, not proof of a biological cause. Sum unknown positions / sum positions; scan and aggregate all animals, then top-N sort.
-
--- Mouaaz / Q4. Weight by positions across chromosomes, not an average of ratios.
--- Requires the completed course pipeline. Unknowns come from counts' fourth column.
 \set ON_ERROR_STOP on
--- Give the per-animal calculation a temporary name so we can reuse it below.
+-- 1. Calculate totals for each animal across all its chromosomes.
 CREATE TEMP VIEW popgen_q4_totals AS
--- Group all chromosomes of the same individual together.
 SELECT i.id AS ind_id, s.name AS species, i.grp,
-       -- Add unknown positions and total positions across those chromosomes.
        sum(c.n_unknown) AS unknown_positions, sum(length(g.gt)) AS total_positions,
-       -- Divide the totals, not the average of each chromosome's percentage.
-       -- numeric keeps the fractional part; NULLIF avoids division by zero.
+       -- Missing share = total unknown / total positions, not an average of chromosome shares.
        sum(c.n_unknown)::numeric / NULLIF(sum(length(g.gt)), 0) AS unknown_share
--- Attach the animal and species labels so the result is easy to interpret.
 FROM individual_genotype g JOIN individual i ON i.id = g.ind_id
 JOIN species s ON s.id = i.species
--- For each genotype row, counts() gives four counters; c.n_unknown is the fourth.
+-- counts() supplies the unknown count for each genotype.
 CROSS JOIN LATERAL counts(g.gt) c
 GROUP BY i.id, s.name, i.grp;
--- Actually run the query and show its plan, timing and buffer activity.
--- Sort largest missing share first, put undefined shares last, and use ID to break ties.
+-- 2. Measure the query for the top five missing shares.
 EXPLAIN (ANALYZE, BUFFERS)
 
--- Return only the five individuals with the highest missing share.
 SELECT * FROM popgen_q4_totals ORDER BY unknown_share DESC NULLS LAST, ind_id LIMIT 5;
 
--- Run the same SELECT normally to display the five result rows.
+-- 3. Display those five animals; inspect their species and group.
 SELECT * FROM popgen_q4_totals ORDER BY unknown_share DESC NULLS LAST, ind_id LIMIT 5;
--- Group-level context for interpreting what the top five actually share.
+-- 4. Show the average animal share in each group for comparison.
 SELECT species, grp, count(*) AS individuals,
-       -- Here an average is intentional: this is the mean of individual shares within a group.
        round(avg(unknown_share), 6) AS mean_individual_unknown_share
 FROM popgen_q4_totals GROUP BY species, grp ORDER BY species, grp;
--- Remove only the temporary view; the stored genotypes are unchanged.
+-- Remove the temporary view.
 DROP VIEW popgen_q4_totals;
 
 
--- RECORDED RESULTS AND EXPLAIN (ANALYZE, BUFFERS); single-run times vary.
+-- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
 
 -- CREATE VIEW
 --                                                                          QUERY PLAN                                                                          
@@ -1005,36 +1022,26 @@ DROP VIEW popgen_q4_totals;
 -- DROP VIEW
 
 
--- QUERY: q5_compression
-
--- Compare each stored representation with its own text form. Full scans/hash aggregation are expected. Long equal runs save space; alternating 0/1 costs 8020 bytes vs 1009 text bytes.
-
--- q5_compression.sql -- Q5. Compression   (owner: YANIS)
---
--- "For each species, compare the stored size of individual_seq and
---  individual_genotype (pg_column_size) with the size of their text forms.
---  Explain where run-length encoding wins, and when it would lose."
---
---   psql -X -d <db> -f scripts/q5_compression.sql
---
--- Measures
---   stored  = sum(pg_column_size(col)): bytes PostgreSQL keeps for the value
---             (for an out-of-line TOAST value: its size in the TOAST table, without
---             the 18-byte pointer left in the row)
---   text    = sum(octet_length(col::text)): bytes of the text form ('1:1-40000 ACGT...')
---   raw     = sum(pg_column_size(raw_seq.letters)): what a plain text column stores
---             for the same letters (PostgreSQL may compress it with pglz)
--- The genotype part runs only once the genotype type exists (Mouaaz's component).
+-- Q5 - MEASURE COMPRESSION (Yanis)
+-- For each species, how much space do DNA and genotypes use compared with text?
+-- Remember: stored bytes versus text bytes -> compare species -> try worst cases.
+-- DNA uses packed bases; genotypes use runs. Many short runs can cost more than text.
+-- A text_over_stored ratio above 1 means our stored value uses less space.
 
 \set ON_ERROR_STOP on
 \pset footer off
 
+-- Stored = pg_column_size(value); text = octet_length(value::text).
+-- Raw text may already be compressed by PostgreSQL.
+
+-- 1. Measure DNA storage and text size for each species.
 \echo '=== Q5a. individual_seq (dna) per species'
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT i.species, sum(pg_column_size(q.seq)), sum(octet_length(q.seq::text))
 FROM individual_seq q JOIN individual i ON i.id = q.ind_id
 GROUP BY i.species;
 
+-- Show sizes, compression ratios and bits per letter.
 WITH d AS (
   SELECT i.species,
          count(*)                         AS n_values,
@@ -1057,6 +1064,7 @@ SELECT s.name AS species, d.n_values, d.letters,
 FROM d JOIN r USING (species) JOIN species s ON s.id = d.species
 ORDER BY d.species;
 
+-- 2. Check how much DNA space is used by runs of N.
 \echo '=== where the dna bytes go: 16-byte header, 8 bytes per N run, 2 bits per letter'
 SELECT s.name AS species,
        round(avg(cnt.n_runs), 1)         AS avg_n_runs_per_copy,
@@ -1071,6 +1079,7 @@ CROSS JOIN LATERAL (
 ) cnt
 GROUP BY s.id, s.name ORDER BY s.id;
 
+-- 3. Try DNA examples: isolated Ns need more run records.
 \echo '=== dna: when the packing loses (isolated N cost 8 bytes each, a letter costs 1 byte in text)'
 SELECT label, length(d) AS letters, pg_column_size(d) AS stored, octet_length(d::text) AS text_form
 FROM (VALUES
@@ -1080,9 +1089,9 @@ FROM (VALUES
   ('all N',             dna('1:1-1000', repeat('N', 1000)))
 ) v(label, d);
 
--- Check the SAME database/session used by the rest of this script.
 SELECT to_regtype('genotype') IS NOT NULL AS has_genotype \gset
 \if :has_genotype
+-- 4. Compare stored genotypes with their text form for each species.
 \echo '=== Q5b. individual_genotype per species'
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT i.species, sum(pg_column_size(g.gt)), sum(octet_length(g.gt::text))
@@ -1101,6 +1110,7 @@ JOIN individual i ON i.id = g.ind_id
 JOIN species s ON s.id = i.species
 GROUP BY s.id, s.name ORDER BY s.id;
 
+-- 5. Try genotype examples: long equal runs save space; alternating values do not.
 \echo '=== genotype: when run-length encoding loses (many short runs)'
 SELECT label, pg_column_size(g) AS stored, octet_length(g::text) AS text_form
 FROM (VALUES
@@ -1113,7 +1123,7 @@ FROM (VALUES
 \endif
 
 
--- RECORDED RESULTS AND EXPLAIN (ANALYZE, BUFFERS); single-run times vary.
+-- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
 
 -- === Q5a. individual_seq (dna) per species
 --                                        QUERY PLAN                                       

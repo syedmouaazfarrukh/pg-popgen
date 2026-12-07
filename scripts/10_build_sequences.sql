@@ -1,19 +1,6 @@
--- 10_build_sequences.sql -- fill individual_seq from raw_seq   (owner: YANIS)
---
--- Prerequisites, from the dataset folder:
---   psql -d <db> -f schema.sql -f load.sql      (plain-text tables, no extension)
---   psql -d <db> -c 'CREATE EXTENSION popgen'
---   psql -d <db> -f tables.sql                   (typed tables)
--- Then:
---   psql -X -v ON_ERROR_STOP=1 -d <db> -f scripts/10_build_sequences.sql
---
--- Each row of raw_seq (ind_id, copy, chrom, letters) becomes one dna value over the
--- region of that chromosome in the individual's species:
---     dna(species.chromosomes[chrom]::genomic_region, letters)
--- dna() raises an error if the letters do not have exactly one letter per position
--- of the region, so a sequence of the wrong length is rejected (the whole INSERT
--- fails).  A chromosome the species does not have gives a NULL region, hence a NULL
--- dna, which the NOT NULL constraint on individual_seq.seq rejects as well.
+-- Build DNA values from the raw course sequences.
+-- Load schema.sql, load.sql and tables.sql and install popgen first (see README).
+-- Each sequence must match its species' chromosome region and length.
 
 \set ON_ERROR_STOP on
 

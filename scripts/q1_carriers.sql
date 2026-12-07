@@ -1,4 +1,4 @@
--- Q1 (Harry): wolves with a 1 at 2:16002, 2:16008, 2:16016 and 2:16028.
+-- Q1: wolves with a 1 at 2:16002, 2:16008, 2:16016 and 2:16028.
 -- One pattern: region 2:16002-16028, 1 at offsets 0, 6, 14 and 26, ? elsewhere.
 \set ON_ERROR_STOP on
 \set pat '2:16002-16028 1?????1???????1???????????1'

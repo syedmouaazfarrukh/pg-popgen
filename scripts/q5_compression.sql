@@ -1,19 +1,6 @@
--- q5_compression.sql -- Q5. Compression   (owner: YANIS)
---
--- "For each species, compare the stored size of individual_seq and
---  individual_genotype (pg_column_size) with the size of their text forms.
---  Explain where run-length encoding wins, and when it would lose."
---
---   psql -X -d <db> -f scripts/q5_compression.sql
---
--- Measures
---   stored  = sum(pg_column_size(col)): bytes PostgreSQL keeps for the value
---             (for an out-of-line TOAST value: its size in the TOAST table, without
---             the 18-byte pointer left in the row)
---   text    = sum(octet_length(col::text)): bytes of the text form ('1:1-40000 ACGT...')
---   raw     = sum(pg_column_size(raw_seq.letters)): what a plain text column stores
---             for the same letters (PostgreSQL may compress it with pglz)
--- The genotype part runs only once the genotype type exists (Mouaaz's component).
+-- Q5: Compare DNA and genotype storage with their text forms.
+-- pg_column_size() measures stored bytes; octet_length(value::text) measures text bytes.
+-- Raw text may already be compressed by PostgreSQL.
 
 \set ON_ERROR_STOP on
 \pset footer off

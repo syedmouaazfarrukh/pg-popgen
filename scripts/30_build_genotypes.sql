@@ -1,4 +1,4 @@
--- Mouaaz: run after 10_build_sequences.sql and Luqman's reference build.
+-- Run after scripts 10 and 20.
 -- Uses the original table names; pairs by individual AND exact chromosome region.
 -- Validates missing/duplicate inputs before replacing the derived table.
 -- Stop this psql script at the first error instead of continuing with incomplete data.
@@ -60,7 +60,7 @@ FROM popgen_genotype_pairs ORDER BY id, chrom(r);
 COMMIT;
 
 -- This ordinary index helps look up an animal and chromosome.
--- It is separate from Harry's GIN index for genotype-pattern searches.
+-- It is separate from the GIN index for genotype-pattern searches.
 CREATE INDEX IF NOT EXISTS individual_genotype_ind_chrom
 ON individual_genotype(ind_id, (chrom(region(gt))));
 -- Refresh table statistics so PostgreSQL can choose sensible query plans.

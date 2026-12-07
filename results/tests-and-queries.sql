@@ -11,7 +11,8 @@
 -- Run in psql; backslash commands do not work in a browser SQL editor.
 -- Stop if a check fails. Run make installcheck separately for the regression tests.
 -- EXPLAIN ANALYZE runs a query and shows its plan and time; SELECT shows its answer.
--- Results saved in comments are from an earlier run. Your timings may differ.
+-- Short results and plan summaries below are from an earlier run; timings vary.
+
 
 -- Check that the prepared data tables exist.
 \set ON_ERROR_STOP on
@@ -21,6 +22,7 @@ DO $$ BEGIN
   RAISE EXCEPTION 'Load the course data and run pipeline scripts 10,20,30 first';
  END IF;
 END $$;
+
 
 
 -- TEST 1: Are the aggregates and GIN installed?
@@ -42,6 +44,7 @@ BEGIN
      AND m.amopopr='@>(genotype,genotype)'::regoperator
  ) THEN RAISE EXCEPTION 'Full integration blocked: genotype GIN @> operator class missing'; END IF;
 END $$;
+
 
 
 -- TEST 2: Do all four team components work on small examples?
@@ -82,6 +85,7 @@ BEGIN
 END $$;
 SELECT 'PASS: all four team components work together' AS result;
 ROLLBACK;
+
 
 
 -- TEST 3: Does GIN return the same matches as a full scan?
@@ -161,6 +165,7 @@ END $$;
 ROLLBACK;
 
 
+
 -- TEST 4: Are reference, distance and parallel results correct?
 -- Source: tests/integration/aggregates.sql
 
@@ -219,6 +224,8 @@ BEGIN
  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
 END $$;
 
+
+
 -- Check reference voting for all 125 triples of letters.
 CREATE TEMP TABLE reference_cases AS
 SELECT a||b||c AS letters FROM unnest(ARRAY['A','C','G','T','N']) a
@@ -242,6 +249,8 @@ BEGIN
  WHERE actual IS DISTINCT FROM expected;
  IF bad <> 0 THEN RAISE EXCEPTION 'reference oracle: % mismatches',bad; END IF;
 END $$;
+
+
 
 -- Use a regular table so workers can scan it, including unknown and NULL groups.
 CREATE TABLE popgen_parallel_fixture AS
@@ -267,6 +276,8 @@ SET LOCAL parallel_setup_cost = 0;
 SET LOCAL parallel_tuple_cost = 0;
 SET LOCAL min_parallel_table_scan_size = 0;
 
+
+
 -- Run the parallel query and check its actual plan.
 EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
 CREATE TEMP TABLE aggregate_parallel AS
@@ -285,6 +296,7 @@ BEGIN
 END $$;
 SELECT 'PASS: 4096 distance pairs, 125 reference triples, weighted/NULL edges, parallel equality' AS result;
 ROLLBACK;
+
 
 
 -- TEST 5: Are length and short slices faster than expanding all DNA?
@@ -337,175 +349,26 @@ SELECT length(s), substr(s, '1:2500001-2500010'), length(s::text) FROM bench_dna
 DROP TABLE bench_dna;
 
 
--- SAVED TEST OUTPUT (PostgreSQL 16.16): results and plans from an earlier run.
-
--- BEGIN
---       current_database      |                                                              version                                                               
--- ----------------------------+------------------------------------------------------------------------------------------------------------------------------------
---  popgen_final_20261206_2335 | PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
--- (1 row)
--- 
--- DO
--- CREATE TABLE
--- INSERT 0 2
--- CREATE INDEX
--- SET
---                   QUERY PLAN                   
--- -----------------------------------------------
---  Bitmap Heap Scan on team_gin
---    Recheck Cond: (gt @> '1:2 1'::genotype)
---    ->  Bitmap Index Scan on team_gin_idx
---          Index Cond: (gt @> '1:2 1'::genotype)
--- (4 rows)
--- 
---  id 
--- ----
---   1
--- (1 row)
--- 
---  id 
--- ----
---   2
--- (1 row)
--- 
--- DO
---                     result                    
--- ----------------------------------------------
---  PASS: all four team components work together
--- (1 row)
--- 
--- ROLLBACK
-
--- Timing is on.
--- SET
--- Time: 0.060 ms
--- psql:/work/tests/bench_dna.sql:23: NOTICE:  table "bench_dna" does not exist, skipping
--- DROP TABLE
--- Time: 0.167 ms
--- CREATE TABLE
--- Time: 1.327 ms
--- INSERT 0 1
--- Time: 14.925 ms
--- VACUUM
--- Time: 0.607 ms
--- --- A. stored value: sizes
---  stored_bytes | table_with_toast 
--- --------------+------------------
---       1250016 | 1360 kB
--- (1 row)
--- 
--- Time: 0.172 ms
--- --- A. stored value: length(s) x200
---                                QUERY PLAN                               
--- ------------------------------------------------------------------------
---  Aggregate (actual rows=1 loops=1)
---    Buffers: shared hit=601
---    ->  Nested Loop (actual rows=200 loops=1)
---          Buffers: shared hit=1
---          ->  Seq Scan on bench_dna (actual rows=1 loops=1)
---                Buffers: shared hit=1
---          ->  Function Scan on generate_series (actual rows=200 loops=1)
---  Planning:
---    Buffers: shared hit=3
---  Planning Time: 0.018 ms
---  Execution Time: 0.173 ms
--- (11 rows)
--- 
--- Time: 0.317 ms
--- --- A. stored value: 10-letter substr x200
---                                QUERY PLAN                               
--- ------------------------------------------------------------------------
---  Aggregate (actual rows=1 loops=1)
---    Buffers: shared hit=1201
---    ->  Nested Loop (actual rows=200 loops=1)
---          Buffers: shared hit=1
---          ->  Seq Scan on bench_dna (actual rows=1 loops=1)
---                Buffers: shared hit=1
---          ->  Function Scan on generate_series (actual rows=200 loops=1)
---  Planning:
---    Buffers: shared hit=3
---  Planning Time: 0.019 ms
---  Execution Time: 0.300 ms
--- (11 rows)
--- 
--- Time: 0.400 ms
--- --- A. stored value: length(s::text) x200 (unpacks everything)
---                                QUERY PLAN                               
--- ------------------------------------------------------------------------
---  Aggregate (actual rows=1 loops=1)
---    Buffers: shared hit=32001
---    ->  Nested Loop (actual rows=200 loops=1)
---          Buffers: shared hit=1
---          ->  Seq Scan on bench_dna (actual rows=1 loops=1)
---                Buffers: shared hit=1
---          ->  Function Scan on generate_series (actual rows=200 loops=1)
---  Planning:
---    Buffers: shared hit=6
---  Planning Time: 0.020 ms
---  Execution Time: 1301.644 ms
--- (11 rows)
--- 
--- Time: 1301.867 ms (00:01.302)
--- --- B. value built in the query (not toasted)
---                                QUERY PLAN                               
--- ------------------------------------------------------------------------
---  Aggregate (actual rows=1 loops=1)
---    CTE v
---      ->  Result (actual rows=1 loops=1)
---    ->  Nested Loop (actual rows=200 loops=1)
---          ->  CTE Scan on v (actual rows=1 loops=1)
---          ->  Function Scan on generate_series (actual rows=200 loops=1)
---  Planning Time: 10.208 ms
---  Execution Time: 0.140 ms
--- (8 rows)
--- 
--- Time: 10.509 ms
---                                QUERY PLAN                               
--- ------------------------------------------------------------------------
---  Aggregate (actual rows=1 loops=1)
---    CTE v
---      ->  Result (actual rows=1 loops=1)
---    ->  Nested Loop (actual rows=200 loops=1)
---          ->  CTE Scan on v (actual rows=1 loops=1)
---          ->  Function Scan on generate_series (actual rows=200 loops=1)
---  Planning Time: 9.596 ms
---  Execution Time: 0.134 ms
--- (8 rows)
--- 
--- Time: 9.830 ms
---                                QUERY PLAN                               
--- ------------------------------------------------------------------------
---  Aggregate (actual rows=1 loops=1)
---    CTE v
---      ->  Result (actual rows=1 loops=1)
---    ->  Nested Loop (actual rows=200 loops=1)
---          ->  CTE Scan on v (actual rows=1 loops=1)
---          ->  Function Scan on generate_series (actual rows=200 loops=1)
---  Planning Time: 9.535 ms
---  Execution Time: 1269.232 ms
--- (8 rows)
--- 
--- Time: 1279.308 ms (00:01.279)
--- --- the results themselves
---  length  |            substr            | length  
--- ---------+------------------------------+---------
---  5000000 | 1:2500001-2500010 ACGTACGTAC | 5000012
--- (1 row)
--- 
--- Time: 6.853 ms
--- DROP TABLE
--- Time: 0.815 ms
 
 
--- Q1 - FIND THE CARRIERS (Harry)
+-- Test results (recorded on PostgreSQL 16.16).
+-- Basic component checks passed; GIN returned rows 1 and 2 as expected.
+-- Five-million-letter DNA benchmark, 200 repetitions:
+--   Stored value: length 0.173 ms; short slice 0.300 ms; full text 1301.644 ms.
+--   In memory:    length 0.140 ms; short slice 0.134 ms; full text 1269.232 ms.
+-- Small reads used fewer buffers than expanding the whole sequence.
+
+
+-- Q1: Pattern search
 -- Which wolves have genotype 1 at chromosome 2 positions 16002, 16008, 16016 and 16028?
--- Remember: make a pattern -> scan -> add GIN -> compare answers and speed.
--- Saved answer: wolves 12, 34, 77, 121, 182 and 255.
 -- GIN finds candidates; the matching operator checks them exactly.
+
+
 
 \set ON_ERROR_STOP on
 -- 1. Put 1 at the four required positions; ? ignores the others.
 \set pat '2:16002-16028 1?????1???????1???????????1'
+
 
 \echo === Q1 without GIN: the full scan is the correctness baseline
 -- 2. Run without GIN and save the matching wolves.
@@ -517,6 +380,7 @@ SELECT * FROM q1_seq ORDER BY id;
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT i.id, i.grp FROM individual i JOIN individual_genotype g ON g.ind_id = i.id
 WHERE i.species = 1 AND g.gt @> :'pat'::genotype ORDER BY i.id;
+
 
 \echo === Q1 with GIN
 -- 3. Add GIN and measure the same query.
@@ -537,6 +401,7 @@ SELECT i.id, i.grp FROM individual i JOIN individual_genotype g ON g.ind_id = i.
 WHERE i.species = 1 AND g.gt @> :'pat'::genotype ORDER BY i.id;
 RESET enable_seqscan;
 
+
 \echo === result sets must be identical (both lists below must be empty)
 -- 4. Both difference lists must be empty: the index must not change the answer.
 SELECT * FROM q1_seq EXCEPT ALL SELECT * FROM q1_idx;
@@ -545,6 +410,7 @@ SELECT (SELECT count(*) FROM q1_seq) AS seq_rows, (SELECT count(*) FROM q1_idx) 
 -- Also show the space used by the index and table.
 SELECT pg_size_pretty(pg_relation_size('individual_genotype_gin_idx')) AS gin_index,
        pg_size_pretty(pg_table_size('individual_genotype')) AS table_with_toast;
+
 
 -- Stop the script if the two answers differ.
 DO $$
@@ -557,141 +423,17 @@ BEGIN
 END $$;
 
 
--- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
-
--- === Q1 without GIN: the full scan is the correctness baseline
--- DROP INDEX
--- psql:/work/scripts/q1_carriers.sql:7: NOTICE:  index "individual_genotype_gin_idx" does not exist, skipping
--- SELECT 6
---  id  | grp 
--- -----+-----
---   12 |   1
---   34 |   1
---   77 |   1
---  121 |   1
---  182 |   2
---  255 |   2
--- (6 rows)
--- 
---                                                             QUERY PLAN                                                             
--- -----------------------------------------------------------------------------------------------------------------------------------
---  Sort  (cost=122.55..122.55 rows=1 width=6) (actual time=1.225..1.226 rows=6 loops=1)
---    Sort Key: i.id
---    Sort Method: quicksort  Memory: 25kB
---    Buffers: shared hit=3914
---    ->  Hash Join  (cost=111.28..122.54 rows=1 width=6) (actual time=1.198..1.224 rows=6 loops=1)
---          Hash Cond: (i.id = g.ind_id)
---          Buffers: shared hit=3914
---          ->  Seq Scan on individual i  (cost=0.00..9.75 rows=300 width=6) (actual time=0.003..0.019 rows=300 loops=1)
---                Filter: (species = 1)
---                Rows Removed by Filter: 240
---                Buffers: shared hit=3
---          ->  Hash  (cost=111.25..111.25 rows=2 width=4) (actual time=1.191..1.191 rows=6 loops=1)
---                Buckets: 1024  Batches: 1  Memory Usage: 9kB
---                Buffers: shared hit=3911
---                ->  Seq Scan on individual_genotype g  (cost=0.00..111.25 rows=2 width=4) (actual time=0.040..1.189 rows=6 loops=1)
---                      Filter: (gt @> '2:16002-16028 1?????1???????1???????????1'::genotype)
---                      Rows Removed by Filter: 1614
---                      Buffers: shared hit=3911
---  Planning:
---    Buffers: shared hit=12
---  Planning Time: 0.060 ms
---  Execution Time: 1.231 ms
--- (22 rows)
--- 
--- === Q1 with GIN
--- CREATE INDEX
--- ANALYZE
--- --- planner choice, default settings
---                                                                       QUERY PLAN                                                                       
--- -------------------------------------------------------------------------------------------------------------------------------------------------------
---  Sort  (cost=57.33..57.34 rows=1 width=6) (actual time=0.057..0.058 rows=6 loops=1)
---    Sort Key: i.id
---    Sort Method: quicksort  Memory: 25kB
---    Buffers: shared hit=36
---    ->  Hash Join  (cost=46.06..57.32 rows=1 width=6) (actual time=0.028..0.055 rows=6 loops=1)
---          Hash Cond: (i.id = g.ind_id)
---          Buffers: shared hit=36
---          ->  Seq Scan on individual i  (cost=0.00..9.75 rows=300 width=6) (actual time=0.003..0.020 rows=300 loops=1)
---                Filter: (species = 1)
---                Rows Removed by Filter: 240
---                Buffers: shared hit=3
---          ->  Hash  (cost=46.04..46.04 rows=2 width=4) (actual time=0.022..0.022 rows=6 loops=1)
---                Buckets: 1024  Batches: 1  Memory Usage: 9kB
---                Buffers: shared hit=33
---                ->  Bitmap Heap Scan on individual_genotype g  (cost=38.90..46.04 rows=2 width=4) (actual time=0.010..0.021 rows=6 loops=1)
---                      Recheck Cond: (gt @> '2:16002-16028 1?????1???????1???????????1'::genotype)
---                      Heap Blocks: exact=6
---                      Buffers: shared hit=33
---                      ->  Bitmap Index Scan on individual_genotype_gin_idx  (cost=0.00..38.90 rows=2 width=0) (actual time=0.005..0.005 rows=6 loops=1)
---                            Index Cond: (gt @> '2:16002-16028 1?????1???????1???????????1'::genotype)
---                            Buffers: shared hit=9
---  Planning:
---    Buffers: shared hit=34
---  Planning Time: 0.108 ms
---  Execution Time: 0.076 ms
--- (25 rows)
--- 
--- --- forced through the index
--- SET
--- SELECT 6
---                                                                    QUERY PLAN                                                                    
--- -------------------------------------------------------------------------------------------------------------------------------------------------
---  Sort  (cost=62.68..62.69 rows=1 width=6) (actual time=0.022..0.023 rows=6 loops=1)
---    Sort Key: i.id
---    Sort Method: quicksort  Memory: 25kB
---    Buffers: shared hit=51
---    ->  Nested Loop  (cost=39.19..62.67 rows=1 width=6) (actual time=0.009..0.021 rows=6 loops=1)
---          Buffers: shared hit=51
---          ->  Bitmap Heap Scan on individual_genotype g  (cost=38.90..46.04 rows=2 width=4) (actual time=0.008..0.015 rows=6 loops=1)
---                Recheck Cond: (gt @> '2:16002-16028 1?????1???????1???????????1'::genotype)
---                Heap Blocks: exact=6
---                Buffers: shared hit=33
---                ->  Bitmap Index Scan on individual_genotype_gin_idx  (cost=0.00..38.90 rows=2 width=0) (actual time=0.004..0.004 rows=6 loops=1)
---                      Index Cond: (gt @> '2:16002-16028 1?????1???????1???????????1'::genotype)
---                      Buffers: shared hit=9
---          ->  Memoize  (cost=0.29..8.30 rows=1 width=6) (actual time=0.001..0.001 rows=1 loops=6)
---                Cache Key: g.ind_id
---                Cache Mode: logical
---                Hits: 0  Misses: 6  Evictions: 0  Overflows: 0  Memory Usage: 1kB
---                Buffers: shared hit=18
---                ->  Index Scan using individual_pkey on individual i  (cost=0.28..8.29 rows=1 width=6) (actual time=0.000..0.000 rows=1 loops=6)
---                      Index Cond: (id = g.ind_id)
---                      Filter: (species = 1)
---                      Buffers: shared hit=18
---  Planning:
---    Buffers: shared hit=13
---  Planning Time: 0.042 ms
---  Execution Time: 0.029 ms
--- (26 rows)
--- 
--- RESET
--- === result sets must be identical (both lists below must be empty)
---  id | grp 
--- ----+-----
--- (0 rows)
--- 
---  id | grp 
--- ----+-----
--- (0 rows)
--- 
---  seq_rows | idx_rows 
--- ----------+----------
---         6 |        6
--- (1 row)
--- 
---  gin_index | table_with_toast 
--- -----------+------------------
---  944 kB    | 5488 kB
--- (1 row)
--- 
--- DO
+-- Q1 results (recorded run).
+-- Wolves: 12, 34, 77, 121, 182, 255. Both methods returned the same six rows.
+-- Plan summary without GIN: Seq Scan -> Hash Join -> Sort; 1.231 ms.
+-- Plan summary with GIN: Bitmap Index Scan -> Bitmap Heap Scan -> Hash Join -> Sort; 0.076 ms.
+-- The heap scan rechecks each candidate against the pattern.
+-- Forced-index run: Bitmap Index Scan -> Bitmap Heap Scan -> Nested Loop -> Sort; 0.029 ms.
+-- Index size: 944 kB. Table including TOAST: 5488 kB.
 
 
--- Q2 - FIND THE CLOSEST THREE WOLVES (Luqman)
+-- Q2: Closest wolves
 -- Which other wolves have the smallest genetic distance from wolf 1?
--- Remember: pair matching chromosomes -> combine distances -> sort smallest first.
--- Saved answer: wolves 7, 26 and 55. Wolf 1 and these three are in group 1.
 
 \set ON_ERROR_STOP on
 -- 1. Calculate one distance for each other wolf, using all shared chromosomes.
@@ -714,71 +456,15 @@ EXPLAIN (ANALYZE, BUFFERS)
 SELECT * FROM popgen_q2_distances ORDER BY distance NULLS LAST, other_id LIMIT 3;
 
 
--- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
-
--- CREATE VIEW
---  id | species | grp 
--- ----+---------+-----
---   1 |       1 |   1
--- (1 row)
--- 
---  other_id | other_group |       distance        
--- ----------+-------------+-----------------------
---         7 |           1 | 0.0014272121788772598
---        26 |           1 | 0.0014956490210297317
---        55 |           1 | 0.0020333952603199057
--- (3 rows)
--- 
---                                                                                                  QUERY PLAN                                                                                                 
--- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---  Limit  (cost=146.35..146.36 rows=3 width=14) (actual time=6.279..6.281 rows=3 loops=1)
---    Buffers: shared hit=17873
---    ->  Sort  (cost=146.35..146.38 rows=10 width=14) (actual time=6.279..6.280 rows=3 loops=1)
---          Sort Key: (genetic_distance(me_gt.gt, other_gt.gt)), other.id
---          Sort Method: top-N heapsort  Memory: 25kB
---          Buffers: shared hit=17873
---          ->  GroupAggregate  (cost=146.02..146.22 rows=10 width=14) (actual time=2.856..6.263 rows=299 loops=1)
---                Group Key: other.id
---                Buffers: shared hit=17873
---                ->  Sort  (cost=146.02..146.05 rows=10 width=824) (actual time=2.838..2.860 rows=897 loops=1)
---                      Sort Key: other.id
---                      Sort Method: quicksort  Memory: 243kB
---                      Buffers: shared hit=12556
---                      ->  Nested Loop  (cost=12.75..145.86 rows=10 width=824) (actual time=0.025..2.756 rows=897 loops=1)
---                            Join Filter: ((other_gt.ind_id <> me.id) AND (me.species = other.species))
---                            Rows Removed by Join Filter: 123
---                            Buffers: shared hit=12556
---                            ->  Index Scan using individual_pkey on individual me  (cost=0.28..8.29 rows=1 width=6) (actual time=0.001..0.002 rows=1 loops=1)
---                                  Index Cond: (id = 1)
---                                  Buffers: shared hit=3
---                            ->  Nested Loop  (cost=12.48..137.20 rows=24 width=834) (actual time=0.014..2.699 rows=1020 loops=1)
---                                  Buffers: shared hit=12553
---                                  ->  Hash Join  (cost=12.20..129.77 rows=24 width=826) (actual time=0.013..2.279 rows=1020 loops=1)
---                                        Hash Cond: (region(other_gt.gt) = region(me_gt.gt))
---                                        Buffers: shared hit=9493
---                                        ->  Seq Scan on individual_genotype other_gt  (cost=0.00..107.20 rows=1620 width=413) (actual time=0.001..0.074 rows=1620 loops=1)
---                                              Buffers: shared hit=91
---                                        ->  Hash  (cost=12.17..12.17 rows=3 width=413) (actual time=0.007..0.008 rows=3 loops=1)
---                                              Buckets: 1024  Batches: 1  Memory Usage: 9kB
---                                              Buffers: shared hit=12
---                                              ->  Index Scan using individual_genotype_ind_chrom on individual_genotype me_gt  (cost=0.28..12.17 rows=3 width=413) (actual time=0.001..0.001 rows=3 loops=1)
---                                                    Index Cond: (ind_id = 1)
---                                                    Buffers: shared hit=3
---                                  ->  Index Scan using individual_pkey on individual other  (cost=0.28..0.31 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=1020)
---                                        Index Cond: (id = other_gt.ind_id)
---                                        Buffers: shared hit=3060
---  Planning:
---    Buffers: shared hit=14
---  Planning Time: 0.113 ms
---  Execution Time: 6.292 ms
--- (40 rows)
--- 
+-- Q2 results (recorded run).
+-- Wolf 1 is in group 1. Closest wolves, all in group 1:
+--   7: 0.0014272122; 26: 0.0014956490; 55: 0.0020333953.
+-- Plan summary: join matching chromosomes -> GroupAggregate -> top-N Sort -> Limit.
+-- All 299 other wolves were compared. Execution time: 6.292 ms.
 
 
--- Q3 - COMPARE SERIAL AND PARALLEL WORK (Luqman)
+-- Q3: Parallel references
 -- Does building references with workers give the same answer, and is it faster?
--- Remember: build twice -> compare every reference -> compare plans and times.
--- Saved run: both made the same 9 references; 3 workers ran and took less time.
 -- Look for Workers Launched, Partial, Finalize and Execution Time in the plan.
 
 \set ON_ERROR_STOP on
@@ -818,117 +504,15 @@ SELECT count(*) AS equal_reference_rows FROM popgen_ref_serial;
 COMMIT;
 
 
--- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
-
--- BEGIN
--- SET
---                                                              QUERY PLAN                                                              
--- -------------------------------------------------------------------------------------------------------------------------------------
---  HashAggregate  (cost=117.62..117.83 rows=12 width=38) (actual time=79.829..81.212 rows=9 loops=1)
---    Output: i.species, reference(q.seq), (chrom(region(q.seq)))
---    Group Key: i.species, chrom(region(q.seq))
---    Batches: 1  Memory Usage: 3556kB
---    Buffers: shared hit=22334
---    ->  Hash Join  (cost=15.15..93.32 rows=3240 width=24) (actual time=0.072..4.622 rows=3240 loops=1)
---          Output: i.species, chrom(region(q.seq)), q.seq
---          Inner Unique: true
---          Hash Cond: (q.ind_id = i.id)
---          Buffers: shared hit=9767
---          ->  Seq Scan on public.individual_seq q  (cost=0.00..53.40 rows=3240 width=22) (actual time=0.003..0.219 rows=3240 loops=1)
---                Output: q.ind_id, q.copy, q.seq
---                Buffers: shared hit=21
---          ->  Hash  (cost=8.40..8.40 rows=540 width=6) (actual time=0.051..0.051 rows=540 loops=1)
---                Output: i.species, i.id
---                Buckets: 1024  Batches: 1  Memory Usage: 30kB
---                Buffers: shared hit=3
---                ->  Seq Scan on public.individual i  (cost=0.00..8.40 rows=540 width=6) (actual time=0.003..0.023 rows=540 loops=1)
---                      Output: i.species, i.id
---                      Buffers: shared hit=3
---  Planning:
---    Buffers: shared hit=124
---  Planning Time: 0.177 ms
---  Execution Time: 82.038 ms
--- (24 rows)
--- 
--- SET
--- SET
--- SET
---                                                                        QUERY PLAN                                                                        
--- ---------------------------------------------------------------------------------------------------------------------------------------------------------
---  Finalize HashAggregate  (cost=59.51..59.72 rows=12 width=38) (actual time=35.402..36.845 rows=9 loops=1)
---    Output: i.species, reference(q.seq), (chrom(region(q.seq)))
---    Group Key: i.species, (chrom(region(q.seq)))
---    Batches: 1  Memory Usage: 17683kB
---    Buffers: shared hit=22440
---    ->  Gather  (cost=55.34..59.15 rows=36 width=38) (actual time=23.440..27.533 rows=36 loops=1)
---          Output: i.species, (chrom(region(q.seq))), (PARTIAL reference(q.seq))
---          Workers Planned: 3
---          Workers Launched: 3
---          Buffers: shared hit=22440
---          ->  Partial HashAggregate  (cost=55.34..55.55 rows=12 width=38) (actual time=22.686..23.239 rows=9 loops=4)
---                Output: i.species, (chrom(region(q.seq))), PARTIAL reference(q.seq)
---                Group Key: i.species, chrom(region(q.seq))
---                Batches: 1  Memory Usage: 3556kB
---                Buffers: shared hit=22440
---                Worker 0:  actual time=22.954..23.550 rows=9 loops=1
---                  Batches: 1  Memory Usage: 3556kB
---                  Buffers: shared hit=6432
---                Worker 1:  actual time=22.128..22.667 rows=9 loops=1
---                  Batches: 1  Memory Usage: 3556kB
---                  Buffers: shared hit=5440
---                Worker 2:  actual time=22.358..22.838 rows=9 loops=1
---                  Batches: 1  Memory Usage: 3556kB
---                  Buffers: shared hit=5119
---                ->  Parallel Hash Join  (cost=8.06..47.50 rows=1045 width=24) (actual time=0.071..1.547 rows=810 loops=4)
---                      Output: i.species, chrom(region(q.seq)), q.seq
---                      Inner Unique: true
---                      Hash Cond: (q.ind_id = i.id)
---                      Buffers: shared hit=9873
---                      Worker 0:  actual time=0.062..1.820 rows=942 loops=1
---                        Buffers: shared hit=2875
---                      Worker 1:  actual time=0.063..1.460 rows=785 loops=1
---                        Buffers: shared hit=2403
---                      Worker 2:  actual time=0.057..1.506 rows=728 loops=1
---                        Buffers: shared hit=2232
---                      ->  Parallel Seq Scan on public.individual_seq q  (cost=0.00..31.45 rows=1045 width=22) (actual time=0.004..0.078 rows=810 loops=4)
---                            Output: q.ind_id, q.copy, q.seq
---                            Buffers: shared hit=21
---                            Worker 0:  actual time=0.003..0.087 rows=942 loops=1
---                              Buffers: shared hit=6
---                            Worker 1:  actual time=0.004..0.069 rows=785 loops=1
---                              Buffers: shared hit=5
---                            Worker 2:  actual time=0.005..0.071 rows=728 loops=1
---                              Buffers: shared hit=5
---                      ->  Parallel Hash  (cost=5.25..5.25 rows=225 width=6) (actual time=0.017..0.017 rows=135 loops=4)
---                            Output: i.species, i.id
---                            Buckets: 1024  Batches: 1  Memory Usage: 40kB
---                            Buffers: shared hit=3
---                            Worker 0:  actual time=0.006..0.006 rows=0 loops=1
---                            Worker 1:  actual time=0.006..0.006 rows=0 loops=1
---                            Worker 2:  actual time=0.005..0.006 rows=0 loops=1
---                            ->  Parallel Seq Scan on public.individual i  (cost=0.00..5.25 rows=225 width=6) (actual time=0.003..0.023 rows=540 loops=1)
---                                  Output: i.species, i.id
---                                  Buffers: shared hit=3
---  Planning:
---    Buffers: shared hit=30
---  Planning Time: 0.135 ms
---  Execution Time: 37.440 ms
--- (58 rows)
--- 
--- DO
---  equal_reference_rows 
--- ----------------------
---                     9
--- (1 row)
--- 
--- COMMIT
+-- Q3 results (recorded run).
+-- Both versions produced the same 9 references.
+-- Serial plan summary: Seq Scan -> Hash Join -> HashAggregate; 82.038 ms.
+-- Parallel plan summary: Parallel Scan/Join -> Partial Aggregate -> Gather -> Finalize; 37.440 ms.
+-- Three workers launched. Parallel execution was faster in this run.
 
 
--- Q4 - FIND THE MOST MISSING DATA (Mouaaz)
+-- Q4: Missing data
 -- Which five animals have the highest proportion of unknown genotype positions?
--- Remember: count ? -> add across chromosomes -> divide -> sort largest first.
--- Saved answer: 40, 44, 42, 41 and 43; all are wolves in group 1.
--- That is a shared label; this query does not explain the cause.
 
 \set ON_ERROR_STOP on
 -- 1. Calculate totals for each animal across all its chromosomes.
@@ -957,74 +541,20 @@ FROM popgen_q4_totals GROUP BY species, grp ORDER BY species, grp;
 DROP VIEW popgen_q4_totals;
 
 
--- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
-
--- CREATE VIEW
---                                                                          QUERY PLAN                                                                          
--- -------------------------------------------------------------------------------------------------------------------------------------------------------------
---  Limit  (cost=249.92..249.94 rows=5 width=83) (actual time=4.873..4.875 rows=5 loops=1)
---    Buffers: shared hit=7466
---    ->  Sort  (cost=249.92..253.97 rows=1620 width=83) (actual time=4.872..4.873 rows=5 loops=1)
---          Sort Key: ((sum(c.n_unknown) / (NULLIF(sum(length(g.gt)), 0))::numeric)) DESC NULLS LAST, i.id
---          Sort Method: top-N heapsort  Memory: 25kB
---          Buffers: shared hit=7466
---          ->  HashAggregate  (cost=190.62..223.02 rows=1620 width=83) (actual time=4.707..4.797 rows=540 loops=1)
---                Group Key: i.id, s.name
---                Batches: 1  Memory Usage: 193kB
---                Buffers: shared hit=7460
---                ->  Nested Loop  (cost=16.22..170.37 rows=1620 width=428) (actual time=0.093..3.615 rows=1620 loops=1)
---                      Buffers: shared hit=3938
---                      ->  Hash Join  (cost=16.22..137.96 rows=1620 width=420) (actual time=0.067..0.463 rows=1620 loops=1)
---                            Hash Cond: (i.species = s.id)
---                            Buffers: shared hit=95
---                            ->  Hash Join  (cost=15.15..126.64 rows=1620 width=417) (actual time=0.060..0.336 rows=1620 loops=1)
---                                  Hash Cond: (g.ind_id = i.id)
---                                  Buffers: shared hit=94
---                                  ->  Seq Scan on individual_genotype g  (cost=0.00..107.20 rows=1620 width=413) (actual time=0.003..0.103 rows=1620 loops=1)
---                                        Buffers: shared hit=91
---                                  ->  Hash  (cost=8.40..8.40 rows=540 width=8) (actual time=0.053..0.053 rows=540 loops=1)
---                                        Buckets: 1024  Batches: 1  Memory Usage: 30kB
---                                        Buffers: shared hit=3
---                                        ->  Seq Scan on individual i  (cost=0.00..8.40 rows=540 width=8) (actual time=0.002..0.024 rows=540 loops=1)
---                                              Buffers: shared hit=3
---                            ->  Hash  (cost=1.03..1.03 rows=3 width=7) (actual time=0.003..0.004 rows=3 loops=1)
---                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB
---                                  Buffers: shared hit=1
---                                  ->  Seq Scan on species s  (cost=0.00..1.03 rows=3 width=7) (actual time=0.002..0.002 rows=3 loops=1)
---                                        Buffers: shared hit=1
---                      ->  Function Scan on counts c  (cost=0.00..0.01 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=1620)
---                            Buffers: shared hit=3843
---  Planning:
---    Buffers: shared hit=327 read=2
---  Planning Time: 0.427 ms
---  Execution Time: 5.059 ms
--- (36 rows)
--- 
---  ind_id | species | grp | unknown_positions | total_positions |     unknown_share      
--- --------+---------+-----+-------------------+-----------------+------------------------
---      40 | wolf    |   1 |              5072 |           90000 | 0.05635555555555555556
---      44 | wolf    |   1 |              5007 |           90000 | 0.05563333333333333333
---      42 | wolf    |   1 |              5005 |           90000 | 0.05561111111111111111
---      41 | wolf    |   1 |              4941 |           90000 | 0.05490000000000000000
---      43 | wolf    |   1 |              4933 |           90000 | 0.05481111111111111111
--- (5 rows)
--- 
---  species | grp | individuals | mean_individual_unknown_share 
--- ---------+-----+-------------+-------------------------------
---  fox     |   1 |          60 |                      0.017036
---  fox     |   2 |          60 |                      0.016995
---  jackal  |   1 |          60 |                      0.017028
---  jackal  |   2 |          60 |                      0.017001
---  wolf    |   1 |         150 |                      0.018292
---  wolf    |   2 |         150 |                      0.016968
--- (6 rows)
--- 
--- DROP VIEW
+-- Q4 results (recorded run).
+-- Animal | Unknown / total | Missing share (rounded)
+-- 40     | 5072 / 90000    | 5.6356%
+-- 44     | 5007 / 90000    | 5.5633%
+-- 42     | 5005 / 90000    | 5.5611%
+-- 41     | 4941 / 90000    | 5.4900%
+-- 43     | 4933 / 90000    | 5.4811%
+-- All five are wolves in group 1; the query does not establish a cause.
+-- Mean animal shares by group: fox 1/2 = 1.7036%/1.6995%; jackal = 1.7028%/1.7001%; wolf = 1.8292%/1.6968%.
+-- Plan summary: joins -> counts() -> HashAggregate -> top-N Sort -> Limit; 5.059 ms.
 
 
--- Q5 - MEASURE COMPRESSION (Yanis)
+-- Q5: Compression
 -- For each species, how much space do DNA and genotypes use compared with text?
--- Remember: stored bytes versus text bytes -> compare species -> try worst cases.
 -- DNA uses packed bases; genotypes use runs. Many short runs can cost more than text.
 -- A text_over_stored ratio above 1 means our stored value uses less space.
 
@@ -1123,83 +653,15 @@ FROM (VALUES
 \endif
 
 
--- SAVED ANSWER AND QUERY PLAN: compare with your run; timings will vary.
+-- Q5 results (recorded run; sizes rounded by PostgreSQL).
+-- Species | DNA stored / text | Genotype stored / text
+-- wolf    | 13 MB / 52 MB     | 3135 kB / 26 MB
+-- fox     | 4854 kB / 18 MB   | 1011 kB / 9377 kB
+-- jackal  | 3417 kB / 13 MB   | 723 kB / 6567 kB
+-- Text/stored ratios: DNA 3.82, 3.86, 3.84; genotype 8.4, 9.3, 9.1.
+-- Plan summaries: scans -> Hash Join -> HashAggregate.
+-- Execution times: DNA 71.605 ms; genotype 5.644 ms.
+-- For 1000 positions: all-zero genotype = 28 bytes; alternating 01 = 8020 bytes; text = 1009 bytes.
+-- DNA with isolated Ns = 4270 bytes versus 1009 as text. Many short runs can lose space.
 
--- === Q5a. individual_seq (dna) per species
---                                        QUERY PLAN                                       
--- ----------------------------------------------------------------------------------------
---  HashAggregate (actual time=71.342..71.344 rows=3 loops=1)
---    Group Key: i.species
---    Batches: 1  Memory Usage: 24kB
---    Buffers: shared hit=12614
---    ->  Hash Join (actual time=0.066..0.617 rows=3240 loops=1)
---          Hash Cond: (q.ind_id = i.id)
---          Buffers: shared hit=24
---          ->  Seq Scan on individual_seq q (actual time=0.005..0.160 rows=3240 loops=1)
---                Buffers: shared hit=21
---          ->  Hash (actual time=0.054..0.055 rows=540 loops=1)
---                Buckets: 1024  Batches: 1  Memory Usage: 30kB
---                Buffers: shared hit=3
---                ->  Seq Scan on individual i (actual time=0.004..0.026 rows=540 loops=1)
---                      Buffers: shared hit=3
---  Planning:
---    Buffers: shared hit=224
---  Planning Time: 0.332 ms
---  Execution Time: 71.605 ms
--- 
---  species | n_values | letters  | dna_stored | dna_text | text_over_stored | bits_per_letter | raw_text_column 
--- ---------+----------+----------+------------+----------+------------------+-----------------+-----------------
---  wolf    |     1800 | 54000000 | 13 MB      | 52 MB    |             3.82 |           2.092 | 19 MB
---  fox     |      480 | 19200000 | 4854 kB    | 18 MB    |             3.86 |           2.071 | 6761 kB
---  jackal  |      960 | 13440000 | 3417 kB    | 13 MB    |             3.84 |           2.083 | 4912 kB
--- 
--- === where the dna bytes go: 16-byte header, 8 bytes per N run, 2 bits per letter
---  species | avg_n_runs_per_copy | avg_n_letters_per_copy | pct_bytes_in_n_runs 
--- ---------+---------------------+------------------------+---------------------
---  wolf    |                41.3 |                  489.6 |                4.21
---  fox     |                42.3 |                  640.3 |                3.27
---  jackal  |                16.1 |                  224.1 |                3.53
--- 
--- === dna: when the packing loses (isolated N cost 8 bytes each, a letter costs 1 byte in text)
---       label       | letters | stored | text_form 
--- ------------------+---------+--------+-----------
---  no N             |    1000 |    270 |      1009
---  one run of 100 N |    1000 |    278 |      1009
---  every 2nd is N   |    1000 |   4270 |      1009
---  all N            |    1000 |    278 |      1009
--- 
--- === Q5b. individual_genotype per species
---                                          QUERY PLAN                                         
--- --------------------------------------------------------------------------------------------
---  HashAggregate (actual time=5.629..5.630 rows=3 loops=1)
---    Group Key: i.species
---    Batches: 1  Memory Usage: 24kB
---    Buffers: shared hit=3937
---    ->  Hash Join (actual time=0.045..0.341 rows=1620 loops=1)
---          Hash Cond: (g.ind_id = i.id)
---          Buffers: shared hit=94
---          ->  Seq Scan on individual_genotype g (actual time=0.001..0.097 rows=1620 loops=1)
---                Buffers: shared hit=91
---          ->  Hash (actual time=0.042..0.042 rows=540 loops=1)
---                Buckets: 1024  Batches: 1  Memory Usage: 30kB
---                Buffers: shared hit=3
---                ->  Seq Scan on individual i (actual time=0.002..0.020 rows=540 loops=1)
---                      Buffers: shared hit=3
---  Planning:
---    Buffers: shared hit=62
---  Planning Time: 0.132 ms
---  Execution Time: 5.644 ms
--- 
---  species | n_values | positions | gt_stored | gt_text | text_over_stored | bits_per_position 
--- ---------+----------+-----------+-----------+---------+------------------+-------------------
---  wolf    |      900 |  27000000 | 3135 kB   | 26 MB   |              8.4 |            0.9513
---  fox     |      240 |   9600000 | 1011 kB   | 9377 kB |              9.3 |            0.8631
---  jackal  |      480 |   6720000 | 723 kB    | 6567 kB |              9.1 |            0.8819
--- 
--- === genotype: when run-length encoding loses (many short runs)
---      label      | stored | text_form 
--- ----------------+--------+-----------
---  all 0          |     28 |      1009
---  ten 1 in 0     |    180 |      1009
---  alternating 01 |   8020 |      1009
--- 
+

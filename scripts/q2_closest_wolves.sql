@@ -1,4 +1,4 @@
--- Luqman's Q2, made executable for the integrated pipeline.
+-- Q2: Find the three wolves closest to wolf 1.
 \set ON_ERROR_STOP on
 CREATE OR REPLACE TEMP VIEW popgen_q2_distances AS
 SELECT other.id AS other_id, other.grp AS other_group,

@@ -4,11 +4,6 @@
 #   make install         copy them into the PostgreSQL installation
 #   make installcheck    run the regression tests in tests/ against a running server
 #
-# Owner: Harry (build wiring).  Each component owner adds:
-#   - its object file(s) to OBJS,
-#   - its SQL fragment to SQL_PARTS (explicit order: types before their users),
-#   - its regression test name(s) to REGRESS.
-# Bootstrapped by YANIS with the region/DNA component.
 
 EXTENSION   = popgen
 MODULE_big  = popgen

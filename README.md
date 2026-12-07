@@ -67,29 +67,3 @@ The instructor check replaces its scratch database, `dna_check`.
 `results/tests-and-queries.sql` contains the combined tests and Q1–Q5 queries.
 Run SQL files with `psql`; they contain commands a browser SQL editor cannot run.
 The dataset and technical presentation are separate from this source ZIP.
-
-## Alternative: run without Docker
-
-Use a running PostgreSQL 16 server on Linux or WSL, with matching server
-headers, PGXS, a C compiler and GNU Make. Make sure PostgreSQL 16's `pg_config`
-is on PATH. Use a database role allowed to create databases and install the
-extension; set `PGUSER`, `PGHOST` and `PGPORT` if needed.
-
-From the extracted `pg-popgen` folder:
-
-```sh
-make
-sudo make install
-make installcheck
-sh scripts/run_course.sh /absolute/path/to/genomics-dataset popgen_submission
-psql -X -d postgres -v ext=popgen -f tests/check.sql
-```
-
-Replace the dataset path with your extracted course dataset folder.
-`popgen_submission` must be a new database name. `make installcheck` recreates
-`contrib_regression`; the instructor check recreates `dna_check`.
-Expect 22 PASS lines and no FAIL, MISSING or ERROR from the instructor check;
-exit code 0 alone does not confirm its checks passed.
-
-These manual commands show results in the terminal. The automatic output files
-and final-answer report are created by the Docker runner above.

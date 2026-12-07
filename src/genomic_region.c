@@ -1,9 +1,4 @@
-/*
- * genomic_region.c -- the genomic_region type: input/output, accessors, operators.
- *
- * Owner: YANIS.  See include/region.h for the representation and the coordinate
- * contract.
- */
+// genomic_region.c, the genomic_region type: input/output, accessors, operators.
 #include "postgres.h"
 
 #include <ctype.h>
@@ -16,14 +11,7 @@
 
 #include "region.h"
 
-/* ------------------------------------------------------------------------
- * C helpers (shared with dna.c and the other modules)
- * ------------------------------------------------------------------------ */
 
-/*
- * Read one positive decimal integer (no sign, no spaces) that fits in int32.
- * Returns false if there is no digit or if the value overflows.
- */
 static bool
 parse_int32(const char **p, int32 *out)
 {
@@ -88,7 +76,7 @@ region_parse(const char *str, const char **endptr, const char *whole,
 			goto syntax;
 	}
 	else
-		end = start;			/* '2:7' is '2:7-7' */
+		end = start;			// '2:7' is '2:7-7'  
 
 	if (chrom == 0 || start == 0 || start > end)
 	{
@@ -146,10 +134,6 @@ region_check_inside(const GenomicRegion *outer, const GenomicRegion *inner)
 						region_to_cstring(inner), region_to_cstring(outer))));
 }
 
-/* ------------------------------------------------------------------------
- * Type input / output
- * ------------------------------------------------------------------------ */
-
 PG_FUNCTION_INFO_V1(genomic_region_in);
 Datum
 genomic_region_in(PG_FUNCTION_ARGS)
@@ -178,7 +162,7 @@ genomic_region_out(PG_FUNCTION_ARGS)
 	PG_RETURN_CSTRING(region_to_cstring(r));
 }
 
-/* Binary I/O (COPY ... BINARY): three int4, validated again on receive. */
+// Binary I/O (COPY ... BINARY): three int4, validated again on receive.  
 PG_FUNCTION_INFO_V1(genomic_region_recv);
 Datum
 genomic_region_recv(PG_FUNCTION_ARGS)
@@ -207,11 +191,8 @@ genomic_region_send(PG_FUNCTION_ARGS)
 	PG_RETURN_BYTEA_P(pq_endtypsend(&buf));
 }
 
-/* ------------------------------------------------------------------------
- * Constructor and accessors
- * ------------------------------------------------------------------------ */
 
-/* genomic_region(chrom, start, end) */
+// genomic_region(chrom, start, end)  
 PG_FUNCTION_INFO_V1(genomic_region_make);
 Datum
 genomic_region_make(PG_FUNCTION_ARGS)
@@ -243,7 +224,7 @@ genomic_region_end(PG_FUNCTION_ARGS)
 	PG_RETURN_INT32(PG_GETARG_GENOMIC_REGION_P(0)->end);
 }
 
-/* length(genomic_region): number of positions, end - start + 1 */
+// length(genomic_region): number of positions, end - start + 1  
 PG_FUNCTION_INFO_V1(genomic_region_length);
 Datum
 genomic_region_length(PG_FUNCTION_ARGS)
@@ -251,9 +232,6 @@ genomic_region_length(PG_FUNCTION_ARGS)
 	PG_RETURN_INT32(region_length(PG_GETARG_GENOMIC_REGION_P(0)));
 }
 
-/* ------------------------------------------------------------------------
- * Operators
- * ------------------------------------------------------------------------ */
 
 #define REGION_BOOL_FN(name, expr) \
 PG_FUNCTION_INFO_V1(name); \
@@ -275,7 +253,7 @@ REGION_BOOL_FN(genomic_region_le, region_cmp_internal(a, b) <= 0)
 REGION_BOOL_FN(genomic_region_gt, region_cmp_internal(a, b) > 0)
 REGION_BOOL_FN(genomic_region_ge, region_cmp_internal(a, b) >= 0)
 
-/* btree support: lets ORDER BY, GROUP BY, DISTINCT and merge joins use regions */
+// btree support: lets ORDER BY, GROUP BY, DISTINCT and merge joins use regions  
 PG_FUNCTION_INFO_V1(genomic_region_cmp);
 Datum
 genomic_region_cmp(PG_FUNCTION_ARGS)
@@ -284,7 +262,7 @@ genomic_region_cmp(PG_FUNCTION_ARGS)
 										PG_GETARG_GENOMIC_REGION_P(1)));
 }
 
-/* hash support: lets = be used in hash joins and hash aggregation */
+// hash support: lets = be used in hash joins and hash aggregation  
 PG_FUNCTION_INFO_V1(genomic_region_hash);
 Datum
 genomic_region_hash(PG_FUNCTION_ARGS)

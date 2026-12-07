@@ -1,2 +1,0 @@
-Validated 3240 copies; wrote 9 oracle references to local oracle-reference.tsv
-PASS: all 9 actual references match independent raw-text oracle

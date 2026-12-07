@@ -40,6 +40,6 @@ data/local/*
 results/local/*
 !results/local/.gitkeep
 
-# Generated extension script (assembled by make from sql/parts)
+# Generated extension script (assembled by make from sql)
 sql/popgen--1.0.sql
 tests/results/

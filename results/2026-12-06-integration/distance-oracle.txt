@@ -1,2 +1,0 @@
-PASS: all 299 wolf-1 distances match independent raw-text arithmetic
-Closest three: [(7, (1, 0.0014272121788772598)), (26, (1, 0.0014956490210297317)), (55, (1, 0.0020333952603199057))]

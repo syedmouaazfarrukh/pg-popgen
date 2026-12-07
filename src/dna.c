@@ -1,15 +1,4 @@
-/*
- * dna.c -- the dna type: 2-bit packed letters plus a list of N runs.
- *
- * Owner: YANIS.  The layout and the helper contracts are described in include/dna.h.
- *
- * The functions that must not unpack the whole sequence (length, region, substr)
- * never call PG_DETOAST_DATUM on their argument: they use
- * PG_DETOAST_DATUM_SLICE, which for a value stored out of line (TOAST) fetches only
- * the chunks covering the requested byte range.  The type is declared with
- * STORAGE = external so that TOAST never compresses it: a compressed value would
- * have to be decompressed from its beginning to reach any slice.
- */
+// dna.c, the dna type: 2-bit packed letters plus a list of N runs.
 #include "postgres.h"
 
 #include "access/detoast.h"
@@ -51,11 +40,7 @@ dna_letter_code(char c)
 	}
 }
 
-/* ------------------------------------------------------------------------
- * Building values
- * ------------------------------------------------------------------------ */
-
-/* Allocate a zeroed value for region r with room for nnruns N runs. */
+ //  Allocate a zeroed value for region r with room for nnruns N runs.  
 static Dna *
 dna_alloc(const GenomicRegion *r, int32 nnruns)
 {
@@ -77,12 +62,6 @@ dna_alloc(const GenomicRegion *r, int32 nnruns)
 	return d;
 }
 
-/*
- * Build from letters (already checked to be exactly region_length(r) long).
- * Two passes: the first validates the letters and counts the N runs (so the
- * value is allocated once, at its final size), the second packs.
- * `what` is used in the error message ("input" text for dna_in).
- */
 static Dna *
 dna_from_letters(const GenomicRegion *r, const char *s, int32 n, const char *what)
 {
@@ -177,11 +156,7 @@ dna_from_codes(const GenomicRegion *r, const uint8 *codes)
 	return d;
 }
 
-/* ------------------------------------------------------------------------
- * Reading values
- * ------------------------------------------------------------------------ */
-
-/* Index of the first run that ends after offset `off` (nruns if none). */
+ //  Index of the first run that ends after offset `off` (nruns if none).  
 static int32
 first_run_ending_after(const DnaNRun *runs, int32 nruns, int32 off)
 {
@@ -232,7 +207,7 @@ dna_decode(const Dna *d, int32 from, int32 n, uint8 *out)
 
 		out[i] = (bases[p >> 2] >> ((p & 3) << 1)) & 3;
 	}
-	/* overlay the N runs that intersect [from, from + n) */
+	 //  overlay the N runs that intersect [from, from + n)  
 	for (k = first_run_ending_after(runs, d->h.nnruns, from);
 		 k < d->h.nnruns && runs[k].off < from + n; k++)
 	{
@@ -243,11 +218,7 @@ dna_decode(const Dna *d, int32 from, int32 n, uint8 *out)
 	}
 }
 
-/*
- * Fetch `len` bytes of the value at byte offset `off` (counted after the varlena
- * header), reading from TOAST only what is needed.  Returns a 4-byte-header
- * varlena whose VARDATA holds those bytes (aligned, palloc'd).
- */
+  
 static struct varlena *
 fetch_bytes(Datum datum, int32 off, int32 len)
 {
@@ -299,8 +270,8 @@ dna_fetch_slice(Datum datum, const GenomicRegion *r)
 	off0 = r->start - h.start;
 	n = region_length(r);
 
-	/* N runs: the table is small (a few hundred bytes); read it and keep the
-	 * runs that intersect [off0, off0 + n). */
+	 //  N runs: the table is small (a few hundred bytes); read it and keep the
+	 // runs that intersect [off0, off0 + n).  
 	if (h.nnruns > 0)
 	{
 		runs_v = fetch_bytes(datum, DNA_HDRSZ, h.nnruns * (int32) sizeof(DnaNRun));
@@ -310,7 +281,7 @@ dna_fetch_slice(Datum datum, const GenomicRegion *r)
 			nout++;
 	}
 
-	/* the bytes holding the bases of [off0, off0 + n), plus one for the shift */
+	 //  the bytes holding the bases of [off0, off0 + n), plus one for the shift  
 	byte_from = off0 >> 2;
 	byte_count = (int32) (DNA_BASES_BYTES((Size) off0 + n) - byte_from);
 	bases_v = fetch_bytes(datum,
@@ -337,7 +308,7 @@ dna_fetch_slice(Datum datum, const GenomicRegion *r)
 		}
 	}
 
-	/* copy the 2-bit codes, realigning them so that offset off0 becomes 0 */
+	 //  copy the 2-bit codes, realigning them so that offset off0 becomes 0  
 	out_bytes = DNA_BASES_BYTES(n);
 	shift = (off0 & 3) << 1;
 	if (shift == 0)
@@ -352,7 +323,7 @@ dna_fetch_slice(Datum datum, const GenomicRegion *r)
 			dst[j] = lo | hi;
 		}
 	}
-	/* keep the encoding canonical: clear bits after the last position */
+	 //  keep the encoding canonical: clear bits after the last position  
 	if (n & 3)
 		dst[out_bytes - 1] &= (uint8) ((1 << ((n & 3) << 1)) - 1);
 
@@ -361,10 +332,6 @@ dna_fetch_slice(Datum datum, const GenomicRegion *r)
 	pfree(bases_v);
 	return res;
 }
-
-/* ------------------------------------------------------------------------
- * Type input / output
- * ------------------------------------------------------------------------ */
 
 PG_FUNCTION_INFO_V1(dna_in);
 Datum
@@ -431,11 +398,7 @@ dna_out(PG_FUNCTION_ARGS)
 	PG_RETURN_CSTRING(buf.data);
 }
 
-/* ------------------------------------------------------------------------
- * SQL functions
- * ------------------------------------------------------------------------ */
-
-/* dna(r genomic_region, letters text) -> dna */
+ //  dna(r genomic_region, letters text) -> dna  
 PG_FUNCTION_INFO_V1(dna_make);
 Datum
 dna_make(PG_FUNCTION_ARGS)
@@ -452,7 +415,7 @@ dna_make(PG_FUNCTION_ARGS)
 	PG_RETURN_DNA_P(dna_from_letters(r, VARDATA_ANY(t), (int32) n, "the letters"));
 }
 
-/* region(dna) -> genomic_region: reads the 16-byte header only */
+ //  region(dna) -> genomic_region: reads the 16-byte header only  
 PG_FUNCTION_INFO_V1(dna_region_fn);
 Datum
 dna_region_fn(PG_FUNCTION_ARGS)
@@ -467,7 +430,7 @@ dna_region_fn(PG_FUNCTION_ARGS)
 	PG_RETURN_GENOMIC_REGION_P(r);
 }
 
-/* length(dna) -> int: reads the 16-byte header only */
+ //  length(dna) -> int: reads the 16-byte header only  
 PG_FUNCTION_INFO_V1(dna_length_fn);
 Datum
 dna_length_fn(PG_FUNCTION_ARGS)
@@ -478,7 +441,7 @@ dna_length_fn(PG_FUNCTION_ARGS)
 	PG_RETURN_INT32(h.end - h.start + 1);
 }
 
-/* substr(dna, r genomic_region) -> dna: reads only the bytes of r */
+ //  substr(dna, r genomic_region) -> dna: reads only the bytes of r  
 PG_FUNCTION_INFO_V1(dna_substr);
 Datum
 dna_substr(PG_FUNCTION_ARGS)
@@ -487,7 +450,7 @@ dna_substr(PG_FUNCTION_ARGS)
 									PG_GETARG_GENOMIC_REGION_P(1)));
 }
 
-/* get(dna, pos int) -> text: the letter at an absolute position (one-letter slice) */
+ //  get(dna, pos int) -> text: the letter at an absolute position (one-letter slice)  
 PG_FUNCTION_INFO_V1(dna_get);
 Datum
 dna_get(PG_FUNCTION_ARGS)
@@ -509,8 +472,8 @@ dna_get(PG_FUNCTION_ARGS)
 	PG_RETURN_TEXT_P(cstring_to_text_with_len(&c, 1));
 }
 
-/* dna = dna: same region and same letters.  The encoding is canonical, so the
- * bytes can be compared directly. */
+ //  dna = dna: same region and same letters.  The encoding is canonical, so the
+ // bytes can be compared directly.  
 static bool
 dna_equal_internal(FunctionCallInfo fcinfo)
 {

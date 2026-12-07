@@ -5,11 +5,11 @@
 #include "access/stratnum.h"
 #include "utils/memutils.h"
 
-/* Strategy number of the operator genotype @> genotype in the GIN operator class. */
+// Strategy number of the operator genotype @> genotype in the GIN operator class. 
 #define GENOTYPE_GIN_CONTAINS_STRATEGY 1
 
-/* One GIN key: (chromosome, absolute position, value 1 or 2) packed in 64 bits:
- * [ chromosome : 31 bits | position : 31 bits | value : 2 bits ]. */
+// One GIN key: (chromosome, absolute position, value 1 or 2) packed in 64 bits:
+// [ chromosome : 31 bits | position : 31 bits | value : 2 bits ].  
 static inline int64
 genotype_gin_key(int32 chrom, int32 pos, int32 value)
 {
@@ -18,7 +18,7 @@ genotype_gin_key(int32 chrom, int32 pos, int32 value)
                     (uint64) value);
 }
 
-/* Number of GIN keys of a genotype: one per position whose value is 1 or 2. */
+// Number of GIN keys of a genotype: one per position whose value is 1 or 2.  
 static int64
 genotype_gin_count_keys(const Genotype *g)
 {
@@ -37,11 +37,7 @@ genotype_gin_count_keys(const Genotype *g)
     }
     return n;
 }
-
-/*
- * Keys of a genotype, used for stored values and for query patterns alike.
- * Sets *nkeys and returns NULL when there is no key.
- */
+  
 static Datum *
 genotype_gin_extract_keys(const Genotype *g, int32 *nkeys)
 {
@@ -84,7 +80,7 @@ genotype_gin_extract_keys(const Genotype *g, int32 *nkeys)
     return keys;
 }
 
-/* GIN support function 2: extractValue(genotype, internal, internal) */
+// GIN support function 2: extractValue(genotype, internal, internal)  
 PG_FUNCTION_INFO_V1(genotype_gin_extract_value);
 
 Datum
@@ -99,11 +95,7 @@ genotype_gin_extract_value(PG_FUNCTION_ARGS)
     PG_RETURN_POINTER(keys);
 }
 
-/*
- * GIN support function 3: extractQuery.
- * A pattern with no key (only 0 and ?) cannot narrow the search, so the whole
- * index must be scanned: GIN_SEARCH_MODE_ALL. The recheck then decides.
- */
+  
 PG_FUNCTION_INFO_V1(genotype_gin_extract_query);
 
 Datum
@@ -126,12 +118,6 @@ genotype_gin_extract_query(PG_FUNCTION_ARGS)
     PG_RETURN_POINTER(keys);
 }
 
-/*
- * GIN support function 4: consistent.
- * The keys only prove that every required 1 or 2 is present. Required zeros,
- * region bounds and exact meaning are checked by the recheck, so *recheck is
- * always true.
- */
 PG_FUNCTION_INFO_V1(genotype_gin_consistent);
 
 Datum

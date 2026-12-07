@@ -1,11 +1,4 @@
-/* Mouaaz: public run API for genotype construction, distance and GIN.
- * SQL positions are absolute/inclusive; offsets below are relative/0-based.
- * Genotype pointers must be fully detoasted. Iterators borrow their input;
- * the input must outlive the iterator. Builders allocate in the current memory
- * context; finish transfers a new palloc'd value to the caller and frees scratch.
- * No consumer should depend on run byte layout: use these helpers.
- */
-
+// functions for genotype construction
  
 #ifndef POPGEN_GENOTYPE_H
 #define POPGEN_GENOTYPE_H
@@ -13,7 +6,7 @@
 
 #include "postgres.h" //PostgreSQL: Provides core types and definitions, such as `int32`.
 #include "fmgr.h" //PostgreSQL: Provides the C-function interface and argument/return macros.
-#include "region.h" //YANIS: Defines `GenomicRegion`, which holds the chromosome, start and end.
+#include "region.h" // Defines `GenomicRegion`, which holds the chromosome, start and end.
 
 //GENOTYPE_UNKNOWN is a constant value used to represent an unknown genotype.
 #define GENOTYPE_UNKNOWN 3 
@@ -31,7 +24,7 @@ typedef struct GenotypeRun
 typedef struct Genotype
 {
     int32 vl_len_;          // PostgreSQL’s variable-length storage header
-    GenomicRegion region;   // YANIS: The region of the genotype. (C -> Start -> End)
+    GenomicRegion region;   // The region of the genotype. (C -> Start -> End)
     int32 nruns;            // The number of runs in the genotype.
     GenotypeRun runs[FLEXIBLE_ARRAY_MEMBER]; // The runs of the genotype.
 } Genotype;
@@ -84,7 +77,7 @@ static inline void genotype_iter_init(
         it->offset = 0; 
     }
 
-/* Returns false at end. Copies run value/length and its starting offset. */
+// Returns false at end. Copies run value/length and its starting offset
 static inline bool genotype_iter_next(
     GenotypeIter *it, 
     int32 *offset,
@@ -112,7 +105,7 @@ static inline bool genotype_iter_next(
     }
 
 
-//GenotypeBuilder is a struct that holds the region, runs, capacity, number of runs, and length.
+//GenotypeBuilder is a struct that holds the region, runs, capacity, number of runs, and length
 typedef struct GenotypeBuilder
 {
     GenomicRegion region;
@@ -125,12 +118,12 @@ typedef struct GenotypeBuilder
 
 extern void genotype_builder_init(GenotypeBuilder *b, const GenomicRegion *r);
 
-/* Appends a positive-length run, merges equal neighbours, rejects overflow. */
+// Appends a positive-length run, merges equal neighbours, rejects overflow
 extern void genotype_builder_append(GenotypeBuilder *b, int32 value, int32 length);
-/* Requires exact region coverage; consumes builder (do not reuse after finish). */
+// Requires exact region coverage; consumes builder (do not reuse after finish)
 
 extern Genotype *genotype_builder_finish(GenotypeBuilder *b);
-/* Exact truth predicate, shared by SQL @> and any GIN heap recheck. */
+// Exact truth predicate, shared by SQL @> and any GIN heap rechec
 
 extern bool genotype_matches(const Genotype *g, const Genotype *pattern);
 

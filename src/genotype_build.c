@@ -1,23 +1,9 @@
-/* Mouaaz: two DNA copies plus reference -> maximal genotype runs, directly.
- * Readers borrow fully detoasted DNA. Builder owns scratch in current context.
- * No expanded genotype text or array is constructed.
- */
+// Two DNA copies plus reference -> maximal genotype runs, directly.
 
- 
-//  Get inputs
-//  → check matching regions
-//  → initialise readers and builder
-//  → compare each position
-//  → append and merge runs
-//  → finish the genotype
-//  → release temporary input copies
-//  → return the result
-//  Get inputs → check regions → compare positions → append and merge runs → finish → clean up → return
-
-#include "postgres.h" // PostgreSQL: Provides the basic PostgreSQL types and definitions.
-#include "fmgr.h" // Foreign-language Manager: provides the function calling interface for PostgreSQL.
-#include "miscadmin.h" // Miscellaneous administrative functions: Lets long-running code respond to query cancellation.
-#include "varatt.h" // Variable-length attribute type: Provides macros for handling variable-length stored values..
+#include "postgres.h" 
+#include "fmgr.h" 
+#include "miscadmin.h" 
+#include "varatt.h" 
 
 #include "dna.h" // DNA sequence type: Lets us read the DNA copies and reference.
 #include "genotype.h" // Genotype type: Provides the structures and builder interface for creating genotype runs..
@@ -28,7 +14,6 @@
 //     '1:1-3 GGG'::dna,
 //     '1:1-3 AAA'::dna
 // );
-
 
 PG_FUNCTION_INFO_V1(genotype_build);
 
@@ -60,7 +45,7 @@ genotype_build(PG_FUNCTION_ARGS)
     //      then stop with an error
     if (!region_equals(&ar, &br) || !region_equals(&ar, &rr))
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
-                       errmsg("genotype copies and reference must cover the same region - TESTING CHANGE")));
+                       errmsg("genotype copies and reference must cover the same region")));
 
     // Get the length of the DNA sequence.
     n = dna_length(a);    
@@ -73,22 +58,9 @@ genotype_build(PG_FUNCTION_ARGS)
     // Initialize the empty genotype builder.
     genotype_builder_init(&builder, &ar);
     
-    // At this point:
-    //     inputs checked
-    //     length calculated
-    //     dna readers ready
-    //     builder empty and ready
-
     // Iterate over the DNA sequence and build the genotype.
     for (i = 0; i < n; i++)
     {
-
-        // As given in the example above
-        // Position:  1  2  3
-        // Copy a:    A  G  N
-        // Copy b:    G  G  G
-        // Reference: A  A  A
-
         // Get the next nucleotide from the first, second, and reference DNA sequences.
         int ac = dna_iter_next(&ai);
         int bc = dna_iter_next(&bi);
@@ -112,7 +84,6 @@ genotype_build(PG_FUNCTION_ARGS)
                            errmsg("reference is N at position %d but both copies are readable", ar.start + i)));
         
         else
-            // In C, each comparison produces 1 for true** or 0 for false:
             value = (ac != rc) + (bc != rc);
         
         // Append the genotype to the builder.

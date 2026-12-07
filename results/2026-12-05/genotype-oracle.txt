@@ -1,1 +1,0 @@
-PASS: all 1620 genotype strings and four-category counts match raw-text oracle

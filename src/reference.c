@@ -1,4 +1,4 @@
-/* the reference(dna) aggregate: most common letter per position. */
+ // the reference(dna) aggregate: most common letter per position.   
 #include "postgres.h"
 #include "fmgr.h"
 #include "utils/builtins.h"
@@ -10,12 +10,12 @@
 #include "region.h"
 #include "dna.h"
 
-/*
- * State: the region (fixed from the first input) and four uint32 counts per
- * position, laid out as counts[pos*4 + code] with code in {0=A,1=C,2=G,3=T}.
- * A position that stays at 0+0+0+0 means no copy was readable there and
- * reference_final emits N.
- */
+ //
+ // State: the region (fixed from the first input) and four uint32 counts per
+ // position, laid out as counts[pos*4 + code] with code in {0=A,1=C,2=G,3=T}.
+// A position that stays at 0+0+0+0 means no copy was readable there and
+ // reference_final emits N.
+   
 typedef struct ReferenceState
 {
 	GenomicRegion	region;
@@ -34,11 +34,11 @@ reference_trans(PG_FUNCTION_ARGS)
 	DnaIter			it;
 	int32			i, len;
 
-	/* Aggregate context check */
+	 // Aggregate context check   
 	if (!AggCheckCallContext(fcinfo, &aggctx))
 		elog(ERROR, "reference_trans must be called in an aggregate context");
 
-	/* NULL input: keep state unchanged */
+	 // NULL input: keep state unchanged   
 	if (PG_ARGISNULL(1))
 	{
 		if (PG_ARGISNULL(0))
@@ -52,7 +52,7 @@ reference_trans(PG_FUNCTION_ARGS)
 
 	if (PG_ARGISNULL(0))
 	{
-		/* First row: allocate state in aggregate context */
+		 // First row: allocate state in aggregate context   
 		MemoryContext oldctx = MemoryContextSwitchTo(aggctx);
 		state = (ReferenceState *) palloc0(sizeof(ReferenceState));
 		state->region = r;
@@ -63,14 +63,14 @@ reference_trans(PG_FUNCTION_ARGS)
 	else
 	{
 		state = (ReferenceState *) PG_GETARG_POINTER(0);
-		/* Region must match */
+		 // Region must match   
 		if (!region_equals(&state->region, &r))
 			ereport(ERROR,
 					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 					 errmsg("reference(dna): all input copies must cover the same region")));
 	}
 
-	/* Count letters per position; N does not vote */
+	 // Count letters per position; N does not vote   
 	dna_iter_init(&it, d);
 	for (i = 0; i < len; i++)
 	{
@@ -97,7 +97,7 @@ reference_final(PG_FUNCTION_ARGS)
 	state = (ReferenceState *) PG_GETARG_POINTER(0);
 	codes = (uint8 *) palloc(state->length);
 
-	/* Winning letter per position; ties A > C > G > T; N if all zero */
+	 // Winning letter per position; ties A > C > G > T; N if all zero   
 	for (i = 0; i < state->length; i++)
 	{
 		uint32	   *c = &state->counts[((Size) i) * 4];
@@ -130,7 +130,7 @@ reference_combine(PG_FUNCTION_ARGS)
 	if (!AggCheckCallContext(fcinfo, &aggctx))
 		elog(ERROR, "reference_combine must be called in an aggregate context");
 
-	/* s2 NULL: keep s1 */
+	 // s2 NULL: keep s1   
 	if (PG_ARGISNULL(1))
 	{
 		if (PG_ARGISNULL(0))
@@ -142,7 +142,7 @@ reference_combine(PG_FUNCTION_ARGS)
 
 	if (PG_ARGISNULL(0))
 	{
-		/* Deep copy s2 into our context */
+		 // Deep copy s2 into our context   
 		MemoryContext oldctx = MemoryContextSwitchTo(aggctx);
 
 		s1 = (ReferenceState *) palloc0(sizeof(ReferenceState));
@@ -162,7 +162,7 @@ reference_combine(PG_FUNCTION_ARGS)
 				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 				 errmsg("reference(dna): combine saw two states with different regions")));
 
-	/* Add counts cell by cell */
+	 // Add counts cell by cell   
 	n = ((Size) s1->length) * 4;
 	for (i = 0; i < n; i++)
 		s1->counts[i] += s2->counts[i];
@@ -209,14 +209,14 @@ reference_deserialize(PG_FUNCTION_ARGS)
 	initStringInfo(&buf);
 	appendBinaryStringInfo(&buf, VARDATA(sstate), VARSIZE(sstate) - VARHDRSZ);
 
-	/* Read header */
+	 // Read header   
 	region.chrom = pq_getmsgint(&buf, 4);
 	region.start = pq_getmsgint(&buf, 4);
 	region.end   = pq_getmsgint(&buf, 4);
 	length       = pq_getmsgint(&buf, 4);
 	countsize    = ((Size) length) * 4 * sizeof(uint32);
 
-	/* Allocate state in aggregate context */
+	 // Allocate state in aggregate context   
 	oldctx = MemoryContextSwitchTo(aggctx);
 	state = (ReferenceState *) palloc0(sizeof(ReferenceState));
 	state->region = region;

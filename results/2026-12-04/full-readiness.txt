@@ -1,2 +1,0 @@
-psql:/work/tests/integration/require_full_extension.sql:17: ERROR:  Full integration blocked: missing aggregates genetic_distance(genotype,genotype), reference(dna)
-CONTEXT:  PL/pgSQL function inline_code_block line 7 at RAISE

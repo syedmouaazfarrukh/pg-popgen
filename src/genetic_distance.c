@@ -1,7 +1,5 @@
-/* genetic_distance(genotype, genotype) aggregate.
- * Distance = sum(|g1 - g2|) / (2 * N) where N is the number of positions at
- * which both g1 and g2 are known (not ?). Walks runs, never positions.
- */
+// genetic_distance(genotype, genotype) aggregate.
+
 #include "postgres.h"
 #include "fmgr.h"
 #include "utils/memutils.h"
@@ -12,7 +10,7 @@
 #include "region.h"
 #include "genotype.h"
 
-/* State: numerator accumulates |g1 - g2| and count the jointly-known positions. */
+ //  State: numerator accumulates |g1 - g2| and count the jointly-known positions. 
 typedef struct DistanceState
 {
 	int64	numerator;
@@ -32,11 +30,11 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 	int32			rem1 = 0, rem2 = 0;
 	int32			pos = 0, total_len;
 
-	/* Aggregate context check */
+	 //  Aggregate context check 
 	if (!AggCheckCallContext(fcinfo, &aggctx))
 		elog(ERROR, "genetic_distance_trans must be called in an aggregate context");
 
-	/* NULL input: keep state unchanged */
+	 //  NULL input: keep state unchanged 
 	if (PG_ARGISNULL(1) || PG_ARGISNULL(2))
 	{
 		if (PG_ARGISNULL(0))
@@ -49,7 +47,7 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 	genotype_region(g1, &r1);
 	genotype_region(g2, &r2);
 
-	/* Both genotypes must cover the same region */
+	 //  Both genotypes must cover the same region 
 	if (!region_equals(&r1, &r2))
 		ereport(ERROR,
 				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -57,7 +55,7 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 
 	if (PG_ARGISNULL(0))
 	{
-		/* First row: allocate state in aggregate context */
+		 //  First row: allocate state in aggregate context 
 		MemoryContext oldctx = MemoryContextSwitchTo(aggctx);
 		state = (DistanceState *) palloc0(sizeof(DistanceState));
 		MemoryContextSwitchTo(oldctx);
@@ -67,7 +65,7 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 		state = (DistanceState *) PG_GETARG_POINTER(0);
 	}
 
-	/* Walk the two run streams in lockstep, processing overlaps */
+	 //  Walk the two run streams in lockstep, processing overlaps 
 	total_len = genotype_length(g1);
 	genotype_iter_init(&it1, g1);
 	genotype_iter_init(&it2, g2);
@@ -76,7 +74,7 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 	{
 		int32 overlap;
 
-		/* Fetch next run on the exhausted side */
+		 //  Fetch next run on the exhausted side 
 		if (rem1 == 0)
 		{
 			if (!genotype_iter_next(&it1, &off1, &val1, &len1))
@@ -92,7 +90,7 @@ genetic_distance_trans(PG_FUNCTION_ARGS)
 
 		overlap = rem1 < rem2 ? rem1 : rem2;
 
-		/* Accumulate only where both values are known */
+		 //  Accumulate only where both values are known 
 		if (val1 != GENOTYPE_UNKNOWN && val2 != GENOTYPE_UNKNOWN)
 		{
 			int32 diff = val1 - val2;
@@ -120,7 +118,7 @@ genetic_distance_final(PG_FUNCTION_ARGS)
 
 	state = (DistanceState *) PG_GETARG_POINTER(0);
 
-	/* No jointly-known position: distance is undefined */
+	 //  No jointly-known position: distance is undefined 
 	if (state->count == 0)
 		PG_RETURN_NULL();
 
@@ -137,7 +135,7 @@ genetic_distance_combine(PG_FUNCTION_ARGS)
 	if (!AggCheckCallContext(fcinfo, &aggctx))
 		elog(ERROR, "genetic_distance_combine must be called in an aggregate context");
 
-	/* s2 NULL: keep s1 */
+	 //  s2 NULL: keep s1 
 	if (PG_ARGISNULL(1))
 	{
 		if (PG_ARGISNULL(0))
@@ -149,7 +147,7 @@ genetic_distance_combine(PG_FUNCTION_ARGS)
 
 	if (PG_ARGISNULL(0))
 	{
-		/* Deep copy s2 into our context */
+		 //  Deep copy s2 into our context 
 		MemoryContext oldctx = MemoryContextSwitchTo(aggctx);
 		s1 = (DistanceState *) palloc(sizeof(DistanceState));
 		*s1 = *s2;
@@ -157,7 +155,7 @@ genetic_distance_combine(PG_FUNCTION_ARGS)
 		PG_RETURN_POINTER(s1);
 	}
 
-	/* Both present: sum the accumulators */
+	 //  Both present: sum the accumulators 
 	s1 = (DistanceState *) PG_GETARG_POINTER(0);
 	s1->numerator += s2->numerator;
 	s1->count     += s2->count;
@@ -195,13 +193,13 @@ genetic_distance_deserialize(PG_FUNCTION_ARGS)
 	initStringInfo(&buf);
 	appendBinaryStringInfo(&buf, VARDATA(sstate), VARSIZE(sstate) - VARHDRSZ);
 
-	/* Read 2 int64 accumulators */
+	 //  Read 2 int64 accumulators 
 	numerator = pq_getmsgint64(&buf);
 	count     = pq_getmsgint64(&buf);
 	pq_getmsgend(&buf);
 	pfree(buf.data);
 
-	/* Allocate state in aggregate context */
+	 //  Allocate state in aggregate context 
 	oldctx = MemoryContextSwitchTo(aggctx);
 	state = (DistanceState *) palloc(sizeof(DistanceState));
 	state->numerator = numerator;

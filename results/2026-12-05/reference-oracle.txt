@@ -1,2 +1,0 @@
-PASS: all 9 reference(dna) rows exactly match freshly generated raw-text voting oracle
-Output SHA256: 36c58edba8b8e18a1c5871f333be1d89573d559e1d967952b07f846c34779137

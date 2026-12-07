@@ -28,9 +28,9 @@ SELECT genotype(NULL::dna, '1:1 A'::dna, '1:1 A'::dna) IS NULL;
 
 -- These next three calls should error: different chromosome, different region length, then unreadable reference.
 SELECT genotype('1:1 A'::dna, '2:1 A'::dna, '1:1 A'::dna);
-ERROR:  genotype copies and reference must cover the same region - TESTING CHANGE
+ERROR:  genotype copies and reference must cover the same region
 SELECT genotype('1:1 A'::dna, '1:1-2 AA'::dna, '1:1 A'::dna);
-ERROR:  genotype copies and reference must cover the same region - TESTING CHANGE
+ERROR:  genotype copies and reference must cover the same region
 SELECT genotype('1:1 A'::dna, '1:1 A'::dna, '1:1 N'::dna);
 ERROR:  reference is N at position 1 but both copies are readable
 -- An unknown copy takes priority: these two calls return ? even when the reference is N.

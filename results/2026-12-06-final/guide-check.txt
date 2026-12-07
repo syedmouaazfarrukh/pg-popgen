@@ -1,2 +1,0 @@
-Built docs/team/genotype-code-guide.html: 13 functions, exact source lines + annotations.
-PASS: 13 functions, exact source lines, deterministic build, local links, desktop/mobile320+390, expand/collapse, print-state restoration, no-JS, no external requests or JS errors

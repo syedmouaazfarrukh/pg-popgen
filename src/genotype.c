@@ -1,7 +1,5 @@
-/* Mouaaz: genotype run storage and operations. Only text output expands runs.
- * Storage: varlena header, region, run count, (value,length) int32 pairs.
- * All constructed values have positive maximal runs covering exactly the region.
- */
+// Genotype run storage and operations. Only text output expands runs.
+
 #include "postgres.h"
 #include <ctype.h>
 #include "fmgr.h"
@@ -21,8 +19,6 @@ static const char symbols[] = "012?";
 //     '1:1-3 GGG'::dna,
 //     '1:1-3 AAA'::dna
 // );
-
-
 
 // 
 void
@@ -129,7 +125,6 @@ genotype_builder_finish(GenotypeBuilder *b)
 
 // This converts text supplied by a user into our stored genotype
 // eg: SELECT '1:1-6 00111?'::genotype;
-// on the above query, postgresql calls the below function
 PG_FUNCTION_INFO_V1(genotype_in);
 Datum
 genotype_in(PG_FUNCTION_ARGS)

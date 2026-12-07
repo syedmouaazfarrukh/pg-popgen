@@ -1,7 +1,7 @@
 # pg-popgen
 
 INFO-H417 population genomics extension for PostgreSQL 16.
-Team: Yanis, Mouaaz, Luqman and Harry.
+Team members and matricule numbers are listed in `README.txt`.
 
 Provides `genomic_region`, `dna`, compressed `genotype`, reference and distance
 aggregates, and a GIN index for genotype pattern matching.
@@ -19,22 +19,10 @@ aggregates, and a GIN index for genotype pattern matching.
 The course dataset is supplied separately. The technical presentation is a
 separate submission deliverable and is not included in this source package.
 
-## Get the latest submission
+## Start from the ZIP
 
-For an existing clone, save any local work first, then run:
-
-```sh
-git fetch origin
-git switch submission
-git pull --ff-only origin submission
-```
-
-For a new clone:
-
-```sh
-git clone --branch submission https://github.com/syedmouaazfarrukh/pg-popgen.git
-cd pg-popgen
-```
+Extract the submission ZIP and open a terminal in the extracted `pg-popgen`
+folder, which contains `Makefile` and `run-and-save.sh`.
 
 For the complete Docker run with saved results, use **Run everything and save
 the answers** below. The manual build and run commands are alternatives.

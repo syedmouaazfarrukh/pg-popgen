@@ -432,6 +432,7 @@ END $$;
 -- Index size: 944 kB. Table including TOAST: 5488 kB.
 
 
+\echo === Q2: Closest wolves
 -- Q2: Closest wolves
 -- Which other wolves have the smallest genetic distance from wolf 1?
 
@@ -463,6 +464,7 @@ SELECT * FROM popgen_q2_distances ORDER BY distance NULLS LAST, other_id LIMIT 3
 -- All 299 other wolves were compared. Execution time: 6.292 ms.
 
 
+\echo === Q3: Parallel references
 -- Q3: Parallel references
 -- Does building references with workers give the same answer, and is it faster?
 -- Look for Workers Launched, Partial, Finalize and Execution Time in the plan.
@@ -511,6 +513,7 @@ COMMIT;
 -- Three workers launched. Parallel execution was faster in this run.
 
 
+\echo === Q4: Missing data
 -- Q4: Missing data
 -- Which five animals have the highest proportion of unknown genotype positions?
 

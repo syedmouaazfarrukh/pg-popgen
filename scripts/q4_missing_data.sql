@@ -1,6 +1,7 @@
 -- Q4. Weight by positions across chromosomes, not an average of ratios.
 -- Requires the completed course pipeline. Unknowns come from counts' fourth column.
 \set ON_ERROR_STOP on
+\echo === Q4: Missing data
 -- Give the per-animal calculation a temporary name so we can reuse it below.
 CREATE TEMP VIEW popgen_q4_totals AS
 -- Group all chromosomes of the same individual together.

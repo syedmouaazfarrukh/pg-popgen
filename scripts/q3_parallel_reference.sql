@@ -2,6 +2,7 @@
 -- PG16 allows parallel SELECT/CTAS; ordinary INSERT SELECT cannot use it.
 -- EXPLAIN ANALYZE executes each CTAS, so these exact plans create the compared rows.
 \set ON_ERROR_STOP on
+\echo === Q3: Parallel references
 BEGIN;
 SET LOCAL max_parallel_workers_per_gather = 0;
 EXPLAIN (ANALYZE, BUFFERS, VERBOSE)

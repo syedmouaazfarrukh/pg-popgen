@@ -1,5 +1,6 @@
 -- Q2: Find the three wolves closest to wolf 1.
 \set ON_ERROR_STOP on
+\echo === Q2: Closest wolves
 CREATE OR REPLACE TEMP VIEW popgen_q2_distances AS
 SELECT other.id AS other_id, other.grp AS other_group,
        genetic_distance(me_gt.gt, other_gt.gt) AS distance

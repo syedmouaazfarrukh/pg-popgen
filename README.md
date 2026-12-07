@@ -76,6 +76,34 @@ suites, and checks indexed matching, aggregate results and parallel execution.
 This optional development image is PostgreSQL 16.16. It is not the course image.
 Stop it after use with `docker compose -p pg-popgen-submission stop`.
 
+## Run everything and save the answers
+
+With Docker Compose and Python 3 installed, extract the dataset into
+`data/local/genomics-dataset` and run from this directory:
+
+```sh
+bash run-and-save.sh
+```
+
+Each run creates a new database and a new `output/<timestamp>_<pid>/` folder.
+It builds and tests the extension, runs the course analysis, then runs the
+instructor's checks. Open **`06-final-answers.txt`** for the Q1–Q5 answers,
+short explanations and that run's timings. The complete output stays in
+`04-questions.txt`; the 22 instructor checks are in `05-instructor-check.txt`.
+If a step fails, the runner stops and keeps its logs without a final report.
+
+This wrapper uses Compose project `pg-popgen-submission`. Set
+`POPGEN_COMPOSE_PROJECT` to use another project. It recreates the instructor's
+scratch database `dna_check`; do not run two copies against the same container
+at the same time. Stop the container after use with
+`docker compose -p pg-popgen-submission stop`.
+
+To regenerate just the report from an existing successful run:
+
+```sh
+python3 scripts/summarize_run.py output/<your-run-folder>
+```
+
 ## Instructor's check
 
 `tests/check.sql` contains the instructor's 22 quick checks, recovered from the

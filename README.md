@@ -14,10 +14,30 @@ aggregates, and a GIN index for genotype pattern matching.
 - `tests/`: regression tests, integration checks and independent oracles.
 - `scripts/`: data preparation, Q1–Q5 and test runners.
 - `results/tests-and-queries.sql`: runnable tests and all five queries, with
-  recorded answers and commented execution plans. Timings vary by machine.
+  short recorded answers and plan summaries. Timings vary by machine.
 
 The course dataset is supplied separately. The technical presentation is a
 separate submission deliverable and is not included in this source package.
+
+## Get the latest submission
+
+For an existing clone, save any local work first, then run:
+
+```sh
+git fetch origin
+git switch submission
+git pull --ff-only origin submission
+```
+
+For a new clone:
+
+```sh
+git clone --branch submission https://github.com/syedmouaazfarrukh/pg-popgen.git
+cd pg-popgen
+```
+
+For the complete Docker run with saved results, use **Run everything and save
+the answers** below. The manual build and run commands are alternatives.
 
 ## Build without Docker
 
@@ -78,7 +98,8 @@ Stop it after use with `docker compose -p pg-popgen-submission stop`.
 
 ## Run everything and save the answers
 
-With Docker Compose and Python 3 installed, extract the dataset into
+Use Bash (macOS, Linux or WSL), a running Docker Engine with Compose, and
+Python 3 on your computer. Extract the dataset into
 `data/local/genomics-dataset` and run from this directory:
 
 ```sh
@@ -91,6 +112,23 @@ instructor's checks. Open **`06-final-answers.txt`** for the Q1–Q5 answers,
 short explanations and that run's timings. The complete output stays in
 `04-execution-logs.txt`; the 22 instructor checks are in `05-instructor-check.txt`.
 If a step fails, the runner stops and keeps its logs without a final report.
+
+| File | What it contains |
+| --- | --- |
+| `01-startup.txt` | Container build and startup |
+| `02-environment.txt` | PostgreSQL version |
+| `03-build-and-tests.txt` | Extension build, regression and integration checks |
+| `04-execution-logs.txt` | Data loading, tests, Q1–Q5 results and query plans |
+| `05-instructor-check.txt` | The instructor's 22 checks |
+| `06-final-answers.txt` | Readable answers and timings from this run |
+| `status.txt` | Database name and final exit code |
+
+A successful run ends with `Finished successfully`, `Exit code: 0` in
+`status.txt`, all seven regression suites passing, and 22 instructor PASS lines.
+With the supplied course dataset, Q1 returns 12, 34, 77, 121, 182, 255;
+Q2 returns 7, 26, 55; Q4 returns 40, 44, 42, 41, 43. Q3 must produce identical
+references with and without parallel execution. Timings and worker counts can
+vary. Keep the output folder if you need to share a failure or compare results.
 
 This wrapper uses Compose project `pg-popgen-submission`. Set
 `POPGEN_COMPOSE_PROJECT` to use another project. It recreates the instructor's

@@ -64,6 +64,7 @@ The instructor check replaces its scratch database, `dna_check`.
 
 `src/` and `include/` contain the C code; `sql/` registers it in PostgreSQL.
 `tests/` contains the checks; `scripts/` loads the data and runs the questions.
-`results/tests-and-queries.sql` contains the combined tests and Q1–Q5 queries.
+`results/tests-and-queries.sql` contains the tests, Q1–Q5 queries, saved results
+and full execution plans.
 Run SQL files with `psql`; they contain commands a browser SQL editor cannot run.
-The dataset and technical presentation are separate from this source ZIP.
+The course dataset is supplied separately and is not included in this ZIP.

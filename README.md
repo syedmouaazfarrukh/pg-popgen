@@ -75,3 +75,38 @@ The test runner builds and installs in the container, runs seven regression
 suites, and checks indexed matching, aggregate results and parallel execution.
 This optional development image is PostgreSQL 16.16. It is not the course image.
 Stop it after use with `docker compose -p pg-popgen-submission stop`.
+
+## Instructor's check
+
+`tests/check.sql` contains the instructor's 22 quick checks, recovered from the
+provided PDF with printed line wraps repaired. It needs an installed extension,
+not the course dataset. It **drops and recreates only `dna_check`**.
+
+With native PostgreSQL, run from the project directory:
+
+```sh
+mkdir -p output
+psql -X -d postgres -v ext=popgen -f tests/check.sql 2>&1 | tee output/instructor-check.txt
+```
+
+With the Docker setup above:
+
+```sh
+mkdir -p output
+docker compose -p pg-popgen-submission exec -T -u postgres db \
+  psql -X -d postgres -v ext=popgen -f /work/tests/check.sql \
+  2>&1 | tee output/instructor-check.txt
+```
+
+Use your own Compose project name if different. For the course container mounted
+at `/extension`, the SQL path is `/extension/tests/check.sql`.
+
+Expect **22 PASS lines** and no FAIL, MISSING or ERROR:
+
+```sh
+grep -c '^PASS' output/instructor-check.txt
+grep -E '^(FAIL|MISSING|ERROR)|ERROR:' output/instructor-check.txt
+```
+
+The first command should print `22`; the second should print nothing. The script
+reports failures as text, so exit code 0 alone does not mean all checks passed.

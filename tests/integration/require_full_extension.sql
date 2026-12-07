@@ -1,5 +1,4 @@
--- This gate MUST fail while aggregates/GIN are absent. A component pass is not
--- full-project readiness. Run before the full dataset Q1-Q5 and presentation gate.
+-- Check that the aggregates and GIN operator class are installed.
 \set ON_ERROR_STOP on
 DO $$
 DECLARE missing text;

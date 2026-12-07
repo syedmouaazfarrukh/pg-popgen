@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Compare EVERY stored genotype against independent raw-text arithmetic.
-Usage: ... DATASET_DIR ORACLE_REFERENCES.tsv EXPORTED_GENOTYPE_CHECKS.csv
+"""Compare stored genotypes and counts with raw DNA calculations.
+Usage: ... DATASET_DIR REFERENCES.tsv EXPORTED_GENOTYPE_CHECKS.csv
 Export columns: ind_id, chrom, letters_md5, n0, n1, n2, n_unknown.
-Only a test oracle: expanding strings here is intentional, unlike C operations.
 """
 import csv
 import hashlib

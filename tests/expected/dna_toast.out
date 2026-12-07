@@ -1,5 +1,4 @@
--- Review follow-up: large out-of-line DNA with N runs, including worst-case
--- isolated Ns. Compare slices at every packing alignment with a text oracle.
+-- Compare text and TOASTed DNA slices, including N runs.
 CREATE TEMP TABLE dna_toast_oracle(s text, d dna);
 INSERT INTO dna_toast_oracle
 SELECT s, dna('6:101-100100',s)

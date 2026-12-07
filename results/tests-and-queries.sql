@@ -16,8 +16,7 @@ END $$;
 
 -- TEST SOURCE: tests/integration/require_full_extension.sql
 
--- This gate MUST fail while aggregates/GIN are absent. A component pass is not
--- full-project readiness. Run before the full dataset Q1-Q5 and presentation gate.
+-- Check that the aggregates and GIN operator class are installed.
 \set ON_ERROR_STOP on
 DO $$
 DECLARE missing text;
@@ -37,7 +36,7 @@ END $$;
 
 -- TEST SOURCE: tests/integration/team_smoke.sql
 
--- Five-minute team check. Requires an installed popgen extension.
+-- Basic checks for all four components.
 \set ON_ERROR_STOP on
 BEGIN;
 SELECT current_database(), version();
@@ -76,8 +75,7 @@ ROLLBACK;
 
 -- TEST SOURCE: tests/integration/gin.sql
 
--- Independent text oracle: all short words, shifted regions and chromosomes.
--- Expansion belongs only in this test oracle, not the C matching operation.
+-- Compare text matching, sequential scans and GIN.
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL jit = off;
@@ -88,6 +86,7 @@ SELECT ch,lo,a||b||c FROM unnest(ARRAY['0','1','2','?']) a
 CROSS JOIN unnest(ARRAY['0','1','2','?']) b
 CROSS JOIN unnest(ARRAY['0','1','2','?']) c
 CROSS JOIN unnest(ARRAY[1,2]) ch CROSS JOIN unnest(ARRAY[1,3]) lo;
+
 -- Cross the signed-bigint key boundary and maximum chromosome/position values.
 INSERT INTO gin_oracle_rows(ch,lo,letters)
 SELECT ch,2147483645,s FROM unnest(ARRAY[1073741823,1073741824,2147483647]) ch
@@ -121,7 +120,7 @@ BEGIN
   END IF;
   IF phase=3 THEN PERFORM gin_clean_pending_list('gin_oracle_idx'::regclass); END IF;
   FOR pat IN SELECT * FROM gin_oracle_patterns LOOP
-   -- Ordinary text/coordinate oracle: no custom @>, get or substr calls.
+   -- Calculate matches from plain text and coordinates.
    SELECT coalesce(array_agg(id ORDER BY id),ARRAY[]::int[]) INTO expected
    FROM gin_oracle_rows r WHERE r.ch=pat.ch AND r.lo<=pat.lo
     AND r.lo::bigint+length(r.letters)>=pat.lo::bigint+length(pat.letters)
@@ -152,12 +151,11 @@ ROLLBACK;
 
 -- TEST SOURCE: tests/integration/aggregates.sql
 
--- Independent aggregate checks; run in a disposable database with popgen loaded.
+-- Check aggregates against plain-text calculations.
 \set ON_ERROR_STOP on
 BEGIN;
 
--- All 64 three-position strings paired with every other string (4096 pairs).
--- The oracle expands TEXT only; production distance code must walk runs.
+-- Compare all 4096 pairs of three-position genotypes.
 CREATE TEMP TABLE distance_cases AS
 SELECT i AS id,
        substr('012?', i / 16 + 1, 1) ||
@@ -208,7 +206,7 @@ BEGIN
  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
 END $$;
 
--- All 125 triples of letters, with a separate SQL voting oracle.
+-- Check reference voting for all 125 triples of letters.
 CREATE TEMP TABLE reference_cases AS
 SELECT a||b||c AS letters FROM unnest(ARRAY['A','C','G','T','N']) a
 CROSS JOIN unnest(ARRAY['A','C','G','T','N']) b
@@ -232,9 +230,7 @@ BEGIN
  IF bad <> 0 THEN RAISE EXCEPTION 'reference oracle: % mismatches',bad; END IF;
 END $$;
 
--- A regular source table is required: temp-table scans cannot run in workers.
--- Each known group includes different votes/run boundaries; groups 4/5 exercise
--- all-unknown and SQL-NULL states through the parallel path.
+-- Use a regular table so workers can scan it, including unknown and NULL groups.
 CREATE TABLE popgen_parallel_fixture AS
 SELECT i % 6 AS grp,
  CASE WHEN i % 6 = 5 THEN NULL::dna
@@ -257,8 +253,8 @@ SET LOCAL max_parallel_workers_per_gather = 2;
 SET LOCAL parallel_setup_cost = 0;
 SET LOCAL parallel_tuple_cost = 0;
 SET LOCAL min_parallel_table_scan_size = 0;
--- ANALYZE actually materializes this table; the runner checks launched workers
--- AND partial/final nodes in this plan, not just PARALLEL SAFE declarations.
+
+-- Run the parallel query and check its actual plan.
 EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
 CREATE TEMP TABLE aggregate_parallel AS
 SELECT grp, reference(seq)::text AS ref, genetic_distance(a,b) AS distance
@@ -280,24 +276,11 @@ ROLLBACK;
 
 -- TEST SOURCE: tests/bench_dna.sql
 
--- bench_dna.sql -- handout requirement: "Neither length nor substr may unpack the
--- whole sequence. Show it with a test."   (owner: YANIS)
---
---   psql -X -d <db> -f tests/bench_dna.sql      (extension popgen installed)
---
--- We compare, on one 5,000,000-letter value:
---   length(s)                       reads the 16-byte header only
---   substr(s, <10 positions>)       reads header + N-run table + 3 bytes of letters
---   length(s::text)                 unpacks all 5,000,000 letters (baseline)
--- Each expression is evaluated 200 times (generate_series) so the timings are
--- well above timer resolution; EXPLAIN ANALYZE, BUFFERS shows the TOAST reads.
---
--- Two cases:
---   A. the value stored in a table (TOAST, out of line, uncompressed): the
---      realistic case, where avoiding the unpack also avoids reading the chunks;
---   B. the value built in the query (in memory, not toasted).
--- Constant folding is avoided: the value comes from a table / a MATERIALIZED CTE,
--- never from a literal the planner could pre-compute.
+-- Compare length() and a short slice with expanding all five million letters.
+
+-- Repeat each operation 200 times, using stored and in-memory DNA.
+
+-- Run with psql -X -d DB_NAME -f tests/bench_dna.sql.
 
 \timing on
 SET max_parallel_workers_per_gather = 0;

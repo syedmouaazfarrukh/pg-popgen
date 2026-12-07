@@ -1,5 +1,4 @@
--- Independent text oracle: all short words, shifted regions and chromosomes.
--- Expansion belongs only in this test oracle, not the C matching operation.
+-- Compare text matching, sequential scans and GIN.
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL jit = off;
@@ -10,6 +9,7 @@ SELECT ch,lo,a||b||c FROM unnest(ARRAY['0','1','2','?']) a
 CROSS JOIN unnest(ARRAY['0','1','2','?']) b
 CROSS JOIN unnest(ARRAY['0','1','2','?']) c
 CROSS JOIN unnest(ARRAY[1,2]) ch CROSS JOIN unnest(ARRAY[1,3]) lo;
+
 -- Cross the signed-bigint key boundary and maximum chromosome/position values.
 INSERT INTO gin_oracle_rows(ch,lo,letters)
 SELECT ch,2147483645,s FROM unnest(ARRAY[1073741823,1073741824,2147483647]) ch
@@ -43,7 +43,7 @@ BEGIN
   END IF;
   IF phase=3 THEN PERFORM gin_clean_pending_list('gin_oracle_idx'::regclass); END IF;
   FOR pat IN SELECT * FROM gin_oracle_patterns LOOP
-   -- Ordinary text/coordinate oracle: no custom @>, get or substr calls.
+   -- Calculate matches from plain text and coordinates.
    SELECT coalesce(array_agg(id ORDER BY id),ARRAY[]::int[]) INTO expected
    FROM gin_oracle_rows r WHERE r.ch=pat.ch AND r.lo<=pat.lo
     AND r.lo::bigint+length(r.letters)>=pat.lo::bigint+length(pat.letters)

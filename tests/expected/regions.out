@@ -1,6 +1,5 @@
--- Regression tests for genomic_region (owner: YANIS).
--- Run with: make installcheck   (the extension is loaded by pg_regress)
--- input / output, singleton form
+-- Region tests. Run with make installcheck.
+-- Input and single-position regions.
 SELECT '2:1000-2000'::genomic_region, '2:7'::genomic_region, '2:7-7'::genomic_region;
  genomic_region | genomic_region | genomic_region 
 ----------------+----------------+----------------
@@ -19,7 +18,7 @@ SELECT '2:7'::genomic_region = '2:7-7'::genomic_region AS singleton_equal;
  t
 (1 row)
 
--- accessors and length (inclusive: 2:100-110 has 11 positions)
+-- Region fields and inclusive length.
 SELECT chrom(r), start(r), "end"(r), length(r)
 FROM (VALUES ('2:100-110'::genomic_region), ('2:7')) v(r);
  chrom | start | end | length 
@@ -34,7 +33,7 @@ SELECT genomic_region(3, 5, 9), genomic_region(3, 5, 5);
  3:5-9          | 3:5
 (1 row)
 
--- overlaps: a shared endpoint counts; other chromosome never overlaps
+-- Overlap includes a shared endpoint.
 SELECT '2:1-10'::genomic_region && '2:10-20'::genomic_region AS shared_end,
        '2:1-10'::genomic_region && '2:11-20'::genomic_region AS adjacent,
        '2:1-10'::genomic_region && '3:1-10'::genomic_region  AS other_chrom,
@@ -44,7 +43,7 @@ SELECT '2:1-10'::genomic_region && '2:10-20'::genomic_region AS shared_end,
  t          | f        | f           | t
 (1 row)
 
--- containment
+-- Containment.
 SELECT '2:1-100'::genomic_region @> '2:7'::genomic_region      AS contains_point,
        '2:7'::genomic_region <@ '2:1-100'::genomic_region      AS contained_point,
        '2:1-100'::genomic_region @> '2:1-100'::genomic_region  AS contains_itself,
@@ -55,7 +54,7 @@ SELECT '2:1-100'::genomic_region @> '2:7'::genomic_region      AS contains_point
  t              | t               | t               | f          | f
 (1 row)
 
--- equality and ordering (chrom, start, end)
+-- Compare and sort by chromosome, start, then end.
 SELECT '2:1-10'::genomic_region = '2:1-10'::genomic_region  AS eq,
        '2:1-10'::genomic_region <> '2:1-11'::genomic_region AS ne,
        '2:1-10'::genomic_region = '3:1-10'::genomic_region  AS eq_other_chrom;
@@ -83,7 +82,7 @@ GROUP BY r ORDER BY r;
  2:7    |     1
 (2 rows)
 
--- invalid input: each must raise an error
+-- Invalid input should raise errors.
 SELECT '2:2000-1000'::genomic_region;     -- start > end
 ERROR:  invalid genomic_region "2:2000-1000": start 2000 exceeds end 1000
 LINE 1: SELECT '2:2000-1000'::genomic_region;
@@ -128,7 +127,7 @@ LINE 1: SELECT ''::genomic_region;
 HINT:  Expected chromosome:start-end or chromosome:position, with positive integers, e.g. '2:1000-2000' or '2:7'.
 SELECT genomic_region(2, 10, 1);
 ERROR:  region start 10 exceeds its end 1
--- species chromosome text from the dataset casts directly
+-- Read a chromosome from the course metadata.
 SELECT (ARRAY['1:1-40000','2:1-30000','3:1-20000'])[2]::genomic_region;
    array   
 -----------

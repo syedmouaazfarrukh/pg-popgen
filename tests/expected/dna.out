@@ -1,5 +1,5 @@
--- Regression tests for dna (owner: YANIS).
--- input / output: case-insensitive input, upper-case output, N accepted
+-- DNA tests.
+-- Accept lowercase and N; output uppercase.
 SELECT '2:1001-1007 GATTACA'::dna;
          dna         
 ---------------------
@@ -24,7 +24,7 @@ SELECT '2:7 a'::dna;                                       -- singleton region
  2:7 A
 (1 row)
 
--- constructor, region, length
+-- Build DNA and read its region and length.
 SELECT dna('2:1-7', 'GATTACA');
       dna      
 ---------------
@@ -37,7 +37,7 @@ SELECT region('2:1001-1007 GATTACA'::dna), length('2:1001-1007 GATTACA'::dna);
  2:1001-1007 |      7
 (1 row)
 
--- substr keeps absolute coordinates
+-- Slices keep absolute coordinates.
 SELECT substr('2:1001-1007 GATTACA'::dna, '2:1002-1004');
      substr      
 -----------------
@@ -68,7 +68,7 @@ SELECT substr('1:1-12 NNACGTNNNTNN'::dna, '1:3-6');         -- no N left
  1:3-6 ACGT
 (1 row)
 
--- get: the letter at a position, NULL outside the region
+-- Read a position; return NULL outside the region.
 SELECT get('1:1-12 NNACGTNNNTNN'::dna, 1), get('1:1-12 NNACGTNNNTNN'::dna, 4),
        get('1:1-12 NNACGTNNNTNN'::dna, 13) IS NULL AS outside;
  get | get | outside 
@@ -76,7 +76,7 @@ SELECT get('1:1-12 NNACGTNNNTNN'::dna, 1), get('1:1-12 NNACGTNNNTNN'::dna, 4),
  N   | C   | t
 (1 row)
 
--- equality: same region and same letters
+-- Equal DNA needs the same region and letters.
 SELECT '1:1-4 ACGT'::dna = '1:1-4 acgt'::dna  AS same,
        '1:1-4 ACGT'::dna = '1:1-4 ACGA'::dna  AS other_letter,
        '1:1-4 ACGT'::dna = '2:1-4 ACGT'::dna  AS other_region,
@@ -86,7 +86,7 @@ SELECT '1:1-4 ACGT'::dna = '1:1-4 acgt'::dna  AS same,
  t    | f            | f            | t
 (1 row)
 
--- invalid input: each must raise an error
+-- Invalid input should raise errors.
 SELECT dna('2:1-7', 'GAT');                                 -- wrong length
 ERROR:  dna region 2:1-7 has 7 positions but 3 letters were given
 SELECT dna('2:1-3', 'GAX');                                 -- bad letter
@@ -109,8 +109,7 @@ SELECT substr('2:1001-1007 GATTACA'::dna, '2:1000-1002');   -- not inside
 ERROR:  region 2:1000-1002 is not inside region 2:1001-1007
 SELECT substr('2:1001-1007 GATTACA'::dna, '3:1002-1004');   -- other chromosome
 ERROR:  region 3:1002-1004 is not inside region 2:1001-1007
--- substr agrees with a plain-text oracle on random sequences with N runs,
--- for every alignment of the 2-bit packing (offsets mod 4).
+-- Compare DNA slices with text slices at different byte alignments.
 SELECT setseed(0.417);
  setseed 
 ---------
@@ -140,8 +139,7 @@ FROM rnd;
                0
 (1 row)
 
--- Long values: length and substr read only the bytes they need.
--- (timings are in tests/bench_dna.sql; here we only check the results)
+-- Check length and slices on long DNA. Timings are in bench_dna.sql.
 CREATE TEMP TABLE long_dna (s dna);
 INSERT INTO long_dna SELECT dna('1:1-5000000', repeat('ACGT', 1250000));
 SELECT length(s), region(s), substr(s, '1:2500001-2500010'), substr(s, '1:4999999-5000000')

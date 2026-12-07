@@ -1,21 +1,8 @@
--- bench_dna.sql -- handout requirement: "Neither length nor substr may unpack the
--- whole sequence. Show it with a test."   (owner: YANIS)
---
---   psql -X -d <db> -f tests/bench_dna.sql      (extension popgen installed)
---
--- We compare, on one 5,000,000-letter value:
---   length(s)                       reads the 16-byte header only
---   substr(s, <10 positions>)       reads header + N-run table + 3 bytes of letters
---   length(s::text)                 unpacks all 5,000,000 letters (baseline)
--- Each expression is evaluated 200 times (generate_series) so the timings are
--- well above timer resolution; EXPLAIN ANALYZE, BUFFERS shows the TOAST reads.
---
--- Two cases:
---   A. the value stored in a table (TOAST, out of line, uncompressed): the
---      realistic case, where avoiding the unpack also avoids reading the chunks;
---   B. the value built in the query (in memory, not toasted).
--- Constant folding is avoided: the value comes from a table / a MATERIALIZED CTE,
--- never from a literal the planner could pre-compute.
+-- Compare length() and a short slice with expanding all five million letters.
+
+-- Repeat each operation 200 times, using stored and in-memory DNA.
+
+-- Run with psql -X -d DB_NAME -f tests/bench_dna.sql.
 
 \timing on
 SET max_parallel_workers_per_gather = 0;

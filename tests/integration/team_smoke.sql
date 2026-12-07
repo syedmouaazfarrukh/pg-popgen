@@ -1,4 +1,4 @@
--- Five-minute team check. Requires an installed popgen extension.
+-- Basic checks for all four components.
 \set ON_ERROR_STOP on
 BEGIN;
 SELECT current_database(), version();

@@ -1,9 +1,8 @@
--- Independent aggregate checks; run in a disposable database with popgen loaded.
+-- Check aggregates against plain-text calculations.
 \set ON_ERROR_STOP on
 BEGIN;
 
--- All 64 three-position strings paired with every other string (4096 pairs).
--- The oracle expands TEXT only; production distance code must walk runs.
+-- Compare all 4096 pairs of three-position genotypes.
 CREATE TEMP TABLE distance_cases AS
 SELECT i AS id,
        substr('012?', i / 16 + 1, 1) ||
@@ -54,7 +53,7 @@ BEGIN
  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
 END $$;
 
--- All 125 triples of letters, with a separate SQL voting oracle.
+-- Check reference voting for all 125 triples of letters.
 CREATE TEMP TABLE reference_cases AS
 SELECT a||b||c AS letters FROM unnest(ARRAY['A','C','G','T','N']) a
 CROSS JOIN unnest(ARRAY['A','C','G','T','N']) b
@@ -78,9 +77,7 @@ BEGIN
  IF bad <> 0 THEN RAISE EXCEPTION 'reference oracle: % mismatches',bad; END IF;
 END $$;
 
--- A regular source table is required: temp-table scans cannot run in workers.
--- Each known group includes different votes/run boundaries; groups 4/5 exercise
--- all-unknown and SQL-NULL states through the parallel path.
+-- Use a regular table so workers can scan it, including unknown and NULL groups.
 CREATE TABLE popgen_parallel_fixture AS
 SELECT i % 6 AS grp,
  CASE WHEN i % 6 = 5 THEN NULL::dna
@@ -103,8 +100,8 @@ SET LOCAL max_parallel_workers_per_gather = 2;
 SET LOCAL parallel_setup_cost = 0;
 SET LOCAL parallel_tuple_cost = 0;
 SET LOCAL min_parallel_table_scan_size = 0;
--- ANALYZE actually materializes this table; the runner checks launched workers
--- AND partial/final nodes in this plan, not just PARALLEL SAFE declarations.
+
+-- Run the parallel query and check its actual plan.
 EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
 CREATE TEMP TABLE aggregate_parallel AS
 SELECT grp, reference(seq)::text AS ref, genetic_distance(a,b) AS distance

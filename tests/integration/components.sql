@@ -1,5 +1,4 @@
--- A known-answer fixture using the real region/DNA/genotype code and scripts.
--- Reference values below are hand-calculated; no aggregate/GIN is simulated.
+-- Run the data pipeline on two animals with known answers.
 \set ON_ERROR_STOP on
 DO $$ BEGIN
  IF popgen_version() <> 'popgen 1.0' THEN RAISE EXCEPTION 'module smoke function'; END IF;
@@ -18,7 +17,8 @@ INSERT INTO raw_seq VALUES
 \ir ../../scripts/10_build_sequences.sql
 INSERT INTO reference_seq VALUES (1,'1:1-6 ACGTAC'),(1,'2:1-4 AAAA');
 \ir ../../scripts/30_build_genotypes.sql
--- Repeat to test reproducible replacement rather than accumulating rows.
+
+-- Rerunning must not duplicate rows.
 \ir ../../scripts/30_build_genotypes.sql
 DO $$
 DECLARE n bigint; missing_share numeric;
@@ -34,5 +34,5 @@ BEGIN
 END $$;
 \ir ../../scripts/q4_missing_data.sql
 
--- Q5 must see temporary fixture tables on this same connection.
+-- Run Q5 on the same temporary tables.
 \ir ../../scripts/q5_compression.sql

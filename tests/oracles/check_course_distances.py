@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check every wolf-1 distance from independent raw DNA/reference arithmetic.
-Usage: ... DATASET_DIR ORACLE_REFERENCES.tsv EXPORTED_DISTANCES.csv
-The export must contain other_id, other_group, distance for all 299 other wolves.
+"""Compare wolf-1 distances with calculations from raw DNA.
+Usage: ... DATASET_DIR REFERENCES.tsv EXPORTED_DISTANCES.csv
+Export columns: other_id, other_group, distance (all 299 other wolves).
 """
 import csv
 import math

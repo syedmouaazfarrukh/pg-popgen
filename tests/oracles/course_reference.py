@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
-"""Independent test oracle ONLY: create reference TSV from raw course text.
-
+"""Calculate reference DNA from raw data for comparison.
 Usage: python3 tests/oracles/course_reference.py DATASET_DIR OUTPUT.tsv
-Reads original CSV/TSV; outputs species, region+letters for reference_seq.
-This does not implement or test Luqman's PostgreSQL aggregate, parallel state or
-query Q3. It permits provisional constructor/Q4/Q5 validation while that work is
-pending. Final integration must rerun using the actual reference(dna) aggregate.
 """
 import array
 import csv

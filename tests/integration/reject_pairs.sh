@@ -1,5 +1,5 @@
 #!/bin/sh
-# Validate population guards on TEMP fixture tables in separate psql sessions.
+# Check that missing or duplicate copies and references are rejected.
 set -eu
 case_dir=$(mktemp -d /tmp/popgen-pair-cases.XXXXXX)
 trap 'rm -rf "$case_dir"' EXIT

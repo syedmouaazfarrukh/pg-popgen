@@ -13,7 +13,7 @@ printf 'Database: %s\nLogs: %s\n' "$database" "$logs" | tee "$logs/status.txt"
 docker compose -p "$project" up -d --build --wait 2>&1 | tee "$logs/01-startup.txt"
 docker compose -p "$project" exec -T db psql -X -U postgres -d popgen_test -c 'SELECT version();' 2>&1 | tee "$logs/02-environment.txt"
 docker compose -p "$project" exec -T db sh /work/scripts/test_components.sh 2>&1 | tee "$logs/03-build-and-tests.txt"
-docker compose -p "$project" exec -T db sh /work/scripts/run_course.sh /work/data/local/genomics-dataset "$database" 2>&1 | tee "$logs/04-questions.txt"
+docker compose -p "$project" exec -T db sh /work/scripts/run_course.sh /work/data/local/genomics-dataset "$database" 2>&1 | tee "$logs/04-execution-logs.txt"
 
 # Run the instructor's checks in their separate scratch database.
 docker compose -p "$project" exec -T -u postgres db psql -X -d postgres -v ext=popgen -f /work/tests/check.sql 2>&1 | tee "$logs/05-instructor-check.txt"

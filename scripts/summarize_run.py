@@ -63,7 +63,7 @@ def sections(text):
 
 
 def render(log_dir):
-    text = (log_dir / '04-questions.txt').read_text()
+    text = (log_dir / '04-execution-logs.txt').read_text()
     check = (log_dir / '05-instructor-check.txt').read_text()
     require(not re.search(r'ERROR:|FATAL:|^\s*(FAIL|MISSING|ERROR)\b', text + '\n' + check, re.M),
             'A run or instructor check reported a failure')
@@ -104,7 +104,7 @@ def render(log_dir):
     out = ['FINAL ANSWERS — Q1 TO Q5', f'Run folder: {log_dir.name}']
     if database:
         out.append('Database: ' + database.group(1))
-    out += ['Source: 04-questions.txt from this run.',
+    out += ['Source: 04-execution-logs.txt from this run.',
             'Checks: team components, GIN and aggregates passed; instructor checks 22/22.',
             'Timings below are EXPLAIN ANALYZE execution times and vary between runs.', '',
             'Q1 — Which wolves match the pattern?',
@@ -144,7 +144,7 @@ def render(log_dir):
     out += ['Genotype examples (1,000 positions):']
     out += [f'  {label}: {stored} bytes stored / {plain} bytes text.' for label, stored, plain in examples]
     out += ['Long repeated values need few runs. Alternating values need many runs and can use more space.', '',
-            'Full results and query plans: 04-questions.txt', 'Instructor checks: 05-instructor-check.txt', '']
+            'Full results and query plans: 04-execution-logs.txt', 'Instructor checks: 05-instructor-check.txt', '']
     return '\n'.join(out)
 
 

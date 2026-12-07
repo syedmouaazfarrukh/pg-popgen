@@ -89,7 +89,7 @@ Each run creates a new database and a new `output/<timestamp>_<pid>/` folder.
 It builds and tests the extension, runs the course analysis, then runs the
 instructor's checks. Open **`06-final-answers.txt`** for the Q1–Q5 answers,
 short explanations and that run's timings. The complete output stays in
-`04-questions.txt`; the 22 instructor checks are in `05-instructor-check.txt`.
+`04-execution-logs.txt`; the 22 instructor checks are in `05-instructor-check.txt`.
 If a step fails, the runner stops and keeps its logs without a final report.
 
 This wrapper uses Compose project `pg-popgen-submission`. Set

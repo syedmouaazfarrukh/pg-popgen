@@ -1,166 +1,95 @@
 # pg-popgen
 
 INFO-H417 population genomics extension for PostgreSQL 16.
-Team members and matricule numbers are listed in `README.txt`.
+Names and matricule numbers are in `README.txt`.
 
-Provides `genomic_region`, `dna`, compressed `genotype`, reference and distance
-aggregates, and a GIN index for genotype pattern matching.
+## Run with Docker
 
-## Contents
+You need Docker Desktop (or Docker Engine with Compose), Python 3 and Bash.
+On Windows, run the commands in WSL. Start Docker before continuing.
 
-- `src/`, `include/`: C implementation and shared interfaces.
-- `sql/`: SQL type, function, aggregate and operator registration.
-- `Makefile`, `popgen.control`: extension build and installation.
-- `tests/`: regression tests, integration checks and independent oracles.
-- `scripts/`: data preparation, Q1–Q5 and test runners.
-- `results/tests-and-queries.sql`: runnable tests and all five queries, with
-  short recorded answers and plan summaries. Timings vary by machine.
-
-The course dataset is supplied separately. The technical presentation is a
-separate submission deliverable and is not included in this source package.
-
-## Start from the ZIP
-
-Extract the submission ZIP and open a terminal in the extracted `pg-popgen`
-folder, which contains `Makefile` and `run-and-save.sh`.
-
-For the complete Docker run with saved results, use **Run everything and save
-the answers** below. The manual build and run commands are alternatives.
-
-## Build without Docker
-
-Use PostgreSQL 16 with its matching server development headers, PGXS, a C
-compiler and GNU Make on Linux (or WSL on Windows). The server must be running.
-Run from this directory; use a PostgreSQL role allowed to create databases and
-install this C extension. Set `PGUSER`, `PGHOST` and `PGPORT` if needed.
-
-```sh
-make PG_CONFIG=/path/to/postgresql16/bin/pg_config
-sudo make install PG_CONFIG=/path/to/postgresql16/bin/pg_config
-make installcheck PG_CONFIG=/path/to/postgresql16/bin/pg_config
-```
-
-Replace the example path with your PostgreSQL 16 `pg_config` path. If it is
-already on PATH, omit `PG_CONFIG=...`. `installcheck` recreates the disposable
-`contrib_regression` database; do not use that name for your own data.
-
-## Run the course analysis
-
-Extract the supplied dataset so its directory contains `schema.sql`, `load.sql`,
-`tables.sql`, `species.csv`, `individual.csv` and `raw_seq.tsv`. After installing
-the extension, run:
-
-```sh
-sh scripts/run_course.sh /absolute/path/to/genomics-dataset popgen_submission
-```
-
-This creates a **new** database, loads the dataset, builds DNA, references and
-genotypes, then runs the tests and Q1–Q5. It stops on unexpected errors and
-refuses to reuse an existing database. Expected pipeline sizes are 3,240 DNA
-rows, 9 references and 1,620 genotypes. SQL files use psql commands, so run them
-through `psql`, not a browser query editor.
-
-Q1 finds carriers and compares indexed/unindexed execution; Q2 finds closest
-wolves; Q3 compares serial/parallel reference aggregation; Q4 ranks missing-data
-shares; Q5 measures compression. To rerun an individual question:
-
-```sh
-psql -X -v ON_ERROR_STOP=1 -d popgen_submission -f scripts/q4_missing_data.sql
-```
-
-## Optional Docker setup
-
-Docker Engine with Compose or Docker Desktop can provide PostgreSQL and build
-tools. Extract the dataset into `data/local/genomics-dataset`, then run:
-
-```sh
-docker compose -p pg-popgen-submission up -d --build --wait
-docker compose -p pg-popgen-submission exec -T db sh /work/scripts/test_components.sh
-docker compose -p pg-popgen-submission exec -T db sh /work/scripts/run_course.sh /work/data/local/genomics-dataset popgen_submission
-```
-
-The test runner builds and installs in the container, runs seven regression
-suites, and checks indexed matching, aggregate results and parallel execution.
-This optional development image is PostgreSQL 16.16. It is not the course image.
-Stop it after use with `docker compose -p pg-popgen-submission stop`.
-
-## Run everything and save the answers
-
-Use Bash (macOS, Linux or WSL), a running Docker Engine with Compose, and
-Python 3 on your computer. Extract the dataset into
-`data/local/genomics-dataset` and run from this directory:
+1. Extract the submission ZIP and open a terminal in the `pg-popgen` folder.
+2. Extract the course dataset into `data/local/genomics-dataset`.
+   That folder must contain `schema.sql`, `load.sql`, `tables.sql`,
+   `species.csv`, `individual.csv` and `raw_seq.tsv`.
+3. Run:
 
 ```sh
 bash run-and-save.sh
 ```
 
-Each run creates a new database and a new `output/<timestamp>_<pid>/` folder.
-It builds and tests the extension, runs the course analysis, then runs the
-instructor's checks. Open **`06-final-answers.txt`** for the Q1–Q5 answers,
-short explanations and that run's timings. The complete output stays in
-`04-execution-logs.txt`; the 22 instructor checks are in `05-instructor-check.txt`.
-If a step fails, the runner stops and keeps its logs without a final report.
+This builds the extension, loads the data into a new database, runs the tests,
+answers Q1–Q5 and runs the instructor's 22 checks. It uses PostgreSQL 16.16;
+the included Docker setup is separate from the course image.
 
-| File | What it contains |
+## Read the results
+
+Each run saves its files in a new `output/<timestamp>_<pid>/` folder.
+**Start with `06-final-answers.txt`.**
+
+| File | Contents |
 | --- | --- |
-| `01-startup.txt` | Container build and startup |
-| `02-environment.txt` | PostgreSQL version |
-| `03-build-and-tests.txt` | Extension build, regression and integration checks |
-| `04-execution-logs.txt` | Data loading, tests, Q1–Q5 results and query plans |
-| `05-instructor-check.txt` | The instructor's 22 checks |
-| `06-final-answers.txt` | Readable answers and timings from this run |
-| `status.txt` | Database name and final exit code |
+| `03-build-and-tests.txt` | Build and test results |
+| `04-execution-logs.txt` | Full output, query results and execution plans |
+| `05-instructor-check.txt` | Instructor's checks |
+| `06-final-answers.txt` | Simple Q1–Q5 answers and this run's timings |
+| `status.txt` | Database name and exit code |
 
-A successful run ends with `Finished successfully`, `Exit code: 0` in
-`status.txt`, all seven regression suites passing, and 22 instructor PASS lines.
-With the supplied course dataset, Q1 returns 12, 34, 77, 121, 182, 255;
-Q2 returns 7, 26, 55; Q4 returns 40, 44, 42, 41, 43. Q3 must produce identical
-references with and without parallel execution. Timings and worker counts can
-vary. Keep the output folder if you need to share a failure or compare results.
+`01-startup.txt` and `02-environment.txt` record startup and the PostgreSQL version.
+A successful run ends with `Finished successfully`, exit code `0`, all seven
+regression suites passing and **22 instructor PASS lines**. If a step fails,
+the script stops and keeps the logs without creating the final answers file.
 
-This wrapper uses Compose project `pg-popgen-submission`. Set
-`POPGEN_COMPOSE_PROJECT` to use another project. It recreates the instructor's
-scratch database `dna_check`; do not run two copies against the same container
-at the same time. Stop the container after use with
-`docker compose -p pg-popgen-submission stop`.
+The answers are calculated again on each run. With the course dataset:
 
-To regenerate just the report from an existing successful run:
+- Q1: wolves 12, 34, 77, 121, 182 and 255 match the pattern.
+- Q2: wolves 7, 26 and 55 are closest to wolf 1.
+- Q3: serial and parallel execution produce the same 9 references.
+- Q4: animals 40, 44, 42, 41 and 43 have the highest missing-data shares.
+- Q5: compare DNA and genotype storage with their text forms.
 
-```sh
-python3 scripts/summarize_run.py output/<your-run-folder>
-```
+Timings and parallel worker counts can vary.
 
-## Instructor's check
-
-`tests/check.sql` contains the instructor's 22 quick checks, recovered from the
-provided PDF with printed line wraps repaired. It needs an installed extension,
-not the course dataset. It **drops and recreates only `dna_check`**.
-
-With native PostgreSQL, run from the project directory:
+To stop the default Docker setup when finished:
 
 ```sh
-mkdir -p output
-psql -X -d postgres -v ext=popgen -f tests/check.sql 2>&1 | tee output/instructor-check.txt
+docker compose -p pg-popgen-submission stop
 ```
 
-With the Docker setup above:
+The runner prints the correct stop command if you use a different project name
+through `POPGEN_COMPOSE_PROJECT`. Run only one copy per container at a time.
+The instructor check replaces its scratch database, `dna_check`.
+
+## Project files
+
+`src/` and `include/` contain the C code; `sql/` registers it in PostgreSQL.
+`tests/` contains the checks; `scripts/` loads the data and runs the questions.
+`results/tests-and-queries.sql` contains the combined tests and Q1–Q5 queries.
+Run SQL files with `psql`; they contain commands a browser SQL editor cannot run.
+The dataset and technical presentation are separate from this source ZIP.
+
+## Alternative: run without Docker
+
+Use a running PostgreSQL 16 server on Linux or WSL, with matching server
+headers, PGXS, a C compiler and GNU Make. Make sure PostgreSQL 16's `pg_config`
+is on PATH. Use a database role allowed to create databases and install the
+extension; set `PGUSER`, `PGHOST` and `PGPORT` if needed.
+
+From the extracted `pg-popgen` folder:
 
 ```sh
-mkdir -p output
-docker compose -p pg-popgen-submission exec -T -u postgres db \
-  psql -X -d postgres -v ext=popgen -f /work/tests/check.sql \
-  2>&1 | tee output/instructor-check.txt
+make
+sudo make install
+make installcheck
+sh scripts/run_course.sh /absolute/path/to/genomics-dataset popgen_submission
+psql -X -d postgres -v ext=popgen -f tests/check.sql
 ```
 
-Use your own Compose project name if different. For the course container mounted
-at `/extension`, the SQL path is `/extension/tests/check.sql`.
+Replace the dataset path with your extracted course dataset folder.
+`popgen_submission` must be a new database name. `make installcheck` recreates
+`contrib_regression`; the instructor check recreates `dna_check`.
+Expect 22 PASS lines and no FAIL, MISSING or ERROR from the instructor check;
+exit code 0 alone does not confirm its checks passed.
 
-Expect **22 PASS lines** and no FAIL, MISSING or ERROR:
-
-```sh
-grep -c '^PASS' output/instructor-check.txt
-grep -E '^(FAIL|MISSING|ERROR)|ERROR:' output/instructor-check.txt
-```
-
-The first command should print `22`; the second should print nothing. The script
-reports failures as text, so exit code 0 alone does not mean all checks passed.
+These manual commands show results in the terminal. The automatic output files
+and final-answer report are created by the Docker runner above.
